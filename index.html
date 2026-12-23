@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.46</title>
+<title>스몰 알비온 테스트판 v3.50</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -142,7 +142,8 @@ details.sub>summary{font-size:13px}
 // ================= 데이터 =================
 const W=360,H=420;   // 화면(캔버스) 크기
 const WW=1140,WH=1330,ZOOM=.65,FZ=1/ZOOM;let cam={x:0,y:0};const joy={x:0,y:0,lx:0,ly:1,on:false};let dashAt=-99;   // 월드 크기(면적 약 10배)·화면 배율·카메라
-const F=[0,.1,.2,.3,.4,.5,.7,.9,1.1,1.3,1.5,1.9,2.4];const MAXN=30;for(let n=13;n<=MAXN;n++)F[n]=+(F[n-1]+.5+.1*(n-12)).toFixed(2);   // 13강~: 증가폭 +0.6,+0.7… (강당 +0.1)                    // +N 상승률(기본 대비)
+const MAXN=30,F=[0];for(let n=1;n<=MAXN;n++)F[n]=+((1+F[n-1])*(1+Math.min(.38,.09+.013*(n-1)))-1).toFixed(4);   // v3.47 C안: 단계당 증가율 9%→+1.3%p씩(상한 38%), +6 ×2.0 · +9 ×3.3 · +12 ×6.0
+//   // 13강~: 증가폭 +0.6,+0.7… (강당 +0.1)                    // +N 상승률(기본 대비)
 const enhP=n=>n<=3?[1,0]:n<=6?[.5,0]:n<=9?[.2,.2]:n<=12?[.08,.35]:n<=15?[.02,.5]:[.005,.5];   // [성공, 증발], 나머지는 유지 (v0.2 B안)
 const ROLL=0.02;                                                         // 롤 1칸 = 아이템 티어 기본의 2%
 const FAM={sword:{n:'검',atk:1,as:1,range:30,melee:1},bow:{n:'활',atk:.8,as:1.1,range:150},staff:{n:'스태프',atk:.7,as:.9,range:88},axe:{n:'도끼',atk:1.12,as:.8,range:30,melee:1},dagger:{n:'단검',atk:.92,as:1.3,range:26,melee:1}};
@@ -327,7 +328,7 @@ const TH=[{tint:'',edge:'#4a5366',amb:null,deco:'grass'},
  {tint:'rgba(200,50,10,.24)',edge:'#a04020',amb:['rgba(255,150,50,.85)',6,-30,1.8],deco:'lava'},
  {tint:'rgba(100,110,150,.22)',edge:'#6a7090',amb:['rgba(150,240,220,.5)',-4,-14,2.4],deco:'ruin'},
  {tint:'rgba(110,30,160,.27)',edge:'#7a3a9a',amb:['rgba(200,120,255,.6)',8,-6,2.6],deco:'void'}];
-const S={zone:'안전',ftier:1,AS:1,HP:300,D0:.5,armRate:.5,cap:.9,msStep:1,msCostMul:1,msBase:200000,msRatio:1.5,msBook:2000,msBkCap:1,react:1,speed:1,
+const S={zone:'안전',ftier:1,AS:1,HP:300,D0:.5,armRate:.8,cap:.9,msStep:1,msCostMul:1,msBase:200000,msRatio:1.5,msBook:2000,msBkCap:1,react:1,speed:1,
   potAt:.4,potHealMul:1,potCdMul:1,buffMul:1,matMul:1,craftMul:1,potPrice:80,regenC:.001,regenCH:.00002,lsCap:5,costMul:3,goldMul:1,dropMul:1,bossEvery:50,charmAuto:1,stunImm:2,resCap:.6,wbRef:6,wbCap:3,tapTime:4,tapHold:2,
   aggro:80,link:70,leash:600,respawn:15,dashCd:8,man:false,regen:.02,lvAtk:0,lvHp:0,
   stCap:80,stBonus:5,stEff:.1,stPts:3,critMul:1.5,critCap:50,mAcc:[0,5,10],mEva:[0,5,10],mCrit:[0,5,10],mTier:1,mEl:5,mBo:10};   // 스탯: 종당 상한 60·점당 0.1·레벨당 3점 / 판정: 몹 명중·회피·크리(구역별 %p, 티어·정예·보스 가산)
@@ -411,12 +412,13 @@ const G={gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buf
 SLOTS.forEach(s=>G.eq[s]=starter(s));
 let T,player,mobs,fx,camps,bossRef,hz=[],raid={t:0,next:0,warn:0};const logs=[];
 // ---- 침입자(도플갱어): 극위험 + 침입 허용 ON일 때 킬마다 확률로 출현. OFF면 보스로 대체
-let dop={on:0,warn:0,met:0},dopCd=0,dopSpd=0,invWarn=0;
-const DOP={p:.002,cd:1800,warn:10,ttk:45,hit:.023,sp:.043,def:1};   // 확률(킬당)·쿨(초)·경고(초)·내 평타로 잡는 데 걸리는 초·평타 한 방·특수기 피해(내 최대HP 비율, 특수기=경고 후 범위·돌진이라 피하면 0)·방어 배율
+let dop={on:0,warn:0,met:0},dopCd=0,dopSpd=0,invWarn=0,dopT=-1;   // dopT: 침입 ON 시 출현까지 남은 대기(초). -1=미설정, 0=출현 가능(다음 처치에서 경고)
+const DOP={p:.002,cd:300,cdB:1800,win:300,warn:10,ttk:38,hit:.023,sp:.043,def:1};   // 확률(킬당)·쿨(초)·경고(초)·내 평타로 잡는 데 걸리는 초·평타 한 방·특수기 피해(내 최대HP 비율, 특수기=경고 후 범위·돌진이라 피하면 0)·방어 배율
 const DOPF={sword:{k:.9,rng:0,spd:70,bt:3.4,tn:1,tr:64,tw:1.3,big:2.2,as:1},axe:{k:1,rng:0,spd:58,bt:3.8,tn:1,tr:84,tw:1.45,big:2.6,as:.8},dagger:{k:1.1,rng:0,spd:88,bt:2.8,tn:1,tr:52,tw:1.1,big:1.8,as:1.3},bow:{k:1.1,rng:135,spd:70,bt:3.2,tn:2,tr:50,tw:1.2,big:1.9,as:1.1},staff:{k:1.5,rng:120,spd:45,bt:4,tn:1,tr:92,tw:1.6,big:2.4,as:.9}};
 const MET={iv:[5,9],r:70,warn:1.6,pct:.08,stun:1.2,pd:.75,area:160};   // 메테오(제3자 장판): 주기·반경·경고·피해(최대HP%)·기절·침입자 회피율·범위
 const INVP={lossG:.45,lossXp:.75,destroy:.6};   // 침입 허용 ON 극위험 사망 패널티
-const RARD=[0,15,40,35,10],BKD=[10,40,35,15];   // 침입자 보상: 장비 등급·숙련서 등급 확률
+const sellList=r=>G.inv.filter(it=>it.rar===r&&it.N<=4);let sellArm={r:-1,t:0};   // 등급별 일괄 판매 대상: 인벤(착용 제외)·+4 이하
+const RARD=[0,0,10,75,15],BKD=[10,40,35,15];   // 침입자 보상: 장비 등급·숙련서 등급 확률
 // 획득 알림(캔버스 왼쪽 아래, 화면 고정): 킬 보상은 0.8초 안에 합쳐 한 줄, 실시간 3초 유지
 const LF=[],LF_MAX=4,LF_LIFE=3000;
 let offRun=0,offSt=null,offHid=0,offLast='';
@@ -641,21 +643,25 @@ function onKill(m){
     if(S.ftier>=G.unlocked&&G.unlocked<8){G.unlocked=S.ftier+1;say(`티어 ${G.unlocked} 개방`)}
     G.sinceBoss=0;bossRef=null}
   else if(m.elite)say(`정예 ${m.tpl.n} 처치 +${fmt(gold)}G`);
-  if(S.zone==='극위험'&&!m.minion&&!m.dop&&!m.boss&&!bossRef&&!dop.on&&!(dop.warn>0)&&dopCd<=0&&Math.random()<DOP.p){dopCd=DOP.cd;if(G.invade)dopWarn();else G.sinceBoss=S.bossEvery}   // 침입 허용이면 침입자, 아니면 보스 앞당김
-  if(G.sinceBoss>=S.bossEvery&&!bossRef)spawnBoss();
+  if(S.zone==='극위험'&&!m.minion&&!m.dop&&!m.boss&&!bossRef&&!dop.on&&!(dop.warn>0)&&dopCd<=0){
+    if(G.invade){if(dopT===0){dopCd=DOP.cd;dopT=-1;dopWarn()}}   // v3.48 침입 ON: 쿨 후 0~win초 안에 반드시 출현
+    else if(Math.random()<DOP.p){dopCd=DOP.cdB;G.sinceBoss=S.bossEvery}   // 침입 OFF: 확률로 보스 앞당김
+  }
+  if(G.sinceBoss>=S.bossEvery&&!bossRef&&!dop.on&&!(dop.warn>0))spawnBoss();   // 침입 경고·전투 중 보스 금지(침입자 출현이 필드를 비우면 bossRef가 남는 버그 방지)
 }
 // ---- 침입자: 내 장비 스냅샷으로 만든 적. 스냅샷 모양(snapSelf)만 맞추면 다른 유저·AI 세팅도 같은 방식으로 넣을 수 있음
 function snapSelf(){const w=G.eq.weapon;return{name:'침입자',fam:w.fam,atk:weaponAtk(),as:atkSpeed(),def:armorDef(),mh:player.max,src:'self'}}
 function dopWarn(){if(EW.open)ewClose();G.invPend=1;save();if(S.speed>1){dopSpd=S.speed;ACT.spd(1)}dop.warn=DOP.warn;say(`⚠ 침입자 접근! ${DOP.warn}초 후`);alertBeep()}
 function spawnInvader(){
   const sn=snapSelf(),f=DOPF[sn.fam]||DOPF.sword,a=Math.random()*6.283,x=Math.max(30,Math.min(WW-30,player.x+Math.cos(a)*220)),y=Math.max(30,Math.min(WH-30,player.y+Math.sin(a)*220));
-  mobs=[];hz=[];raid.warn=0;raid.t=0;camps.forEach(c=>{c.m=null});
+  mobs=[];hz=[];bossRef=null;raid.warn=0;raid.t=0;camps.forEach(c=>{c.m=null});
   const idf=sn.def*DOP.def,hp=DOP.ttk*Math.max(1,sn.atk-idf)*sn.as,m={x,y,hx:x,hy:y,r:14,hp,max:hp,def:idf,def0:sn.def,hit:DOP.hit*sn.mh*f.k,sp:DOP.sp*sn.mh*f.k,atk:sn.def+DOP.hit*sn.mh*f.k,cd:1,spd:f.spd,range:0,stun:0,imm:0,slow:0,vx:0,vy:0,first:null,flash:0,tpl:{n:sn.name},dop:true,f,snap:sn,cc:.25,col:'#ff5ad8',bt:2.5,state:'idle',tt:0,ct:0,p2:false,ai:'chase',aggroR:999};
   mobJ(m,false,true);mobs.push(m);dop.on=1;dop.warn=0;dop.met=rnd(3,5);say(`⚠ ${sn.name} 출현! 내 장비를 닮았다`);
 }
 function dopEnd(){G.invPend=0;dop.on=0;dop.warn=0;hz=hz.filter(h=>h.kind!=='meteor');if(dopSpd){ACT.spd(dopSpd);dopSpd=0}camps.forEach(c=>{if(!c.m)c.t=rnd(1,4)});save()}
 function dopStep(dt){
   dopCd-=dt;
+  if(!G.invade)dopT=-1;else if(S.zone==='극위험'&&dopCd<=0&&!dop.on&&!(dop.warn>0)&&!bossRef){if(dopT<0)dopT=rnd(0,DOP.win);else if(dopT>0)dopT=Math.max(0,dopT-dt)}   // 극위험·쿨 끝·전투 아님일 때만 대기 흐름
   if(dop.warn>0){dop.warn-=dt;if(dop.warn<=0){dop.warn=0;spawnInvader()}return}
   if(!dop.on)return;
   const iv=mobs.find(m=>m.dop&&!m.dead);
@@ -1342,7 +1348,7 @@ const invSorted=()=>G.inv.slice().sort((x,y)=>y.rar-x.rar||y.tier-x.tier||y.N-x.
 function renderInv(){
   const b=el('pInv');
   if(!G.inv.length){b.innerHTML='<div class="m">비어 있음</div>';return}
-  b.innerHTML=`<div class="btns"><button data-a="sellZero">+0 일반 일괄 판매</button><span class="m">${G.inv.length}개 · 등급순</span></div><div class="grid inv">`+invSorted().map(it=>{const c=RC[it.rar];return `<button class="cell" style="border-color:${c};background:${c}26" data-a="invOpen" data-k="${it.id}">${icon(it)}<i>${it.tier}</i>${it.N?`<u>+${it.N}</u>`:''}</button>`}).join('')+'</div>';
+  b.innerHTML=`<div class="btns"><button data-a="sellZero">+0 일반 일괄 판매</button>${[1,2,3].map(r=>{const L=sellList(r),g=L.reduce((a,it)=>a+sellPrice(it),0),arm=sellArm.r===r&&Date.now()-sellArm.t<6000;return `<button data-a="sellR" data-k="${r}" class="${arm?'on':''}" style="color:${RC[r]}">${arm?'한 번 더 · ':''}${RAR[r]} 판매 ${L.length}개${L.length?' · '+fmt(g)+'G':''}</button>`}).join('')}<span class="m">${G.inv.length}개 · 등급순</span></div><div class="grid inv">`+invSorted().map(it=>{const c=RC[it.rar];return `<button class="cell" style="border-color:${c};background:${c}26" data-a="invOpen" data-k="${it.id}">${icon(it)}<i>${it.tier}</i>${it.N?`<u>+${it.N}</u>`:''}</button>`}).join('')+'</div>';
 }
 const wAtk=it=>BASE(effTier(it))*(1+F[it.N]+rollSum(it)*ROLL)*FAM[it.fam].atk;
 const aVals=it=>({D:SLOT[it.slot].sh*S.D0*BASE(effTier(it))*(1+(F[it.N]+rollSum(it)*ROLL)*S.armRate)*MAT[it.mat].def,H:SLOT[it.slot].sh*S.HP*BASE(effTier(it))*MAT[it.mat].hp});
@@ -1374,7 +1380,7 @@ function popHtmlInv(it){
   let ch=`<div><span class="k">초당 공격</span><br>${fmt(x.dps)} → ${fmt(y.dps)}${pct(y.dps,x.dps)}</div><div><span class="k">방어</span><br>${fmt(x.def)} → ${fmt(y.def)}${pct(y.def,x.def)}</div><div><span class="k">최대 HP</span><br>${fmt(x.hp)} → ${fmt(y.hp)}${pct(y.hp,x.hp)}</div>`;
   let n=3;for(const k in OPT){if(Math.abs(y[k]-x[k])>=.05){ch+=`<div><span class="k">${OPT[k][0]} 합</span><br>${x[k].toFixed(1)}% → ${y[k].toFixed(1)}%${dlt(y[k],x[k])}</div>`;n++}}
   if(n%2)ch+='<div></div>';
-  return `<div class="cg hd">${hCell(it,'선택 아이템')}${hCell(cur,'착용 중')}</div><div class="sec">능력치</div><div class="cg">${rows}</div><div class="sec">옵션</div><div class="cg"><div>${optCol(it.opts,cur.opts,1)}</div><div>${optCol(cur.opts,it.opts,0)}</div></div><div class="sec">스킬 (3택1 · 탭하면 설명)</div><div class="cg"><div>${skCol(it)}</div><div>${skCol(cur)}</div></div><div class="sec">장착 시 캐릭터 변화</div><div class="cg">${ch}</div><div class="sec">강화 +${it.N}</div><div class="m">다음 ${nxtTxt(it)}</div><div class="btns"><button data-a="ewOpen" data-k="i${it.id}">강화창</button></div>${recTxt(it,'fixInv',it.id)}${mkListHtml(it)}<div class="pbtn"><button data-a="popEquip" data-k="${it.id}">장착</button><button data-a="popSell" data-k="${it.id}">판매 ${fmt(sellPrice(it))}G</button><button data-a="popClose">닫기</button></div>`;
+  return `<div class="cg hd">${hCell(it,'선택 아이템')}${hCell(cur,'착용 중')}</div><div class="sec">능력치</div><div class="cg">${rows}</div><div class="sec">옵션</div><div class="cg"><div>${optCol(it.opts,cur.opts,1)}</div><div>${optCol(cur.opts,it.opts,0)}</div></div><div class="sec">스킬 (3택1 · 탭하면 설명)</div><div class="cg"><div>${skCol(it)}</div><div>${skCol(cur)}</div></div><div class="sec">장착 시 캐릭터 변화</div><div class="cg">${ch}</div><div class="sec">강화 +${it.N}</div><div class="m">다음 ${nxtTxt(it)}</div><div class="btns"><button data-a="ewOpen" data-k="i${it.id}">강화창</button></div>${recTxt(it,'fixInv',it.id)}${mkListHtml(it)}<div class="pbtn"><button data-a="popEquip" data-k="${it.id}">장착</button>${it.N>4?'<button disabled style="opacity:.55">5강↑ 거래소 전용</button>':`<button data-a="popSell" data-k="${it.id}">판매 ${fmt(sellPrice(it))}G</button>`}<button data-a="popClose">닫기</button></div>`;
 }
 function openPop(id){const it=G.inv.find(x=>x.id===id);if(!it)return;el('popc').style.borderColor=RC[it.rar];el('popc').innerHTML=popHtml(it);el('popc').scrollTop=0;el('pop').classList.add('on')}
 const closePop=()=>el('pop').classList.remove('on');
@@ -1519,8 +1525,8 @@ const ACT={
   inv(){
     if(dop.on||dop.warn>0){say('침입자전 중에는 바꿀 수 없습니다');return}
     G.seenUI.v340inv=1;
-    if(G.invade){G.invade=false;invWarn=0;say('침입 허용 OFF: 도플 대신 보스, 패널티는 기본');renderZone();return}
-    if(Date.now()-invWarn<6000){G.invade=true;invWarn=0;say('침입 허용 ON');renderZone();return}
+    if(G.invade){G.invade=false;invWarn=0;dopT=-1;say('침입 허용 OFF: 도플 대신 보스, 패널티는 기본');renderZone();return}
+    if(Date.now()-invWarn<6000){G.invade=true;invWarn=0;dopCd=0;dopT=-1;say('침입 허용 ON: 극위험에서 5분 안에 침입자 출현, 종료 후 5분 쿨');renderZone();return}
     invWarn=Date.now();say('⚠ 침입 허용: 극위험에서 내 장비를 닮은 침입자 출현(보상 큼). 허용 중 극위험 사망 패널티 증가: 골드 45%·경험치 75%·강화하락 60%. 방치(오토) 금지. 6초 안에 한 번 더 누르면 켜집니다');renderZone();setTimeout(renderZone,6100)},
   mskill(){if(player.skcd<=0&&player.stun<=0&&player.silence<=0)castSkill()},
   dash(){doDash()},
@@ -1544,9 +1550,12 @@ const ACT={
   bkOut(){save();const ta=el('bkTa');try{ta.value=btoa(unescape(encodeURIComponent(localStorage.getItem('smallAlbion4'))))}catch(e){say('내보내기 실패');return}ta.focus();ta.select();let ok=0;try{navigator.clipboard.writeText(ta.value).then(()=>say('저장 코드를 복사했습니다 ('+ta.value.length+'자)'),()=>say('복사 실패: 칸의 글자를 직접 복사하세요'));ok=1}catch(e){}if(!ok)say('칸의 글자를 직접 복사하세요')},
   bkIn(){const c=el('bkTa').value.trim();if(!c){say('저장 코드를 칸에 붙여넣으세요');return}let raw,d;try{raw=decodeURIComponent(escape(atob(c)));d=JSON.parse(raw)}catch(e){say('저장 코드가 올바르지 않습니다');return}if(!d||!d.G||!d.G.eq||!d.G.eq.helm){say('저장 코드가 올바르지 않습니다');return}if(!confirm('현재 진행을 이 저장 코드로 덮어씁니다. 진행할까요?'))return;offRun=1;localStorage.setItem('smallAlbion4',raw);location.reload()},ewOpen(k){ewOpen(k)},ewClose(){ewClose()},ewGo(k){ewRun(k)},ewFix(){ewRun('fix')},ewTog(){G.ewFx=G.ewFx===0?1:0;ewBody()},ewReroll(){if(EW.slot){ACT.reroll(EW.slot);ewBody()}},
   invOpen(k){openPop(+k)},popClose(){closePop()},noop(){},msSel(k){mpSel(k)},mz(k){const w=el('mapw');mpZoom(MP.s*+k,w.clientWidth/2,w.clientHeight/2)},
-  popEquip(k){const i=G.inv.findIndex(x=>x.id===+k);if(i>=0)ACT.equip(i);closePop()},popSell(k){const i=G.inv.findIndex(x=>x.id===+k);if(i>=0)ACT.sell(i);closePop()},
+  popEquip(k){const i=G.inv.findIndex(x=>x.id===+k);if(i>=0)ACT.equip(i);closePop()},popSell(k){const i=G.inv.findIndex(x=>x.id===+k);if(i>=0){if(G.inv[i].N>4){say('고블린 상점은 +5 이상 장비를 사지 않습니다. 거래소에 등록하세요.');return}ACT.sell(i)}closePop()},
   equip(k){const it=G.inv[+k],cur=G.eq[it.slot];G.inv.splice(+k,1,cur);G.eq[it.slot]=it;syncHp();renderAll()},
-  sell(k){const it=G.inv[+k];G.gold+=sellPrice(it);G.inv.splice(+k,1);renderInv();renderShop()},
+  sell(k){const it=G.inv[+k];if(!it)return;if(it.N>4){say('고블린 상점은 +5 이상 장비를 사지 않습니다. 거래소에 등록하세요.');return}G.gold+=sellPrice(it);G.inv.splice(+k,1);renderInv();renderShop()},
+  sellR(k){const r=+k,L=sellList(r);if(!L.length){say(`판매할 ${RAR[r]} 장비 없음 (+5 이상·착용 중 제외)`);return}
+    if(!(sellArm.r===r&&Date.now()-sellArm.t<6000)){sellArm={r,t:Date.now()};say(`⚠ ${RAR[r]} ${L.length}개 판매 ${fmt(L.reduce((a,it)=>a+sellPrice(it),0))}G — 6초 안에 한 번 더 누르면 판매`);renderInv();setTimeout(renderInv,6100);return}
+    sellArm={r:-1,t:0};let g=0;const ids=new Set(L.map(it=>it.id));G.inv=G.inv.filter(it=>{if(ids.has(it.id)){g+=sellPrice(it);return false}return true});G.gold+=g;say(`${RAR[r]} ${L.length}개 판매 +${fmt(g)}G`);renderInv();renderShop()},
   sellZero(){let g=0;G.inv=G.inv.filter(it=>{if(it.N===0&&it.rar===0){g+=sellPrice(it);return false}return true});G.gold+=g;say(`+0 일반 일괄 판매 ${fmt(g)}G`);renderInv();renderShop()},
   buyPot(k){const c=potPrice()*+k;if(G.gold>=c){G.gold-=c;addPot('hpS#'+S.ftier,+k);renderShop()}else say('골드 부족')},
   buy(k){
@@ -1662,6 +1671,7 @@ function updHud(){
   if(hz.some(h=>h.kind==='poison'&&h.t>=h.warn&&Math.hypot(player.x-h.x,player.y-h.y)<h.r))w.push('<b>독</b>');
   if(player.stun>0)w.push('<b>기절</b>');if(player.seal>0)w.push('<b>물약 봉인</b>');if(player.silence>0)w.push('<b>침묵</b>');
   if(dop.warn>0)w.push(`<b>⚠ 침입 ${Math.ceil(dop.warn)}초</b>`);
+  else if(G.invade&&S.zone==='극위험'&&!dop.on){const ms=x=>{x=Math.ceil(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};w.push(dopCd>0?`<b class="i">침입 쿨 ${ms(dopCd)}</b>`:`<b class="i">침입 ≤${ms(dopT>0?dopT:dopT===0?0:DOP.win)}</b>`)}
   if(dop.on)w.push('<b class="i">침입자</b>');
   if(bossRef)w.push('<b class="i">보스</b>');
   for(const g in G.buffs){const b=G.buffs[g];if(b&&b.t>0)w.push(`<b class="i">${POT[b.id].n.replace(' 강화','')} ${Math.ceil(b.t)}s</b>`)}
@@ -1738,7 +1748,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 load();G.seenUI=G.seenUI||{};if(!G.mk)mkInit();resetStat();resetField();offlineInv();renderAll();buildCtrl();setTab('battle');say('자동 사냥 시작. 몹은 가까이 가야 반응합니다.');offBoot();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-window.__t={XPN,xpNeed,stFree,cpCalc,zReq,ZREQ,gateCheck,SKN,rollSks,skSet,skillOf,eskOf,stp,stFree,hitP,critP,stAcc,stEva,mobJ,mkGen,mkTick,mkMarket,mkFloor,mkCost,mkInit,renderMk,MAXN,F,enhP,Eval,sellPrice,fixFee,fixItem,enhCost,starter,removeItem,nxtTxt,msCost,msTotal,addBook,useBook,bookPts,cntBk,bkTotal,BKW,MKEYS,BKEYS,bkOf,mpZoom,msMig,MKN,msLv,msLvF,msTier,effTier,msLvG,MSW,MP,mpSel,mkey,renderMs,S,G,ZONES,get T(){return T},get player(){return player},get mobs(){return mobs},get camps(){return camps},POT,REC,ESK,ESLOTS,eskOf,eskStep,eskList,craft,useClean,useBuff,bf,cntPot,addPot,hpPotKey,hpKeys,hpTotal,potHeal,renderPot,get hz(){return hz},get raid(){return raid},resist,mobSpecial,spawnRaid,hazardStep,update,resetField,resetStat,spawnBoss,enhance,setN,mkItem,randItem,rollOpts,weaponAtk,armorDef,maxHp,castSkill,onDeath,itemName,save,load,SK,FAM,renderAll,get bossRef(){return bossRef},usePotion,bn,SLOTS,starter,genRar,syncHp,spawnInvader,dopWarn,dopEnd,dopLoot,DOP,DOPF,INVP,get dop(){return dop},setDopCd(v){dopCd=v},snapSelf,OFFC,offStart,offBoot,get offSt(){return offSt},get offRun(){return offRun},TM,TH,TN,tplAt,bossOf,EW,ewOpen,ewRun,ewFx,ewClose,spawnMeteor,meteorHit,offlineInv,MET};
+window.__t={XPN,xpNeed,stFree,cpCalc,zReq,ZREQ,gateCheck,SKN,rollSks,skSet,skillOf,eskOf,stp,stFree,hitP,critP,stAcc,stEva,mobJ,mkGen,mkTick,mkMarket,mkFloor,mkCost,mkInit,renderMk,MAXN,F,enhP,Eval,sellPrice,fixFee,fixItem,enhCost,starter,removeItem,nxtTxt,msCost,msTotal,addBook,useBook,bookPts,cntBk,bkTotal,BKW,MKEYS,BKEYS,bkOf,mpZoom,msMig,MKN,msLv,msLvF,msTier,effTier,msLvG,MSW,MP,mpSel,mkey,renderMs,S,G,ZONES,get T(){return T},get player(){return player},get mobs(){return mobs},get camps(){return camps},POT,REC,ESK,ESLOTS,eskOf,eskStep,eskList,craft,useClean,useBuff,bf,cntPot,addPot,hpPotKey,hpKeys,hpTotal,potHeal,renderPot,get hz(){return hz},get raid(){return raid},resist,mobSpecial,spawnRaid,hazardStep,update,resetField,resetStat,spawnBoss,enhance,setN,mkItem,randItem,rollOpts,weaponAtk,armorDef,maxHp,castSkill,onDeath,itemName,save,load,SK,FAM,renderAll,get bossRef(){return bossRef},usePotion,bn,SLOTS,starter,genRar,syncHp,spawnInvader,dopWarn,dopEnd,dopLoot,DOP,DOPF,INVP,get dop(){return dop},setDopCd(v){dopCd=v},get dopT(){return dopT},get dopCd(){return dopCd},snapSelf,OFFC,offStart,offBoot,get offSt(){return offSt},get offRun(){return offRun},TM,TH,TN,tplAt,bossOf,EW,ewOpen,ewRun,ewFx,ewClose,spawnMeteor,meteorHit,offlineInv,MET};
 requestAnimationFrame(loop);
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});</script>
