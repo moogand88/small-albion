@@ -10,11 +10,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.45</title>
+<title>스몰 알비온 테스트판 v3.46</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
 body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.4 system-ui,"Malgun Gothic",sans-serif;max-width:480px;margin:auto;padding:8px}
 .bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 button,select{background:#262b33;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit}
@@ -1583,8 +1583,8 @@ cv.addEventListener('pointerdown',e=>{
   if(best){player.pin=best;player.pinT=8;player.moveTo=null}
   else{player.hold=0;player.moveTo={x:Math.max(10,Math.min(WW-10,x)),y:Math.max(10,Math.min(WH-10,y)),t:S.tapTime};player.pin=null}
 });
-document.addEventListener('pointerdown',()=>pressing=true);
-document.addEventListener('pointerup',()=>pressing=false);document.addEventListener('pointercancel',()=>pressing=false);
+let pressT=0;document.addEventListener('pointerdown',()=>{pressing=true;pressT=performance.now()});
+const unpress=()=>{pressing=false};['pointerup','pointercancel','touchend','touchcancel','blur','pagehide','visibilitychange'].forEach(ev=>(ev==='blur'?window:document).addEventListener(ev,unpress));   // 아이폰이 손가락 뗌을 놓쳐도 해제
 
 // ================= 저장 =================
 function save(){if(offRun)return;G.offAt=Date.now();try{localStorage.setItem('smallAlbion4',JSON.stringify({G,S,uid,Z:ZONES,ver:47}))}catch(e){}}
@@ -1720,13 +1720,15 @@ function offFinish(){
     +row('장비 드랍',RAR.map((n,i)=>st.it[i]?n+' '+st.it[i]:'').filter(Boolean).join(' · ')||'없음')+row('숙련서',st.bk.reduce((a,b)=>a+b,0)+'권')+row('물약 사용',(T.potUsed-st.pot0)+'개 (정밀 구간)')+(st.dn?row('사망 횟수',st.dn+'회'+(st.ext?' (정밀 구간)':'')):'');
   if(st.dead)h+=`<div class="w">⚠ ${fmtDur(st.simT)} 시점에 사망해 정산을 중단했습니다. 이후 ${fmtDur(st.tot-st.simT)} 동안은 수익이 없고, 안전존으로 후퇴했습니다.<br>${st.deathMsg||''}</div>`;
   if(st.err)h+=`<div class="w">정산 오류로 일부만 반영: ${st.err}</div>`;
-  h+='<button data-a="owClose">확인</button>';el('owc').innerHTML=h;
+  if(st.dead||st.err){h+='<button data-a="owClose">확인</button>';el('owc').innerHTML=h}
+  else{el('ow').classList.remove('on');say('정산 '+fmtDur(st.sec)+' · 처치 '+fmt(T.kills-st.kills0)+' · 골드 '+(gd>=0?'+':'')+fmt(gd)+' · 드랍 '+st.it.reduce((x,y)=>x+y,0)+' · 경험치 '+fmt(st.xp)+(G.lv>st.lv0?' (Lv '+st.lv0+'→'+G.lv+')':''))}
 }
 function offBoot(){const e=(Date.now()-(G.offAt||Date.now()))/1000;if(e>0)offStart(e)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!offRun){offHid=Date.now();save()}}else if(offHid&&!offRun){const e=(Date.now()-offHid)/1000;offHid=0;offStart(e)}});
 let last=performance.now(),acc=0,sacc=0,eacc=0;
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(pressing&&now-pressT>3000)pressing=false;   // 안전장치: 3초 넘게 눌림 유지 = 신호 유실
   if(!offRun&&!document.hidden&&!(EW.open&&performance.now()-EW.t<60000))for(let i=0;i<S.speed;i++)update(dt);
   draw();updHud();acc+=dt;sacc+=dt;eacc+=dt;
   if(acc>.3){acc=0;el('st').textContent=statusText();if(tab==='set')el('stFull').textContent=statusFull();updQ();if(G.mk&&mkTick())dirty.mk=1;if(tab==='shop'&&trSub==='mk'){const t=el('mkTimer');if(t)t.textContent=fmtT(MK_INT-(Date.now()-G.mk.t));if(dirty.mk&&!pressing){dirty.mk=0;renderMk()}}
