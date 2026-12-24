@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.56</title>
+<title>스몰 알비온 테스트판 v3.57</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -299,7 +299,7 @@ const POOL={weapon:['aspd','ignDef','goldPct','cdr','stunPlus','bossDmg','eliteD
   cloth:['skPwr','cdr','stunPlus','hpPct','lifesteal','goldPct','dropPct'],
   leather:['critP','critDmg','aspd','moveSpd','lifesteal','goldPct','dropPct'],
   plate:['hpPct','defPct','dmgReduce','stunRes','sealRes','zoneRes','destroyRes','lifesteal']};
-const RAR=['일반','고급','희귀','영웅','전설','신화'];   // 신화(v3.55): 8티어 극위험 보스만 드랍(MYTH_P), 옵션 5줄·스킬 3개·스킬 Lv+1
+const RAR=['일반','고급','희귀','영웅','전설','신화'];   // 신화(v3.55): 최상위(12) 티어 극위험 보스만 드랍(MYTH_P), 옵션 5줄·스킬 3개·스킬 Lv+1
 const RARW=[[85,14,1,0,0],[60,30,9,1,0],[34.5,35,22,8,.5]];                       // 구역별 등급 확률
 const RARB=[10,30,35,22,3];                                                // 극위험 보스
 const ZONES={
@@ -315,7 +315,8 @@ const MOBS={
 };
 const BOSS={'안전':{n:'슬라임 왕',c:'#3fae5a'},'위험':{n:'철갑 대장',c:'#c07030'},'극위험':{n:'심연의 군주',c:'#8030c0'}};
 // ---- 티어 테마: 몹 이름·색(역할 순서 대응)·보스 이름 / 배경 색조·장식·떠다니는 입자. 스탯은 BASE(티어)로만 결정(역할 배율 불변)
-const TN=['초원','숲','사막','설원','늪','화산','폐허','심연'];
+const MAXT=12,TSR=1.92;   // v3.57: 티어 12개, 티어 간 배율 1.6→1.92(+20%)
+const TN=['초원','숲','사막','설원','늪','화산','폐허','심연','천공','수정 동굴','용의 둥지','혼돈'];
 const TM=[null,
  {n:{'안전':['멧돼지','벌'],'위험':['고블린','고블린 궁수','곰'],'극위험':['늑대인간','트렌트','독 마녀']},c:['#6fae4a','#b0803c','#4fa58a'],b:['멧돼지 왕','오크 대장','숲의 수호자'],bc:'#3f8a3a'},
  {n:{'안전':['전갈','도마뱀'],'위험':['도적','투창병','모래 거인'],'극위험':['사막 암살자','미라','주술사']},c:['#d8b25a','#c98a4a','#c06a3a'],b:['전갈 여왕','도적 두목','모래 폭군'],bc:'#d09a40'},
@@ -323,7 +324,11 @@ const TM=[null,
  {n:{'안전':['개구리','거머리'],'위험':['늪 도적','독침병','악어'],'극위험':['독사','좀비','늪 마녀']},c:['#8fb04a','#6a8a3a','#9a6ab0'],b:['거대 두꺼비','악어 대장','독룡'],bc:'#7a9a30'},
  {n:{'안전':['불도마뱀','불박쥐'],'위험':['용암 병사','화염 궁수','용암 거인'],'극위험':['불꽃 암살자','불꽃 기사','화염 마법사']},c:['#ff9a40','#e05a30','#ffd060'],b:['불도마뱀 왕','용암 대장','화염 군주'],bc:'#ff6a30'},
  {n:{'안전':['해골','유령'],'위험':['망령 기사','망령 궁수','갑옷 망령'],'극위험':['밴시','죽음 기사','리치']},c:['#c8c8d8','#8a90b0','#9fe8d8'],b:['해골 왕','망령 대장','망자의 왕'],bc:'#a8b0d0'},
- {n:{'안전':['촉수','그림자'],'위험':['심연 병사','눈알 사수','심연 거인'],'극위험':['심연 암살자','공허 기사','공허 마법사']},c:['#a070e0','#6a70e8','#d060c0'],b:['촉수 군체','심연 대장','공허의 군주'],bc:'#b040d0'}];
+ {n:{'안전':['촉수','그림자'],'위험':['심연 병사','눈알 사수','심연 거인'],'극위험':['심연 암살자','공허 기사','공허 마법사']},c:['#a070e0','#6a70e8','#d060c0'],b:['촉수 군체','심연 대장','공허의 군주'],bc:'#b040d0'},
+ {n:{'안전':['구름 새','번개 토끼'],'위험':['천공 병사','번개 궁수','구름 거인'],'극위험':['폭풍 기사','뇌전 정령','하늘 마녀']},c:['#bfe0ff','#ffe36a','#9aa8ff'],b:['구름 군주','천공 대장','폭풍의 왕'],bc:'#7fb8ff'},
+ {n:{'안전':['수정 벌레','광석 박쥐'],'위험':['수정 병사','결정 궁수','수정 거인'],'극위험':['수정 암살자','결정 기사','수정 마법사']},c:['#7ff0e0','#c08aff','#ff8ad0'],b:['수정 군체','광맥 대장','결정의 군주'],bc:'#4ad8c8'},
+ {n:{'안전':['새끼 용','용 알'],'위험':['용병','화염 사수','드래곤 파수꾼'],'극위험':['용 암살자','용기사','용 주술사']},c:['#ff7a5a','#ffb347','#e04040'],b:['어린 용왕','용기사단장','고룡'],bc:'#e0402a'},
+ {n:{'안전':['혼돈 조각','일그러진 그림자'],'위험':['혼돈 병사','균열 사수','혼돈 거인'],'극위험':['혼돈 암살자','균열 기사','혼돈 마법사']},c:['#ff5cd0','#5cffd8','#ffffff'],b:['균열 군체','혼돈 대장','혼돈의 신'],bc:'#ff3cb0'}];
 const TH=[{tint:'',edge:'#4a5366',amb:null,deco:'grass'},
  {tint:'rgba(20,90,30,.22)',edge:'#3f7a45',amb:['rgba(140,200,80,.7)',12,18,2.2],deco:'tree'},
  {tint:'rgba(190,140,50,.26)',edge:'#8a7040',amb:['rgba(230,200,140,.55)',40,6,1.6],deco:'dune'},
@@ -331,12 +336,16 @@ const TH=[{tint:'',edge:'#4a5366',amb:null,deco:'grass'},
  {tint:'rgba(60,90,30,.3)',edge:'#4a6a30',amb:['rgba(170,230,90,.5)',4,-8,2],deco:'swamp'},
  {tint:'rgba(200,50,10,.24)',edge:'#a04020',amb:['rgba(255,150,50,.85)',6,-30,1.8],deco:'lava'},
  {tint:'rgba(100,110,150,.22)',edge:'#6a7090',amb:['rgba(150,240,220,.5)',-4,-14,2.4],deco:'ruin'},
- {tint:'rgba(110,30,160,.27)',edge:'#7a3a9a',amb:['rgba(200,120,255,.6)',8,-6,2.6],deco:'void'}];
+ {tint:'rgba(110,30,160,.27)',edge:'#7a3a9a',amb:['rgba(200,120,255,.6)',8,-6,2.6],deco:'void'},
+ {tint:'rgba(120,170,255,.2)',edge:'#6a8fd0',amb:['rgba(255,255,255,.7)',10,20,2.4],deco:'snow'},
+ {tint:'rgba(60,200,190,.22)',edge:'#3aa8a0',amb:['rgba(160,255,240,.6)',-6,-10,2.2],deco:'ruin'},
+ {tint:'rgba(220,70,30,.28)',edge:'#b04020',amb:['rgba(255,120,60,.9)',8,-34,2],deco:'lava'},
+ {tint:'rgba(200,40,170,.28)',edge:'#a02890',amb:['rgba(255,140,230,.7)',6,-8,2.8],deco:'void'}];
 const S={zone:'안전',ftier:1,AS:1,HP:300,D0:.5,armRate:.8,hpRate:.5,cap:.9,msStep:1,msCostMul:1,msBase:200000,msRatio:1.5,msBook:2000,msBkCap:1,react:1,speed:1,
   potAt:.4,potHealMul:1,potCdMul:1,buffMul:1,matMul:1,craftMul:1,potPrice:80,regenC:.001,regenCH:.00002,lsCap:5,costMul:3,goldMul:1,dropMul:1,bossEvery:50,charmAuto:1,stunImm:2,resCap:.6,wbRef:6,wbCap:3,tapTime:4,tapHold:2,
   aggro:80,link:70,leash:600,respawn:15,dashCd:8,man:false,regen:.02,lvAtk:0,lvHp:0,
   stCap:80,stBonus:5,stEff:.1,stPts:3,critMul:1.5,critCap:50,mAcc:[0,5,10],mEva:[0,5,10],mCrit:[0,5,10],mTier:1,mEl:5,mBo:10};   // 스탯: 종당 상한 60·점당 0.1·레벨당 3점 / 판정: 몹 명중·회피·크리(구역별 %p, 티어·정예·보스 가산)
-const ts=t=>Math.pow(1.6,t-1), BASE=t=>50*ts(t);
+const ts=t=>Math.pow(TSR,t-1), BASE=t=>50*ts(t);
 // ---- 숙련 트리 9개: 무기 3계열·방어구 재질 3·보조 3종 (점수는 트리에 저장, 장비 증발·교체와 무관)
 const BKEYS=['sword','bow','staff','axe','dagger','cloth','leather','plate','shield','lamp','book'];   // 숙련서 종류(재질 단위 유지)
 const MKEYS=['sword','bow','staff','axe','dagger'];for(const m of['plate','leather','cloth'])for(const sl of ARM)MKEYS.push(m+'_'+sl);MKEYS.push('shield','lamp','book');   // 숙련 노드 23개: 방어구는 재질×부위 15개
@@ -370,7 +379,7 @@ const msLv=k=>Math.floor(msLvF(k)+1e-9);
 const msTier=k=>{let s=0;for(let g=0;g<5;g++)s+=msLvG(k,g)*MSW[g];return s*S.msStep};
 const effTier=it=>it.tier+msTier(mkey(it));
 const msSk=k=>(msLv(k)>=20)+(msLv(k)>=40);
-const msOff=()=>{const o=G.eq.offhand;return o?Math.pow(1.6,msTier(mkey(o))):1};
+const msOff=()=>{const o=G.eq.offhand;return o?Math.pow(TSR,msTier(mkey(o))):1};
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 const el=id=>document.getElementById(id);
@@ -651,7 +660,7 @@ function giveItem(it,keep){
 }
 const MYTH_P=.005;   // 8티어 이상 극위험 보스 처치 시 신화 확률
 function genRar(zi,up,boss){
-  if(boss&&zi===2&&S.ftier>=8&&Math.random()<MYTH_P)return 5;
+  if(boss&&zi===2&&S.ftier>=MAXT&&Math.random()<MYTH_P)return 5;
   const w=(boss&&zi===2)?RARB:RARW[Math.min(2,zi+(up?1:0))];let s=Math.random()*100;
   for(let i=0;i<5;i++){s-=w[i];if(s<=0)return i}return 0;
 }
@@ -670,7 +679,7 @@ function onKill(m){
   while(G.lv<LVMAX&&G.xp>=xpNeed()){G.xp-=xpNeed();G.lv++;say(`★ 레벨 ${G.lv}`);syncHp();renderNav()}
   dirty.char=1;
   if(!m.dop&&Math.random()<(m.boss?1:m.elite?.35:z.dropP*wb)*dm){
-    const tier=(m.boss&&S.zone==='극위험'&&S.ftier<8)?S.ftier+1:S.ftier;
+    const tier=(m.boss&&S.zone==='극위험'&&S.ftier<MAXT)?S.ftier+1:S.ftier;
     giveItem(randItem(tier,genRar(zi,m.boss||m.elite,m.boss)));
   }
   if(Math.random()<.06*dm){addPot('hpS#'+S.ftier,1);lootAdd('물약 +1','#b0b8c4')}
@@ -679,7 +688,7 @@ function onKill(m){
   if(!m.dop&&(m.boss||Math.random()<bookP)){const n=m.boss?2:1;for(let i=0;i<n;i++){const f=pick(BKEYS),r=rollW(m.boss?BKW.boss:(BKW[S.zone]||BKW['위험']));addBook(f,r,1);say(`숙련서 획득: ${MKN[f]} ${RAR[r]}`);lootAdd(`숙련서 ${MKN[f]} ${RAR[r]}`,RC[r],1)}}
   if(m.dop){T.dopW=(T.dopW||0)+1;say(`★ ${m.tpl.n} 격퇴! 골드 +${fmt(gold)}`);dopLoot();dopCd=DOP.cd;dopEnd()}
   else if(m.boss){T.bossK++;G.bossKills++;say(`★ ${m.tpl.n} 처치! 골드 +${fmt(gold)}`);
-    if(S.ftier>=G.unlocked&&G.unlocked<8){G.unlocked=S.ftier+1;say(`티어 ${G.unlocked} 개방`)}
+    if(S.zone==='극위험'&&S.ftier>=G.unlocked&&G.unlocked<MAXT){G.unlocked=S.ftier+1;say(`티어 ${G.unlocked} 개방`)}   // 극위험 보스 처치로만 다음 티어 개방
     G.sinceBoss=0;bossRef=null}
   else if(m.elite)say(`정예 ${m.tpl.n} 처치 +${fmt(gold)}G`);
   if(S.zone==='극위험'&&!m.minion&&!m.dop&&!m.boss&&!bossRef&&!dop.on&&!(dop.warn>0)&&dopCd<=0){
@@ -737,7 +746,7 @@ function offlineInv(){
   save();
 }
 function dopLoot(){
-  const tier=S.ftier<8?S.ftier+1:S.ftier;
+  const tier=S.ftier<MAXT?S.ftier+1:S.ftier;
   giveItem(randItem(tier,Math.random()<.15?4:3));
   for(let i=0;i<2;i++)giveItem(randItem(tier,rollW(RARD)));
   for(let i=0;i<4;i++){const f=pick(BKEYS),r=rollW(BKD);addBook(f,r,1);say(`숙련서 획득: ${MKN[f]} ${RAR[r]}`);lootAdd(`숙련서 ${MKN[f]} ${RAR[r]}`,RC[r],1)}
@@ -1237,7 +1246,7 @@ function renderZone(){
   const cp0=player?cpCalc().total:0;
   el('zbar').innerHTML=ZN.map(n=>{const rq=zReq(n),lk=rq>cp0;return `<button data-a="zone" data-k="${n}" class="${S.zone===n?'on':''}" style="${lk?'opacity:.55':''}">${n}존${rq?`<small style="display:block;font-size:10px">${lk?'⚠ ':''}${fmt(rq)}</small>`:''}</button>`}).join('')+`<button data-a="inv" class="${G.invade?'on':''}" style="position:relative">침입<small style="display:block;font-size:10px">${G.invade?'ON':Date.now()-invWarn<6000?'한 번 더':'OFF'}</small>${!G.seenUI.v340inv?'<i class="nw">N</i>':''}</button>`;
   const fs=el('ftier');fs.innerHTML='';
-  for(let i=1;i<=8;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'티어 '+TN[i-1]+(i>G.unlocked?' (미개방)':'');if(i===S.ftier)o.selected=true;fs.appendChild(o)}
+  for(let i=1;i<=MAXT;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'티어 '+TN[i-1]+(i>G.unlocked?' (미개방)':'');if(i===S.ftier)o.selected=true;fs.appendChild(o)}
 }
 const MSG={sword:'무기',bow:'무기',staff:'무기',axe:'무기',dagger:'무기',cloth:'방어구',leather:'방어구',plate:'방어구',shield:'보조',lamp:'보조',book:'보조'};
 const MSSH={cloth:'천',leather:'가죽',plate:'판금'},CATC={'무기':'#4da3ff','방어구':'#c98f55','보조':'#5fd0b0'};
@@ -1668,10 +1677,10 @@ let tab='battle';
 const MK_INT=6*3600e3,MK_N=12,MK_FEE=.08,MK_MULT=1.3,MK_NW=[30,15,12,10,8];   // 갱신 6시간·상품 12·수수료 8%·시세 1.3×기대비용·+N 가중
 const mkMarket=it=>Math.round(MK_MULT*Eval(it,it.N));
 const mkFloor=it=>Math.ceil(sellPrice(it)/(1-MK_FEE));   // 수수료 떼고도 NPC 매입 이상
-const mkCost=()=>Math.round(2*buyPrice({slot:'weapon',tier:Math.min(8,G.unlocked),rar:0})*Math.pow(1.5,G.mk.rr));   // 골드 갱신: 연속할수록 ×1.5
+const mkCost=()=>Math.round(2*buyPrice({slot:'weapon',tier:Math.min(MAXT,G.unlocked),rar:0})*Math.pow(1.5,G.mk.rr));   // 골드 갱신: 연속할수록 ×1.5
 function wpick(w){let s=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<w.length;i++){s-=w[i];if(s<0)return i}return w.length-1}
 function mkGen(){
-  const hi=Math.min(8,G.unlocked),lo=Math.max(1,hi-1);G.mk.list=[];
+  const hi=Math.min(MAXT,G.unlocked),lo=Math.max(1,hi-1);G.mk.list=[];
   for(let i=0;i<MK_N;i++){const it=randItem(Math.random()<.5?lo:hi,wpick(RARW[1]));setN(it,wpick(MK_NW));G.mk.list.push({it,price:mkMarket(it)})}
 }
 function mkInit(){const now=Date.now();G.mk={t:now,tk:now,rr:0,list:[],mine:[],log:[]};mkGen()}
