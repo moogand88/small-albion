@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.61</title>
+<title>스몰 알비온 테스트판 v3.62</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -1446,9 +1446,11 @@ function eqCard(it,slot){
 }
 let selSlot='weapon';
 function icon(it){const k=it.slot==='weapon'?it.fam:it.slot==='offhand'?it.off:null;return k?ICON[k]:ICON[it.slot][it.mat]}
+let eqHtml='';
 function renderEq(){
   const grid=SLOTS.map(sl=>{const it=G.eq[sl],c=RC[it.rar];return `<button class="cell ${sl===selSlot?'sel':''}" style="border-color:${c};background:${c}26" data-a="selSlot" data-k="${sl}" title="${SLOT[sl].n}">${icon(it)}<i>${it.tier}</i>${it.N?`<u>+${it.N}</u>`:''}</button>`}).join('');
-  el('pEq').innerHTML=`<div class="grid">${grid}</div>`+(selSlot?eqCard(G.eq[selSlot],selSlot):'<div class="m">장비를 누르면 능력치가 표시됩니다</div>');
+  const h=`<div class="grid">${grid}</div>`+(selSlot?eqCard(G.eq[selSlot],selSlot):'<div class="m">장비를 누르면 능력치가 표시됩니다</div>');
+  if(h!==eqHtml){eqHtml=h;el('pEq').innerHTML=h}   // v3.62 같은 내용이면 버튼을 새로 만들지 않음(터치 유실 방지)
 }
 const invSorted=()=>G.inv.slice().sort((x,y)=>y.rar-x.rar||y.tier-x.tier||y.N-x.N||y.id-x.id);
 function renderInv(){
@@ -1530,8 +1532,9 @@ function refreshPop(id){const it=G.inv.find(x=>x.id===id);if(!it){closePop();ret
 let EW={open:0,slot:null,id:0,t:0,bound:0,tm:0};
 const ewItem=()=>EW.id?G.inv.find(x=>x.id===EW.id):G.eq[EW.slot];
 const ewLv=n=>n<=6?1:n<=9?2:3;
+function toast(t,ms){let e=el('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:12px;right:12px;bottom:80px;max-width:456px;margin:auto;z-index:50;pointer-events:none;background:#2a1a1a;border:2px solid #e04a4a;border-radius:10px;color:#fff;padding:10px;text-align:center;font-size:13px';document.body.appendChild(e)}e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},ms||2500)}
 function ewOpen(k){
-  if(dop.on||dop.warn>0){say('침입자전 중에는 강화창을 열 수 없습니다');return}
+  if(dop.on||dop.warn>0){say('침입자전 중에는 강화창을 열 수 없습니다');toast('침입자전 중에는 강화창을 열 수 없습니다');return}
   EW.slot=null;EW.id=0;if(k[0]==='i')EW.id=+k.slice(1);else EW.slot=k;
   const it=ewItem();if(!it)return;closePop();G.seenUI.v342ew=1;
   el('ewc').innerHTML='<div id="ewhd"></div><div id="ewst"><div id="ewfl"></div><div id="ewic"></div><div id="ewlv"></div><div id="ewtx"></div></div><div id="ewbd"></div>';
@@ -1724,7 +1727,7 @@ const ACT={
   lvUp(){G.lv=Math.min(LVMAX,G.lv+5);G.xp=0;syncHp();renderChar()},
   wipe(){try{localStorage.removeItem('smallAlbion4')}catch(e){}location.reload()}
 };
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='SELECT')return;const f=ACT[t.dataset.a];if(f)f(t.dataset.k,t)});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='SELECT')return;const f=ACT[t.dataset.a];if(f)try{f(t.dataset.k,t)}catch(err){console.error(err);toast('오류: '+err.message,8000)}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='ftier'){if(!window.__nogate&&S.zone!=='안전'&&cpCalc().total<zReq(S.zone,+t.value))say(`⚠ 전투력 ${fmt(cpCalc().total)} / 권장 ${fmt(zReq(S.zone,+t.value))} (${t.value}티어 ${S.zone}존)`);S.ftier=+t.value;if(S.ftier>G.unlocked)G.unlocked=S.ftier;resetStat();resetField();renderAll()}
   else if(t.dataset&&t.dataset.a==='allN'&&t.value!==''){SLOTS.forEach(s=>setN(G.eq[s],+t.value));t.value='';syncHp();renderAll()}
@@ -1736,8 +1739,8 @@ cv.addEventListener('pointerdown',e=>{
   if(best){player.pin=best;player.pinT=8;player.moveTo=null}
   else{player.hold=0;player.moveTo={x:Math.max(10,Math.min(WW-10,x)),y:Math.max(10,Math.min(WH-10,y)),t:S.tapTime};player.pin=null}
 });
-let pressT=0;document.addEventListener('pointerdown',()=>{pressing=true;pressT=performance.now()});
-const unpress=()=>{pressing=false};['pointerup','pointercancel','touchend','touchcancel','blur','pagehide','visibilitychange'].forEach(ev=>(ev==='blur'?window:document).addEventListener(ev,unpress));   // 아이폰이 손가락 뗌을 놓쳐도 해제
+let pressT=0,upT=0;document.addEventListener('pointerdown',()=>{clearTimeout(upT);pressing=true;pressT=performance.now()});
+const unpress=()=>{clearTimeout(upT);upT=setTimeout(()=>{pressing=false},400)};/* v3.62 아이폰은 click이 손 뗀 뒤에 옴 */['pointerup','pointercancel','touchend','touchcancel','blur','pagehide','visibilitychange'].forEach(ev=>(ev==='blur'?window:document).addEventListener(ev,unpress));   // 아이폰이 손가락 뗌을 놓쳐도 해제
 
 // ================= 저장 =================
 function save(){if(offRun)return;G.offAt=Date.now();try{localStorage.setItem('smallAlbion4',JSON.stringify({G,S,uid,Z:ZONES,ver:48}))}catch(e){}}
