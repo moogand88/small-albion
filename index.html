@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.58</title>
+<title>스몰 알비온 테스트판 v3.59</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -105,6 +105,7 @@ body.t-shop.sub-mk #p_shop{display:none}
 #mz{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}#mz button{width:38px;height:38px;font-size:20px;padding:0}
 #mhint{position:absolute;left:6px;top:6px;font-size:11px;color:#8d96a8;background:rgba(18,21,27,.85);padding:2px 6px;border-radius:5px;pointer-events:none}
 #mcard{margin-top:6px;background:var(--card);border:1px solid #3a7bd5;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5}#mcard b{color:#fff}#mcard .mg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:5px 0}#mcard .mg div{text-align:center;border-radius:6px;padding:3px 0;background:#1d222b;border:1px solid #3a4150;cursor:pointer;font-size:11px}#mcard .mg div.on{border-color:#fff;background:#2a3140}#mcard .mg div.w{box-shadow:inset 0 -3px #7bd88f}#mcard .k{color:#8d96a8}
+#popc .skr{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;position:relative;overflow:hidden;min-height:40px}#popc .skr .bar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(123,216,143,.22);transition:width .25s}#popc .skr>*{position:relative}#popc .skr .sn{flex:1;min-width:0}#popc .skr .sm{font-size:11px;color:#8d96a8}#popc .skr.rd .tx{color:#7bd88f}#popc .skr.ps{opacity:.6}#popc .skh{display:flex;justify-content:space-between;align-items:center;padding:8px}
 #pop .pc{width:100%;max-width:380px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0}
 #pop .cg{display:grid;grid-template-columns:1fr 1fr}#pop .cg>div{padding:4px 8px;font-size:12px;min-width:0;border-bottom:1px solid var(--line)}#pop .cg>div+div{border-left:1px solid var(--line)}#pop .cg.hd>div{border-bottom:0;padding:8px}#pop .r{display:flex;justify-content:space-between;gap:4px}#pop .k{color:#8d96a8}#pop .lb{font-size:11px;color:#8d96a8;margin:0 0 3px}#pop .hb{border:2px solid var(--line);border-radius:8px;padding:5px 7px;font-size:13px;line-height:1.3}#pop .sec{font-size:11px;color:#8d96a8;padding:4px 8px;background:#181b20;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}#pop details.skd{margin:2px 0}#pop details.skd>summary{font-size:12px;font-weight:400;cursor:pointer;padding:2px 0}#pop details.skd>div{margin:0 0 2px 14px;font-size:11px}#pop .pbtn{position:sticky;bottom:0;background:var(--card);display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:6px;padding:8px;border-top:1px solid var(--line)}#pop .pbtn button{min-height:40px;font-size:13px}
 .up{color:#7bd88f}.dn{color:#ff8a7a}
@@ -178,12 +179,12 @@ const ESK={
    {id:'taunt',n:'도발',cd:15,d:'쫓아오는 몹을 끌어모으고 짧게 기절 + 3초간 받는 피해 −20% (잠든 몹은 건드리지 않음)',t:c=>c.n140>=2&&c.n55<2&&mobs.some(m=>m.ai==='chase'&&!m.dead),
     f:L=>{for(const m of mobs){if(m.dead||m.boss||m.ai!=='chase'||dist(m,player)>150)continue;m.x+=(player.x-m.x)*.65;m.y+=(player.y-m.y)*.65;m.stun=Math.max(m.stun,.7+.1*L);aggroMob(m)}
      fx.push({ring:[player.x,player.y,150],t:0,life:.35,col:'#ffb36b'});eWallS(.2,3)}},
-   {id:'roar',n:'포효',cd:20,d:'몹 3마리 이상 접근 시 주변 짧은 기절 + 밀쳐내기',t:c=>c.n55>=3,f:L=>{eRing(80,'#ffb36b');eAoe(80,.2,{kb:2.2,stun:.8+.1*L,col:'#ffb36b'})}}],
+   {id:'roar',n:'포효',cd:16,d:'몹 2마리 이상 접근 시 주변 기절 + 밀쳐내기 + 피해',t:c=>c.n55>=2,f:L=>{eRing(80,'#ffb36b');eAoe(80,.5,{kb:2.2,stun:1.2+.1*L,col:'#ffb36b'})}}],
   leather:[{id:'alert',n:'경계',cd:0,d:'장판 예고 시간 +0.8초 (패시브, 레벨당 +0.1)'},
    {id:'keen',n:'예리한 눈',cd:20,d:'정예·보스 상대 시 4초+ 공격 속도 +30%',t:c=>c.tgt&&(c.tgt.elite||c.tgt.boss)&&player.hasteT<=0,f:L=>{player.hasteT=3+L;eRing(20,'#ffe08a')}},
    {id:'evade',n:'회피 기동',cd:16,d:'몹 3마리 이상 붙으면 안전한 곳으로 질주',t:c=>c.n55>=3&&player.stun<=0,f:L=>{const b=safeSpot(80+8*L);if(!b)return false;player.sprintT=3;player.moveTo={x:b.x,y:b.y,t:2};eRing(18,'#ffe08a')}}],
   cloth:[{id:'clarity',n:'맑은 정신',cd:20,d:'기절·봉인 해제 + 2초+ 면역',t:c=>c.cc,f:L=>eClean(1.5+.5*L)},
-   {id:'veil',n:'안개 장막',cd:20,d:'주변 몹 둔화 + 공격 지연 (다수 상대)',t:c=>c.n90>=2&&c.hpf<.9,f:L=>{eSlow(100,2+.5*L,1.5);eRing(100,'#cfe8ff',1)}},
+   {id:'veil',n:'안개 장막',cd:16,d:'주변 몹 둔화 + 공격 2.5초 지연 + 받는 피해 +12% (다수 상대)',t:c=>c.n90>=2,f:L=>{eSlow(100,2+.5*L,2.5);for(const m of mobs)if(!m.dead&&dist(m,player)<=100)m.vuln=2+.5*L;eRing(100,'#cfe8ff',1)}},
    {id:'mindward',n:'마력 방호',cd:22,d:'HP 65% 이하일 때 최대 HP 12%+ 보호막 5초',t:c=>c.hpf<.65&&player.shieldT<=0,f:L=>eShield(.1+.02*L,5)}]},
  body:{
   plate:[{id:'counter',n:'반격',cd:14,d:'주변에 몹 2마리 이상이면 범위 반격 피해 + 3초간 받는 피해 −15%',t:c=>c.n55>=2,
@@ -200,7 +201,7 @@ const ESK={
     f:L=>{player.regenT=6;player.regenRate=.03+.005*L;fx.push({x:player.x,y:player.y-26,txt:'재생',t:0,col:'#7bff9b'})}},
    {id:'nova',n:'마력 파동',cd:12,d:'몹 2마리 이상이면 주변 광역 마법 피해',t:c=>c.n90>=2,f:L=>{eRing(88,'#b48aff',1);eAoe(88,.9+.12*L,{kb:1.2,col:'#b48aff'})}}]},
  pants:{
-  plate:[{id:'endure',n:'버티기',cd:60,d:'치명 피해를 받아도 HP 1로 생존, 1초+ 무적 (쿨 60초)'},
+  plate:[{id:'endure',n:'버티기',cd:40,d:'치명 피해를 받아도 HP 1로 생존, 1초+ 무적 뒤 보호막 최대 HP 10% 3초 (쿨 40초)'},
    {id:'wall',n:'철벽',cd:18,d:'HP 80% 이하에서 4초간 받는 피해 −45%',t:c=>c.hpf<.8&&c.n55>=1&&player.wallT<=0,
     f:L=>{player.wallT=4;player.wallV=.4+.05*L;fx.push({ring:[player.x,player.y,20],t:0,life:.35,col:'#c0c8d8'})}},
    {id:'ironwill',n:'강철 의지',cd:60,d:'HP 30% 이하일 때 최대 HP 25%+ 보호막 5초',t:c=>c.hpf<.3&&player.shieldT<=0,f:L=>eShield(.22+.03*L,5)}],
@@ -602,6 +603,7 @@ function dmgToMob(m,atk,mul){
   lastCrit=false;
   if(Math.random()>=hitP(stAcc(),m.eva||0)){T.pMiss=(T.pMiss||0)+1;return 0}
   if(skCtx>0)mul*=(1+stp('i')*S.stEff/100)+bn('skPwr')/100;   // 지력(스탯)+스킬 위력(옵션) 합연산
+  if(m.vuln>0)mul*=1.12;   // v3.59 안개 장막: 걸린 몹 받는 피해 +12%
   const def=m.def*(1-Math.min(.6,bn('ignDef')/100))*(player.exposeT>0?.65:1);
   const bonus=1+(m.boss?bn('bossDmg'):m.elite?bn('eliteDmg'):0)/100;
   let d=Math.max(1,Math.round(atk*mul*bonus*rnd(.9,1.1)-def));
@@ -637,7 +639,7 @@ function hurtPlayer(raw,bm){
   if(bm&&Math.random()*100<(bm.crit||0)){dmg=Math.round(dmg*S.critMul);T.mCrit=(T.mCrit||0)+1}
   dmg=Math.max(1,Math.round(dmg*dmgTakenMul()));
   if(player.shieldT>0&&player.shield>0){const ab=Math.min(player.shield,dmg);player.shield-=ab;dmg-=ab;if(dmg<=0){fx.push({x:player.x,y:player.y-14,txt:'막음',t:0,col:'#7fd4ff'});return}}
-  if(eskId('pants')==='endure'&&player.ecd.pants<=0&&player.hp-dmg<=0){player.ecd.pants=eskCd('pants');player.hp=1;player.inv=1+.25*skLv(G.eq.pants);T.esk=T.esk||{};T.esk.endure=(T.esk.endure||0)+1;fx.push({x:player.x,y:player.y-18,txt:'버티기!',t:0,col:'#fff'});return}
+  if(eskId('pants')==='endure'&&player.ecd.pants<=0&&player.hp-dmg<=0){player.ecd.pants=eskCd('pants');player.hp=1;player.inv=1+.25*skLv(G.eq.pants);player.shield=player.max*.1;player.shieldT=player.inv+3;T.esk=T.esk||{};T.esk.endure=(T.esk.endure||0)+1;fx.push({x:player.x,y:player.y-18,txt:'버티기!',t:0,col:'#fff'});return}
   player.hp-=dmg;player.flash=.12;T.taken.push([T.t,dmg]);
   fx.push({x:player.x,y:player.y-14,txt:'-'+fmt(dmg),t:0,col:'#ff7b7b'});
 }
@@ -896,7 +898,7 @@ function castSkill0(){
       player.hasteT=Math.max(player.hasteT,3);hitMob(tgt,dmgToMob(tgt,atk,1.2*pw),{kb:.5,col:'#b0a0ff'});fx.push({ring:[player.x,player.y,24],t:0,life:.3,col:'#b0a0ff'});break}
     case'frostzone':hz.push({kind:'frost',x:tgt.x,y:tgt.y,r:110,warn:0,t:0,life:4+L});fx.push({ring:[tgt.x,tgt.y,110],t:0,life:.4,col:'#7fd4ff',fill:1});break;
   }
-  player.skcd=sk.cd*(w.N>=12?.8:1)*cdrMul();return true;
+  player.skcd=sk.cd*(w.N>=12?.8:1)*cdrMul();T.wsk=(T.wsk||0)+1;return true;
 }
 
 // ================= 갱신 =================
@@ -949,7 +951,7 @@ function update(dt){
   player.x=Math.max(10,Math.min(WW-10,player.x));player.y=Math.max(10,Math.min(WH-10,player.y));
   for(const m of mobs.slice()){
     if(m.dead)continue;
-    m.flash-=dt;m.imm-=dt;m.stun-=dt;m.cd-=dt;m.slow-=dt;
+    m.flash-=dt;m.imm-=dt;m.stun-=dt;m.cd-=dt;m.slow-=dt;if(m.vuln>0)m.vuln-=dt;
     for(const h of hz)if(h.kind==='frost'&&Math.hypot(m.x-h.x,m.y-h.y)<h.r){m.slow=Math.max(m.slow,.25);m.cd+=dt*.5}
     m.x+=m.vx*dt;m.y+=m.vy*dt;const f=Math.exp(-10*dt);m.vx*=f;m.vy*=f;
     m.x=Math.max(m.r,Math.min(WW-m.r,m.x));m.y=Math.max(m.r,Math.min(WH-m.r,m.y));
@@ -1093,7 +1095,7 @@ function updQ(){
   el('qClean').textContent=`정화 ×${cntPot('clean')}`+(player.ccd>0?` ${Math.ceil(player.ccd)}s`:'');
   for(let i=0;i<2;i++){const id=G.qs.buff[i],b=id&&G.buffs[POT[id].g];
     el('qBuff'+i).textContent=!id?'버프 없음':(b&&b.t>0?`${POT[b.id].n.replace(' 강화','')} ${Math.ceil(b.t)}s`:`${POT[id].n.replace(' 강화','')} ×${cntPot(id)}`)}
-  {const act=ESLOTS.filter(sl=>eskOf(sl)&&eskOf(sl).t),rd=act.filter(sl=>player.ecd[sl]<=0).length;el('qAsk').textContent=`스킬 ${rd}/${act.length}`}
+  {const act=ESLOTS.filter(sl=>eskOf(sl)&&eskOf(sl).t),rd=act.filter(sl=>player.ecd[sl]<=0).length;el('qAsk').innerHTML=`스킬 ${rd}/${act.length}`+(G.seenUI.v359skw?'':' <i class="nw" style="position:static;display:inline-block">N</i>')}
 }
 
 // ================= 그리기 =================
@@ -1432,7 +1434,29 @@ function popHtmlInv(it){
   return `<div class="cg hd">${hCell(it,'선택 아이템')}${hCell(cur,'착용 중')}</div><div class="sec">능력치</div><div class="cg">${rows}</div><div class="sec">옵션</div><div class="cg"><div>${optCol(it.opts,cur.opts,1)}</div><div>${optCol(cur.opts,it.opts,0)}</div></div><div class="sec">스킬 (3택1 · 탭하면 설명)</div><div class="cg"><div>${skCol(it)}</div><div>${skCol(cur)}</div></div><div class="sec">장착 시 캐릭터 변화</div><div class="cg">${ch}</div><div class="sec">강화 +${it.N}</div><div class="m">다음 ${nxtTxt(it)}</div><div class="btns"><button data-a="ewOpen" data-k="i${it.id}">강화창</button></div>${recTxt(it,'fixInv',it.id)}${mkListHtml(it)}<div class="pbtn"><button data-a="popEquip" data-k="${it.id}">장착</button><button data-a="popSell" data-k="${it.id}">판매 ${fmt(sellPrice(it))}G</button><button data-a="popClose">닫기</button></div>`;
 }
 function openPop(id){const it=G.inv.find(x=>x.id===id);if(!it)return;el('popc').style.borderColor=RC[it.rar];el('popc').innerHTML=popHtml(it);el('popc').scrollTop=0;el('pop').classList.add('on')}
-const closePop=()=>el('pop').classList.remove('on');
+let skwOn=false;
+const closePop=()=>{skwOn=false;el('pop').classList.remove('on')};
+// v3.59 스킬창: 장착 스킬 쿨타임·발동 횟수·수동 발동
+function skwRows(){const r=[],w=G.eq.weapon,ws=w&&skillOf(w);
+  if(ws)r.push({k:'weapon',sl:'무기',n:ws.n,cd:ws.cd*(w.N>=12?.8:1)*cdrMul(),rem:player.skcd,cnt:T.wsk||0,ok:true});
+  for(const sl of ESLOTS){const sk=eskOf(sl);if(!sk)continue;const act=sk.cd>0;r.push({k:sl,sl:SLOT[sl].n,n:sk.n,cd:act?eskCd(sl):0,rem:act?player.ecd[sl]:0,cnt:(T.esk&&T.esk[sk.id])||0,ok:typeof sk.f==='function'&&act,auto:act&&typeof sk.f!=='function'})}
+  return r}
+function skwOpen(){skwOn=true;G.seenUI.v359skw=1;const rows=skwRows();
+  el('popc').style.borderColor='#7bd88f';
+  el('popc').innerHTML=`<div class="skh"><b>스킬</b><span><button data-a="skwAll">전체 발동</button> <button data-a="popClose">닫기</button></span></div>`+(rows.length?rows.map(x=>`<button class="skr" data-a="skwCast" data-k="${x.k}"><i class="bar"></i><span class="sn"><b>${x.n}</b> <span class="sm">${x.sl}</span></span><span class="sm ct"></span><span class="tx"></span></button>`).join(''):'<div class="m" style="padding:10px">장착한 스킬 없음 (고급 이상 장비에서 스킬 선택)</div>')+`<div class="m" style="padding:6px 8px">줄을 누르면 쿨이 끝난 스킬을 수동 발동 (조건 무시). 발동 횟수는 현재 판 기준.</div>`;
+  el('pop').classList.add('on');skwTick()}
+function skwTick(){if(!skwOn)return;const rows=skwRows(),els=[...el('popc').querySelectorAll('.skr')];
+  if(rows.length!==els.length){skwOpen();return}
+  rows.forEach((x,i)=>{const e=els[i],rem=Math.max(0,x.rem),ps=!x.cd;
+    e.classList.toggle('ps',ps||x.auto);e.classList.toggle('rd',!ps&&rem<=0);
+    e.querySelector('.bar').style.width=ps?'0':((1-Math.min(1,rem/x.cd))*100)+'%';
+    e.querySelector('.ct').textContent='발동 '+x.cnt;
+    e.querySelector('.tx').textContent=ps?'패시브':x.auto?(rem>0?rem.toFixed(1)+'s':'자동')+' (피격 시)':(rem>0?rem.toFixed(1)+'s':'준비')})}
+function skwCast(k){if(player.stun>0||player.silence>0){say('기절·침묵 중에는 발동 불가');return}
+  if(k==='weapon'){if(player.skcd<=0&&player.tgt&&!player.tgt.dead){if(!castSkill())say('조건 안 맞음')}else say(player.skcd>0?'쿨타임 중':'대상 몹 없음');skwTick();return}
+  const sk=eskOf(k);if(!sk||typeof sk.f!=='function'||player.ecd[k]>0){skwTick();return}
+  skCtx++;let ok;try{ok=sk.f(skLv(G.eq[k]),eskCtx())}finally{skCtx--}
+  if(ok!==false){player.ecd[k]=eskCd(k);T.esk=T.esk||{};T.esk[sk.id]=(T.esk[sk.id]||0)+1}else say('조건 안 맞음');skwTick()}
 function refreshPop(id){const it=G.inv.find(x=>x.id===id);if(!it){closePop();return}const sc=el('popc').scrollTop;el('popc').innerHTML=popHtml(it);el('popc').scrollTop=sc}
 // ================= 강화창 =================
 // 창이 열려 있는 동안 전투 정지(60초 조작 없으면 재개). 결과별 연출: 성공·대성공(롤1)·유지·증발·확정 복구
@@ -1583,7 +1607,7 @@ const ACT={
   selSlot(k){selSlot=selSlot===k?null:k;renderEq()},tab(k){setTab(k)},
   spd(k){if(dop.on||dop.warn>0)return;S.speed=+k;document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.speed))},
   retreat(){if(dop.on||dop.warn>0){say('침입자전 중에는 후퇴할 수 없습니다');return}mobs=[];hz=[];bossRef=null;camps.forEach(c=>{c.m=null;c.t=rnd(0,3)});raid.warn=0;raid.t=0;player.x=WW/2;player.y=WH/2;player.tgt=null;player.pin=null;player.moveTo=null;player.stun=0;say('후퇴: 진영 초기화')},
-  boss(){spawnBoss()},potion(){usePotion(false)},clean(){useClean()},buff(k){useBuff(G.qs.buff[+k])},useBuff(k){useBuff(k);renderPot()},ask(){eskStep(0,true)},pickE(k){const a=k.split(':');G.eq[a[0]].pick=+a[1];renderEq()},craft(k){craft(k)},qsHp(k){G.qs.hp=k;renderPot()},potAt(k){S.potAt=+k;renderPot()},potKind(k){G.qs.kind=k;renderPot()},qsBuff(k){const a=k.split(':');G.qs.buff[+a[1]]=a[0];renderPot()},
+  boss(){spawnBoss()},potion(){usePotion(false)},clean(){useClean()},buff(k){useBuff(G.qs.buff[+k])},useBuff(k){useBuff(k);renderPot()},ask(){skwOpen()},skwAll(){eskStep(0,true);skwTick()},skwCast(k){skwCast(k)},pickE(k){const a=k.split(':');G.eq[a[0]].pick=+a[1];renderEq()},craft(k){craft(k)},qsHp(k){G.qs.hp=k;renderPot()},potAt(k){S.potAt=+k;renderPot()},potKind(k){G.qs.kind=k;renderPot()},qsBuff(k){const a=k.split(':');G.qs.buff[+a[1]]=a[0];renderPot()},
   matAdd(){for(const k in G.mats)G.mats[k]+=20;renderPot()},potAll(){for(const id of Object.keys(POT))addPot(POT[id].k==='hp'?id+'#'+S.ftier:id,5);renderPot();renderShop()},resetStat(){resetStat();resetField()},
   enh(k){say(SLOT[k].n+' '+enhance(G.eq[k]));afterChange()},
   enh10(k){let r='';for(let i=0;i<10;i++){r=enhance(G.eq[k]);if(r.startsWith('골드')||r==='최대 단계'||r.startsWith('증발'))break}say('10회 후: '+r);afterChange()},
@@ -1796,7 +1820,7 @@ function loop(now){
   if(pressing&&now-pressT>3000)pressing=false;   // 안전장치: 3초 넘게 눌림 유지 = 신호 유실
   if(!offRun&&!document.hidden&&!(EW.open&&performance.now()-EW.t<60000))for(let i=0;i<S.speed;i++)update(dt);
   draw();updHud();acc+=dt;sacc+=dt;eacc+=dt;
-  if(acc>.3){acc=0;el('st').textContent=statusText();if(tab==='set')el('stFull').textContent=statusFull();updQ();if(G.mk&&mkTick())dirty.mk=1;if(tab==='shop'&&trSub==='mk'){const t=el('mkTimer');if(t)t.textContent=fmtT(MK_INT-(Date.now()-G.mk.t));if(dirty.mk&&!pressing){dirty.mk=0;renderMk()}}
+  if(acc>.3){acc=0;el('st').textContent=statusText();if(tab==='set')el('stFull').textContent=statusFull();updQ();skwTick();if(G.mk&&mkTick())dirty.mk=1;if(tab==='shop'&&trSub==='mk'){const t=el('mkTimer');if(t)t.textContent=fmtT(MK_INT-(Date.now()-G.mk.t));if(dirty.mk&&!pressing){dirty.mk=0;renderMk()}}
     if(!pressing){if(dirty.shop){dirty.shop=0;renderShop()}if(dirty.inv){dirty.inv=0;renderInv()}if(dirty.eq){dirty.eq=0;renderEq()}if(dirty.char){dirty.char=0;renderChar()}if(dirty.pot){dirty.pot=0;renderPot()}}}
   if(asAcc.n&&performance.now()-asAcc.t>5000){say(`자동 판매 ${asAcc.n}개 +${fmt(asAcc.g)}G`);asAcc={n:0,g:0,t:0}}
   if(eacc>4){eacc=0;dirty.eq=1;dirty.char=1}
