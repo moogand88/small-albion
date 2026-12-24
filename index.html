@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.63</title>
+<title>스몰 알비온 테스트판 v3.64</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -1492,6 +1492,11 @@ function popHtmlInv(it){
 }
 function openPop(id){const it=G.inv.find(x=>x.id===id);if(!it)return;el('popc').style.borderColor=RC[it.rar];el('popc').innerHTML=popHtml(it);el('popc').scrollTop=0;el('pop').classList.add('on')}
 let skwOn=false;
+function centerPop(h,col){skwOn=false;el('popc').style.borderColor=col;el('popc').innerHTML=`<div style="padding:16px;text-align:center">${h}<div class="pbtn" style="grid-template-columns:1fr;margin-top:12px"><button data-a="popClose">확인</button></div></div>`;el('popc').scrollTop=0;el('pop').classList.add('on')}
+function equipPop(a,sa){const b=cpCalc().total,sb=charSnap();
+  const mark=(x,y)=>{const v=Math.round(y)-Math.round(x);return v?`<span class="${v>0?'up':'dn'}">${v>0?'▲':'▼'}${fmt(Math.abs(v))}</span>`:'<span class="m">–</span>'};
+  const row=(l,x,y)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span class="k">${l}</span><span>${fmt(Math.round(x))} → <b>${fmt(Math.round(y))}</b> ${mark(x,y)}</span></div>`;
+  centerPop(`<b>장비 교체</b><div style="font-size:26px;font-weight:700;margin:8px 0">전투력 ${mark(a,b)}</div>${row('전투력',a,b)}${row('초당 공격',sa.dps,sb.dps)}${row('방어',sa.def,sb.def)}${row('최대 HP',sa.hp,sb.hp)}`,Math.round(b)<Math.round(a)?'#ff8a7a':'#7bd88f')}
 const closePop=()=>{skwOn=false;el('pop').classList.remove('on')};
 // v3.59 스킬창: 장착 스킬 쿨타임·발동 횟수·수동 발동
 function skwRows(){const r=[],w=G.eq.weapon,ws=w&&skillOf(w);
@@ -1535,7 +1540,7 @@ const ewItem=()=>EW.id?G.inv.find(x=>x.id===EW.id):G.eq[EW.slot];
 const ewLv=n=>n<=6?1:n<=9?2:3;
 function toast(t,ms){let e=el('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:12px;right:12px;bottom:80px;max-width:456px;margin:auto;z-index:50;pointer-events:none;background:#2a1a1a;border:2px solid #e04a4a;border-radius:10px;color:#fff;padding:10px;text-align:center;font-size:13px';document.body.appendChild(e)}e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},ms||2500)}
 function ewOpen(k){
-  if(dop.on||dop.warn>0){say('침입자전 중에는 강화창을 열 수 없습니다');toast('침입자전 중에는 강화창을 열 수 없습니다');return}
+  if(dop.on||dop.warn>0){say('침입자전 중에는 강화창을 열 수 없습니다');centerPop('<div style="font-size:34px">⚠</div><div style="font-weight:700;font-size:16px;margin:6px 0">침입자전 중</div><div class="m">전투가 끝나기 전에는 강화창을 열 수 없습니다</div>','#e04a4a');return}
   EW.slot=null;EW.id=0;if(k[0]==='i')EW.id=+k.slice(1);else EW.slot=k;
   const it=ewItem();if(!it)return;closePop();G.seenUI.v342ew=1;
   el('ewc').innerHTML='<div id="ewhd"></div><div id="ewst"><div id="ewfl"></div><div id="ewic"></div><div id="ewlv"></div><div id="ewtx"></div></div><div id="ewbd"></div>';
@@ -1694,8 +1699,8 @@ const ACT={
   bkOut(){save();const ta=el('bkTa');try{ta.value=btoa(unescape(encodeURIComponent(localStorage.getItem('smallAlbion4'))))}catch(e){say('내보내기 실패');return}ta.focus();ta.select();let ok=0;try{navigator.clipboard.writeText(ta.value).then(()=>say('저장 코드를 복사했습니다 ('+ta.value.length+'자)'),()=>say('복사 실패: 칸의 글자를 직접 복사하세요'));ok=1}catch(e){}if(!ok)say('칸의 글자를 직접 복사하세요')},
   bkIn(){const c=el('bkTa').value.trim();if(!c){say('저장 코드를 칸에 붙여넣으세요');return}let raw,d;try{raw=decodeURIComponent(escape(atob(c)));d=JSON.parse(raw)}catch(e){say('저장 코드가 올바르지 않습니다');return}if(!d||!d.G||!d.G.eq||!d.G.eq.helm){say('저장 코드가 올바르지 않습니다');return}if(!confirm('현재 진행을 이 저장 코드로 덮어씁니다. 진행할까요?'))return;offRun=1;localStorage.setItem('smallAlbion4',raw);location.reload()},ewOpen(k){ewOpen(k)},ewClose(){ewClose()},ewGo(k){ewRun(k)},ewFix(){ewRun('fix')},ewTog(){G.ewFx=G.ewFx===0?1:0;ewBody()},ewReroll(){if(EW.slot){ACT.reroll(EW.slot);ewBody()}},
   invOpen(k){openPop(+k)},popClose(){closePop()},noop(){},msSel(k){mpSel(k)},mz(k){const w=el('mapw');mpZoom(MP.s*+k,w.clientWidth/2,w.clientHeight/2)},
-  popEquip(k){const i=G.inv.findIndex(x=>x.id===+k);if(i>=0)ACT.equip(i);closePop()},popSell(k){const i=G.inv.findIndex(x=>x.id===+k);if(i>=0)ACT.sell(i);closePop()},
-  equip(k){const it=G.inv[+k],cur=G.eq[it.slot];G.inv.splice(+k,1,cur);G.eq[it.slot]=it;syncHp();renderAll()},
+  popEquip(k){const i=G.inv.findIndex(x=>x.id===+k);closePop();if(i>=0)ACT.equip(i)},popSell(k){const i=G.inv.findIndex(x=>x.id===+k);if(i>=0)ACT.sell(i);closePop()},
+  equip(k){const it=G.inv[+k],cur=G.eq[it.slot],a=cpCalc().total,sa=charSnap();G.inv.splice(+k,1,cur);G.eq[it.slot]=it;syncHp();renderAll();equipPop(a,sa)},
   sell(k){const it=G.inv[+k];if(!it)return;G.gold+=sellPrice(it);G.inv.splice(+k,1);renderInv();renderShop()},
   sellR(k){const r=+k,L=sellList(r);if(!L.length){say(`판매할 ${RAR[r]} 장비 없음 (+5 이상·착용 중 제외)`);return}
     if(!(sellArm.r===r&&Date.now()-sellArm.t<6000)){sellArm={r,t:Date.now()};say(`⚠ ${RAR[r]} ${L.length}개 판매 ${fmt(L.reduce((a,it)=>a+sellPrice(it),0))}G — 6초 안에 한 번 더 누르면 판매`);renderInv();setTimeout(renderInv,6100);return}
