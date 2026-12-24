@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.57</title>
+<title>스몰 알비온 테스트판 v3.58</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -81,7 +81,7 @@ body.t-shop.sub-mk #p_shop{display:none}
 .cell.sel{box-shadow:0 0 0 2px #fff}
 .ln{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}
 .ln .nm{flex:1 1 130px;min-width:0}.ln button{padding:4px 8px;min-height:28px;font-size:12px}
-#pop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:center;justify-content:center;padding:8px}
+#pop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:center;justify-content:center;padding:8px;overscroll-behavior:contain}
 #pop.on{display:flex}
 #ow{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:40;display:none;align-items:center;justify-content:center;padding:8px}#ow.on{display:flex}
 #owc{width:100%;max-width:340px;max-height:calc(100dvh - 16px);overflow-y:auto;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.55}
@@ -105,7 +105,7 @@ body.t-shop.sub-mk #p_shop{display:none}
 #mz{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}#mz button{width:38px;height:38px;font-size:20px;padding:0}
 #mhint{position:absolute;left:6px;top:6px;font-size:11px;color:#8d96a8;background:rgba(18,21,27,.85);padding:2px 6px;border-radius:5px;pointer-events:none}
 #mcard{margin-top:6px;background:var(--card);border:1px solid #3a7bd5;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5}#mcard b{color:#fff}#mcard .mg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:5px 0}#mcard .mg div{text-align:center;border-radius:6px;padding:3px 0;background:#1d222b;border:1px solid #3a4150;cursor:pointer;font-size:11px}#mcard .mg div.on{border-color:#fff;background:#2a3140}#mcard .mg div.w{box-shadow:inset 0 -3px #7bd88f}#mcard .k{color:#8d96a8}
-#pop .pc{width:100%;max-width:380px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0}
+#pop .pc{width:100%;max-width:380px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0}
 #pop .cg{display:grid;grid-template-columns:1fr 1fr}#pop .cg>div{padding:4px 8px;font-size:12px;min-width:0;border-bottom:1px solid var(--line)}#pop .cg>div+div{border-left:1px solid var(--line)}#pop .cg.hd>div{border-bottom:0;padding:8px}#pop .r{display:flex;justify-content:space-between;gap:4px}#pop .k{color:#8d96a8}#pop .lb{font-size:11px;color:#8d96a8;margin:0 0 3px}#pop .hb{border:2px solid var(--line);border-radius:8px;padding:5px 7px;font-size:13px;line-height:1.3}#pop .sec{font-size:11px;color:#8d96a8;padding:4px 8px;background:#181b20;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}#pop details.skd{margin:2px 0}#pop details.skd>summary{font-size:12px;font-weight:400;cursor:pointer;padding:2px 0}#pop details.skd>div{margin:0 0 2px 14px;font-size:11px}#pop .pbtn{position:sticky;bottom:0;background:var(--card);display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:6px;padding:8px;border-top:1px solid var(--line)}#pop .pbtn button{min-height:40px;font-size:13px}
 .up{color:#7bd88f}.dn{color:#ff8a7a}
 .inv{grid-template-columns:repeat(6,1fr)}
@@ -430,10 +430,10 @@ const DOP={p:.002,cd:300,cdB:1800,win:300,warn:10,ttk:38,hpc:.5,hit:.023,sp:.043
 const DOPF={sword:{k:.9,rng:0,spd:70,bt:3.4,tn:1,tr:64,tw:1.3,big:2.2,as:1},axe:{k:1,rng:0,spd:58,bt:3.8,tn:1,tr:84,tw:1.45,big:2.6,as:.8},dagger:{k:1.1,rng:0,spd:88,bt:2.8,tn:1,tr:52,tw:1.1,big:1.8,as:1.3},bow:{k:1.1,rng:135,spd:70,bt:3.2,tn:2,tr:50,tw:1.2,big:1.9,as:1.1},staff:{k:1.5,rng:120,spd:45,bt:4,tn:1,tr:92,tw:1.6,big:2.4,as:.9}};
 const MET={iv:[5,9],r:70,warn:1.6,pct:.08,stun:1.2,pd:.75,area:160};   // 메테오(제3자 장판): 주기·반경·경고·피해(최대HP%)·기절·침입자 회피율·범위
 const INVP={lossG:.45,lossXp:.75,destroy:.6};   // 침입 허용 ON 극위험 사망 패널티
-let asAcc={n:0,g:0,t:0},offExt=0,asArm=0;const asCfg=()=>G.as||(G.as={r:[0,0,0,0],up:1});   // 자동 판매 설정(G.as)·5초 묶음 로그·정산 외삽 구간 플래그
+let asAcc={n:0,g:0,t:0},offExt=0,asArm=0;const asCfg=()=>G.as||(G.as={r:[0,0,0,0,0],up:1});   // 자동 판매 설정(G.as)·5초 묶음 로그·정산 외삽 구간 플래그
 function renderAs(){const a=asCfg(),b=el('asBox');if(!b)return;
   el('asNw').innerHTML=G.seenUI.v352as?'':' <i class="nw" style="position:static;display:inline-block">N</i>';
-  b.innerHTML=`<div class="m">새로 얻는 장비를 NPC 매입가로 바로 판매합니다 (+4 이하, 전설 제외). 상점 구매품은 제외.</div><div class="btns">${[0,1,2,3].map(r=>`<button data-a="asTog" data-k="${r}" class="${a.r[r]?'on':''}" style="color:${RC[r]}">${RAR[r]} ${a.r[r]?'ON':'OFF'}</button>`).join('')}</div><div class="btns"><button data-a="asUp" class="${a.up?'on':''}">업그레이드 보호 ${a.up?'ON':'OFF'}</button></div><div class="m">보호 ON: 착용 중인 장비보다 공격·방어·체력이 높거나 등급이 높은 장비는 판매하지 않습니다(다른 종류 보조 장비 포함). 영웅 자동 판매는 거래소 시세보다 손해입니다.</div>`}
+  b.innerHTML=`<div class="m">새로 얻는 장비를 NPC 매입가로 바로 판매합니다 (+4 이하, 신화 제외). 상점 구매품은 제외.</div><div class="btns">${[0,1,2,3,4].map(r=>`<button data-a="asTog" data-k="${r}" class="${a.r[r]?'on':''}" style="color:${RC[r]}">${RAR[r]} ${a.r[r]?'ON':'OFF'}</button>`).join('')}</div><div class="btns"><button data-a="asUp" class="${a.up?'on':''}">업그레이드 보호 ${a.up?'ON':'OFF'}</button></div><div class="m">보호 ON: 착용 중인 장비보다 공격·방어·체력이 높거나 등급이 높은 장비는 판매하지 않습니다(다른 종류 보조 장비 포함). 영웅·전설 자동 판매는 거래소 시세보다 손해입니다.</div>`}
 const sellList=r=>G.inv.filter(it=>it.rar===r&&it.N<=4);let sellArm={r:-1,t:0};   // 등급별 일괄 판매 대상: 인벤(착용 제외)·+4 이하
 const RARD=[0,0,10,75,15],BKD=[10,40,35,15];   // 침입자 보상: 장비 등급·숙련서 등급 확률
 // 획득 알림(캔버스 왼쪽 아래, 화면 고정): 킬 보상은 0.8초 안에 합쳐 한 줄, 실시간 3초 유지
@@ -648,7 +648,7 @@ function asUp(it){const c=G.eq[it.slot];if(!c)return true;if(it.rar>c.rar)return
   if(it.slot==='weapon')return wAtk(it)>wAtk(c)*1.0001;
   if(it.slot==='offhand')return it.off!==c.off||offNum(it)>offNum(c);
   const a=aVals(it),b=aVals(c);return a.D*CPW.def+a.H*CPW.hp>b.D*CPW.def+b.H*CPW.hp}
-function autoSell(it){const a=asCfg();if(it.rar>3||!a.r[it.rar]||it.N>4)return false;if(a.up&&asUp(it))return false;
+function autoSell(it){const a=asCfg();if(it.rar>4||!a.r[it.rar]||it.N>4)return false;if(a.up&&asUp(it))return false;
   const sp=sellPrice(it);if(!offExt)G.gold+=sp;
   if(offRun){offSt.asN=(offSt.asN||0)+1;if(!offExt)offSt.asG=(offSt.asG||0)+sp}else{asAcc.n++;asAcc.g+=sp;if(!asAcc.t)asAcc.t=performance.now()}
   dirty.shop=1;return true}
@@ -1397,7 +1397,7 @@ const invSorted=()=>G.inv.slice().sort((x,y)=>y.rar-x.rar||y.tier-x.tier||y.N-x.
 function renderInv(){
   const b=el('pInv');
   if(!G.inv.length){b.innerHTML='<div class="m">비어 있음</div>';return}
-  b.innerHTML=`<div class="btns"><button data-a="sellZero">+0 일반 일괄 판매</button>${[1,2,3].map(r=>{const L=sellList(r),g=L.reduce((a,it)=>a+sellPrice(it),0),arm=sellArm.r===r&&Date.now()-sellArm.t<6000;return `<button data-a="sellR" data-k="${r}" class="${arm?'on':''}" style="color:${RC[r]}">${arm?'한 번 더 · ':''}${RAR[r]} 판매 ${L.length}개${L.length?' · '+fmt(g)+'G':''}</button>`}).join('')}<span class="m">${G.inv.length}개 · 등급순</span></div><div class="grid inv">`+invSorted().map(it=>{const c=RC[it.rar];return `<button class="cell" style="border-color:${c};background:${c}26" data-a="invOpen" data-k="${it.id}">${icon(it)}<i>${it.tier}</i>${it.N?`<u>+${it.N}</u>`:''}</button>`}).join('')+'</div>';
+  b.innerHTML=`<div class="btns"><button data-a="sellZero">+0 일반 일괄 판매</button>${[1,2,3,4].map(r=>{const L=sellList(r),g=L.reduce((a,it)=>a+sellPrice(it),0),arm=sellArm.r===r&&Date.now()-sellArm.t<6000;return `<button data-a="sellR" data-k="${r}" class="${arm?'on':''}" style="color:${RC[r]}">${arm?'한 번 더 · ':''}${RAR[r]} 판매 ${L.length}개${L.length?' · '+fmt(g)+'G':''}</button>`}).join('')}<span class="m">${G.inv.length}개 · 등급순</span></div><div class="grid inv">`+invSorted().map(it=>{const c=RC[it.rar];return `<button class="cell" style="border-color:${c};background:${c}26" data-a="invOpen" data-k="${it.id}">${icon(it)}<i>${it.tier}</i>${it.N?`<u>+${it.N}</u>`:''}</button>`}).join('')+'</div>';
 }
 const wAtk=it=>BASE(effTier(it))*(1+F[it.N]+rollSum(it)*ROLL)*FAM[it.fam].atk;
 const aVals=it=>({D:SLOT[it.slot].sh*S.D0*BASE(effTier(it))*(1+(F[it.N]+rollSum(it)*ROLL)*S.armRate)*MAT[it.mat].def,H:SLOT[it.slot].sh*S.HP*BASE(effTier(it))*(1+(F[it.N]+rollSum(it)*ROLL)*S.hpRate)*MAT[it.mat].hp});
@@ -1606,7 +1606,7 @@ const ACT={
     if(!(sellArm.r===r&&Date.now()-sellArm.t<6000)){sellArm={r,t:Date.now()};say(`⚠ ${RAR[r]} ${L.length}개 판매 ${fmt(L.reduce((a,it)=>a+sellPrice(it),0))}G — 6초 안에 한 번 더 누르면 판매`);renderInv();setTimeout(renderInv,6100);return}
     sellArm={r:-1,t:0};let g=0;const ids=new Set(L.map(it=>it.id));G.inv=G.inv.filter(it=>{if(ids.has(it.id)){g+=sellPrice(it);return false}return true});G.gold+=g;say(`${RAR[r]} ${L.length}개 판매 +${fmt(g)}G`);renderInv();renderShop()},
   asTog(k){const r=+k,a=asCfg();G.seenUI.v352as=1;
-    if(r===3&&!a.r[3]&&!(asArm&&Date.now()-asArm<6000)){asArm=Date.now();say('⚠ 영웅 자동 판매: 침입 보상 등을 NPC 매입가로 바로 팝니다(거래소 시세보다 손해). 6초 안에 한 번 더 누르면 켜집니다');return}
+    if(r>=3&&!a.r[r]&&!(asArm&&Date.now()-asArm<6000)){asArm=Date.now();say('⚠ '+RAR[r]+' 자동 판매: 침입 보상 등을 NPC 매입가로 바로 팝니다(거래소 시세보다 손해). 6초 안에 한 번 더 누르면 켜집니다');return}
     asArm=0;a.r[r]=a.r[r]?0:1;renderAs();save()},
   asUp(){const a=asCfg();G.seenUI.v352as=1;a.up=a.up?0:1;renderAs();save()},
   sellZero(){let g=0;G.inv=G.inv.filter(it=>{if(it.N===0&&it.rar===0){g+=sellPrice(it);return false}return true});G.gold+=g;say(`+0 일반 일괄 판매 ${fmt(g)}G`);renderInv();renderShop()},
