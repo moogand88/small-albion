@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.59</title>
+<title>스몰 알비온 테스트판 v3.60</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -105,6 +105,11 @@ body.t-shop.sub-mk #p_shop{display:none}
 #mz{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}#mz button{width:38px;height:38px;font-size:20px;padding:0}
 #mhint{position:absolute;left:6px;top:6px;font-size:11px;color:#8d96a8;background:rgba(18,21,27,.85);padding:2px 6px;border-radius:5px;pointer-events:none}
 #mcard{margin-top:6px;background:var(--card);border:1px solid #3a7bd5;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5}#mcard b{color:#fff}#mcard .mg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:5px 0}#mcard .mg div{text-align:center;border-radius:6px;padding:3px 0;background:#1d222b;border:1px solid #3a4150;cursor:pointer;font-size:11px}#mcard .mg div.on{border-color:#fff;background:#2a3140}#mcard .mg div.w{box-shadow:inset 0 -3px #7bd88f}#mcard .k{color:#8d96a8}
+#skbar{display:flex;gap:3px;margin-top:4px}#skbar:empty{display:none}
+#skbar .skc{flex:1;min-width:0;height:40px;padding:0;position:relative;overflow:hidden;border:2px solid var(--c,#4a5366);border-radius:8px;background:#14171c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+#skbar .skc .f{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,255,255,.16);transition:height .3s linear}
+#skbar .skc b{position:relative;font-size:10px;font-weight:600;white-space:nowrap}#skbar .skc small{position:relative;font-size:10px;color:#8d96a8}
+#skbar .skc.rd{border-color:#7bd88f;box-shadow:0 0 6px rgba(123,216,143,.55)}#skbar .skc.rd small{color:#7bd88f}#skbar .skc.ps{opacity:.55}
 #popc .skr{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;position:relative;overflow:hidden;min-height:40px}#popc .skr .bar{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(123,216,143,.22);transition:width .25s}#popc .skr>*{position:relative}#popc .skr .sn{flex:1;min-width:0}#popc .skr .sm{font-size:11px;color:#8d96a8}#popc .skr.rd .tx{color:#7bd88f}#popc .skr.ps{opacity:.6}#popc .skh{display:flex;justify-content:space-between;align-items:center;padding:8px}
 #pop .pc{width:100%;max-width:380px;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0}
 #pop .cg{display:grid;grid-template-columns:1fr 1fr}#pop .cg>div{padding:4px 8px;font-size:12px;min-width:0;border-bottom:1px solid var(--line)}#pop .cg>div+div{border-left:1px solid var(--line)}#pop .cg.hd>div{border-bottom:0;padding:8px}#pop .r{display:flex;justify-content:space-between;gap:4px}#pop .k{color:#8d96a8}#pop .lb{font-size:11px;color:#8d96a8;margin:0 0 3px}#pop .hb{border:2px solid var(--line);border-radius:8px;padding:5px 7px;font-size:13px;line-height:1.3}#pop .sec{font-size:11px;color:#8d96a8;padding:4px 8px;background:#181b20;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}#pop details.skd{margin:2px 0}#pop details.skd>summary{font-size:12px;font-weight:400;cursor:pointer;padding:2px 0}#pop details.skd>div{margin:0 0 2px 14px;font-size:11px}#pop .pbtn{position:sticky;bottom:0;background:var(--card);display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:6px;padding:8px;border-top:1px solid var(--line)}#pop .pbtn button{min-height:40px;font-size:13px}
@@ -120,7 +125,7 @@ details.sub>summary{font-size:13px}
   <div class="bar"><select id="ftier"></select><span id="cpv" class="m" style="flex:1;text-align:center"></span><button data-a="spd" data-k="1" class="on">×1</button><button data-a="spd" data-k="2">×2</button><button data-a="spd" data-k="4">×4</button><button data-a="spd" data-k="10">×10</button><button data-a="retreat">후퇴</button><button data-a="man" id="bMan" style="position:relative">수동</button></div></div>
  <div id="hw"><div id="cvw"><canvas id="cv" width="360" height="420"></canvas></div>
   <div id="side"><div id="hpb"><i></i><span id="hpt"></span></div><div id="warn"></div>
-   <div id="qbar"><button id="qHp" data-a="potion"></button><button id="qClean" data-a="clean"></button><button id="qBuff0" data-a="buff" data-k="0"></button><button id="qBuff1" data-a="buff" data-k="1"></button><button id="qAsk" data-a="ask"></button></div>
+   <div id="qbar"><button id="qHp" data-a="potion"></button><button id="qClean" data-a="clean"></button><button id="qBuff0" data-a="buff" data-k="0"></button><button id="qBuff1" data-a="buff" data-k="1"></button><button id="qAsk" data-a="ask"></button></div><div id="skbar"></div>
    <div id="mpad"><div id="joy"><i id="jk"></i></div><div id="mbt"><button data-a="mskill" id="bSk">스킬</button><button data-a="dash" id="bDash">대시</button></div></div></div></div>
 </div>
 <div id="main">
@@ -1445,7 +1450,15 @@ function skwOpen(){skwOn=true;G.seenUI.v359skw=1;const rows=skwRows();
   el('popc').style.borderColor='#7bd88f';
   el('popc').innerHTML=`<div class="skh"><b>스킬</b><span><button data-a="skwAll">전체 발동</button> <button data-a="popClose">닫기</button></span></div>`+(rows.length?rows.map(x=>`<button class="skr" data-a="skwCast" data-k="${x.k}"><i class="bar"></i><span class="sn"><b>${x.n}</b> <span class="sm">${x.sl}</span></span><span class="sm ct"></span><span class="tx"></span></button>`).join(''):'<div class="m" style="padding:10px">장착한 스킬 없음 (고급 이상 장비에서 스킬 선택)</div>')+`<div class="m" style="padding:6px 8px">줄을 누르면 쿨이 끝난 스킬을 수동 발동 (조건 무시). 발동 횟수는 현재 판 기준.</div>`;
   el('pop').classList.add('on');skwTick()}
-function skwTick(){if(!skwOn)return;const rows=skwRows(),els=[...el('popc').querySelectorAll('.skr')];
+const SKCOL={weapon:'#e0b050',helm:'#7fb8ff',body:'#e08080',pants:'#b090e0',boots:'#70d0a0',gloves:'#e0a070',offhand:'#a0a8b8'};
+let skbSig='';
+function skbarTick(){const rows=skwRows(),sig=rows.map(x=>x.k+x.n).join('|'),bar=el('skbar');
+  if(sig!==skbSig){skbSig=sig;bar.innerHTML=rows.map(x=>`<button class="skc" data-a="skwCast" data-k="${x.k}" style="--c:${SKCOL[x.k]}"><i class="f"></i><b>${x.n.replace(/\s/g,'').slice(0,4)}</b><small></small></button>`).join('')}
+  const els=bar.children;rows.forEach((x,i)=>{const e=els[i];if(!e)return;const rem=Math.max(0,x.rem),ps=!x.cd;
+    e.classList.toggle('ps',ps||x.auto);e.classList.toggle('rd',!ps&&rem<=0);
+    e.querySelector('.f').style.height=ps?'0':(Math.min(1,rem/x.cd)*100)+'%';
+    e.querySelector('small').textContent=ps?'패시브':x.auto?(rem>0?Math.ceil(rem)+'s':'자동'):(rem>0?Math.ceil(rem)+'s':'준비')})}
+function skwTick(){skbarTick();if(!skwOn)return;const rows=skwRows(),els=[...el('popc').querySelectorAll('.skr')];
   if(rows.length!==els.length){skwOpen();return}
   rows.forEach((x,i)=>{const e=els[i],rem=Math.max(0,x.rem),ps=!x.cd;
     e.classList.toggle('ps',ps||x.auto);e.classList.toggle('rd',!ps&&rem<=0);
