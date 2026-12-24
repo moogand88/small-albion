@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.62</title>
+<title>스몰 알비온 테스트판 v3.63</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -105,7 +105,8 @@ body.t-shop.sub-mk #p_shop{display:none}
 #mz{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}#mz button{width:38px;height:38px;font-size:20px;padding:0}
 #mhint{position:absolute;left:6px;top:6px;font-size:11px;color:#8d96a8;background:rgba(18,21,27,.85);padding:2px 6px;border-radius:5px;pointer-events:none}
 #mcard{margin-top:6px;background:var(--card);border:1px solid #3a7bd5;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.5}#mcard b{color:#fff}#mcard .mg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:5px 0}#mcard .mg div{text-align:center;border-radius:6px;padding:3px 0;background:#1d222b;border:1px solid #3a4150;cursor:pointer;font-size:11px}#mcard .mg div.on{border-color:#fff;background:#2a3140}#mcard .mg div.w{box-shadow:inset 0 -3px #7bd88f}#mcard .k{color:#8d96a8}
-#skbar{display:flex;gap:3px;margin-top:4px}#skbar:empty{display:none}
+#cvw{position:relative}#skbar{position:absolute;left:4px;right:4px;bottom:4px;display:flex;gap:4px;pointer-events:none}#skbar .skc{pointer-events:auto}#skbar:empty{display:none}
+#skpas{position:absolute;left:4px;right:84px;top:30px;display:flex;flex-wrap:wrap;gap:3px;pointer-events:none}#skpas span{font-size:10px;line-height:16px;padding:0 5px;border-radius:8px;border:1px solid var(--c);background:rgba(20,23,28,.8);color:#cfd5e0;white-space:nowrap}
 #skbar .skc{flex:1;min-width:0;height:40px;padding:0;position:relative;overflow:hidden;border:2px solid var(--c,#4a5366);border-radius:8px;background:#14171c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
 #skbar .skc .f{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,255,255,.16);transition:height .3s linear}
 #skbar .skc b{position:relative;font-size:10px;font-weight:600;white-space:nowrap}#skbar .skc small{position:relative;font-size:10px;color:#8d96a8}
@@ -123,9 +124,9 @@ details.sub>summary{font-size:13px}
 <div id="hud">
  <div id="ctl"><div class="bar" id="zbar"></div>
   <div class="bar"><select id="ftier"></select><span id="cpv" class="m" style="flex:1;text-align:center"></span><button data-a="spd" data-k="1" class="on">×1</button><button data-a="spd" data-k="2">×2</button><button data-a="spd" data-k="4">×4</button><button data-a="spd" data-k="10">×10</button><button data-a="retreat">후퇴</button><button data-a="man" id="bMan" style="position:relative">수동</button></div></div>
- <div id="hw"><div id="cvw"><canvas id="cv" width="360" height="420"></canvas></div>
+ <div id="hw"><div id="cvw"><canvas id="cv" width="360" height="420"></canvas><div id="skpas"></div><div id="skbar"></div></div>
   <div id="side"><div id="hpb"><i></i><span id="hpt"></span></div><div id="warn"></div>
-   <div id="qbar"><button id="qHp" data-a="potion"></button><button id="qClean" data-a="clean"></button><button id="qBuff0" data-a="buff" data-k="0"></button><button id="qBuff1" data-a="buff" data-k="1"></button><button id="qAsk" data-a="ask"></button></div><div id="skbar"></div>
+   <div id="qbar"><button id="qHp" data-a="potion"></button><button id="qClean" data-a="clean"></button><button id="qBuff0" data-a="buff" data-k="0"></button><button id="qBuff1" data-a="buff" data-k="1"></button><button id="qAsk" data-a="ask"></button></div>
    <div id="mpad"><div id="joy"><i id="jk"></i></div><div id="mbt"><button data-a="mskill" id="bSk">스킬</button><button data-a="dash" id="bDash">대시</button></div></div></div></div>
 </div>
 <div id="main">
@@ -1144,7 +1145,7 @@ function updQ(){
   el('qClean').textContent=`정화 ×${cntPot('clean')}`+(player.ccd>0?` ${Math.ceil(player.ccd)}s`:'');
   for(let i=0;i<2;i++){const id=G.qs.buff[i],b=id&&G.buffs[POT[id].g];
     el('qBuff'+i).textContent=!id?'버프 없음':(b&&b.t>0?`${POT[b.id].n.replace(' 강화','')} ${Math.ceil(b.t)}s`:`${POT[id].n.replace(' 강화','')} ×${cntPot(id)}`)}
-  {const act=ESLOTS.filter(sl=>eskOf(sl)&&eskOf(sl).t),rd=act.filter(sl=>player.ecd[sl]<=0).length;el('qAsk').innerHTML=`스킬 ${rd}/${act.length}`+(G.seenUI.v359skw?'':' <i class="nw" style="position:static;display:inline-block">N</i>')}
+  {el('qAsk').innerHTML='스킬'+(G.seenUI.v359skw?'':' <i class="nw" style="position:static;display:inline-block">N</i>')}
 }
 
 // ================= 그리기 =================
@@ -1210,7 +1211,7 @@ function drawMini(){
 function drawLoot(){
   const n=performance.now();while(LF.length&&n-LF[0].t0>LF_LIFE)LF.shift();
   ctx.textAlign='left';ctx.lineJoin='round';
-  for(let i=LF.length-1,y=H-24;i>=0;i--,y-=13){const e=LF[i],age=n-e.t0,al=age>LF_LIFE-700?Math.max(0,(LF_LIFE-age)/700):1;ctx.globalAlpha=al;
+  for(let i=LF.length-1,y=H-52;i>=0;i--,y-=13){const e=LF[i],age=n-e.t0,al=age>LF_LIFE-700?Math.max(0,(LF_LIFE-age)/700):1;ctx.globalAlpha=al;
     ctx.font=(e.big?'bold ':'')+'10px sans-serif';let x=6;
     const seg=e.kill?[{s:'+'+fmt(e.g)+'G',c:'#ffd24a'},{s:'+'+fmt(e.x)+'xp',c:'#7fd4ff'}].concat(e.n>1?[{s:'×'+e.n,c:'#9aa3af'}]:[]):e.a;
     for(const g of seg){ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(g.s,x,y);ctx.fillStyle=g.c;ctx.fillText(g.s,x,y);x+=ctx.measureText(g.s).width+5}}
@@ -1287,9 +1288,8 @@ function draw(){
   ctx.fillStyle='#fff';ctx.font='10px sans-serif';ctx.textAlign='left';
   ctx.fillText(`HP ${fmt(Math.max(0,player.hp))} / ${fmt(player.max)}`+(player.seal>0?'  [물약 봉인]':'')+(player.silence>0?'  [스킬 침묵]':''),6,12);
   {const bs=Object.values(G.buffs).map(b=>POT[b.id].n.replace(' 강화','')+' '+Math.ceil(b.t)+'s').join(' · ');if(bs){ctx.fillStyle='#ffd27c';ctx.fillText(bs,6,24)}ctx.fillStyle='#fff'}
-  if(raid.warn>0){ctx.fillStyle='#ff5050';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('⚠ 습격 '+Math.ceil(raid.warn)+'초',W/2,34)}
-  if(dop.warn>0){ctx.fillStyle='#ff5ad8';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('⚠ 침입자 '+Math.ceil(dop.warn)+'초',W/2,50)}
-  const sk=skillOf(G.eq.weapon);if(sk)ctx.fillText(`${sk.n} ${Math.max(0,player.skcd).toFixed(1)}s`,6,H-8);
+  if(raid.warn>0){ctx.fillStyle='#ff5050';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('⚠ 습격 '+Math.ceil(raid.warn)+'초',W/2,64)}
+  if(dop.warn>0){ctx.fillStyle='#ff5ad8';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('⚠ 침입자 '+Math.ceil(dop.warn)+'초',W/2,80)}
 }
 
 // ================= UI =================
@@ -1331,7 +1331,7 @@ function msCard(id){
   const fmt3=l=>l.map(s2=>`<div>· <b>${s2.n}</b> <span class="k">${s2.cd?'쿨 '+s2.cd+'초':'패시브'} · ${s2.d}</span></div>`).join('');
   if(SK[key])h+='<div class="k" style="margin-top:4px">무기 스킬 · 액티브 1 (고급↑ 3택1)</div>'+fmt3(SK[key])+'<div class="k" style="margin-top:4px">액티브 2 (희귀↑ 2택1)</div>'+fmt3(SK2[key])+'<div class="k" style="margin-top:4px">패시브 1 (영웅↑ 3택1)</div>'+fmt3(SKP[key]);
   else if(ESK.offhand[key])h+='<div class="k" style="margin-top:4px">장비 스킬 (3종 · 고급 1·희귀 2·영웅↑ 3개 보유 중 택1)</div>'+fmt3(ESK.offhand[key]);
-  else h+='<div class="k" style="margin-top:4px">부위 장비 스킬 (3종 · 고급 1·희귀 2·영웅↑ 3개 보유 중 택1)</div>'+fmt3(ESK[key.split('_')[1]][key.split('_')[0]]);
+  else h+='<div class="k" style="margin-top:4px">부위 패시브 (조건이 맞으면 자동 · 고급 1·희귀 2·영웅↑ 3개 보유 중 택1)</div>'+fmt3(ESK[key.split('_')[1]][key.split('_')[0]]);
   h+=`<div class="btns">${[0,1,2,3].map(r=>cntBk(bkOf(key)+':'+r)?`<button data-a="bookUse" data-k="${key}:${r}"><span class="rar${r}">${RAR[r]}</span> ×${cntBk(bkOf(key)+':'+r)} (+${fmt(bookPts(r))})</button>`:'').join('')||'<span class="k">숙련서 없음 (등급 책은 같은 등급 가지에 적용)</span>'}${[0,1,2,3].some(r=>cntBk(bkOf(key)+':'+r))?`<button data-a="bookAll" data-k="${key}">전부 사용</button>`:''}</div>`;
   return h;
 }
@@ -1439,7 +1439,7 @@ function eqCard(it,slot){
     h+=wSkHtml(it);
   }
   if(slot!=='weapon'){
-    h+=`<div class="m" style="margin-top:4px">장비 스킬 레벨 ${skLv(it)} · 숙련(${MKN[mkey(it)]}) 합산 Lv ${msLv(mkey(it))} 티어 환산 +${msTier(mkey(it)).toFixed(2)} · 조건 충족 시 자동 발동</div>`;
+    h+=`<div class="m" style="margin-top:4px">${it.slot==='offhand'?'장비 스킬':'패시브'} 레벨 ${skLv(it)} · 숙련(${MKN[mkey(it)]}) 합산 Lv ${msLv(mkey(it))} 티어 환산 +${msTier(mkey(it)).toFixed(2)} · 조건 충족 시 자동 발동</div>`;
     h+=skHead(it);eskList(slot,it).forEach((s2,i)=>{const ok=skSet(it).includes(i);h+=`<div class="sk" style="${ok?'':'opacity:.35'}"><input type="radio" name="e_${slot}" ${(it.pick||0)===i&&ok?'checked':''} ${ok?'':'disabled'} data-a="pickE" data-k="${slot}:${i}"><span><b style="display:inline">${s2.n}</b> (${s2.cd?'쿨 '+s2.cd+'초':'패시브'}) ${s2.d}</span></div>`});
   }
   return h+'</div>';
@@ -1498,16 +1498,16 @@ function skwRows(){const r=[],w=G.eq.weapon,ws=w&&skillOf(w);
   if(ws)r.push({k:'weapon',sl:'무기',n:ws.n,cd:ws.cd*(w.N>=12?.8:1)*cdrMul(),rem:player.skcd,cnt:T.wsk||0,ok:true});
   const w2=skill2Of(w);if(w2)r.push({k:'weapon2',sl:'무기 2',n:w2.n,cd:w2.cd*(w.N>=12?.8:1)*cdrMul(),rem:player.skcd2,cnt:T.wsk2||0,ok:true});
   const wp=passOf(w);if(wp)r.push({k:'weaponP',sl:'무기 패시브',n:wp.n,cd:0,rem:0,cnt:0,ok:false,nb:true});
-  for(const sl of ESLOTS){const sk=eskOf(sl);if(!sk)continue;const act=sk.cd>0;r.push({k:sl,sl:SLOT[sl].n,n:sk.n,cd:act?eskCd(sl):0,rem:act?player.ecd[sl]:0,cnt:(T.esk&&T.esk[sk.id])||0,ok:typeof sk.f==='function'&&act,auto:act&&typeof sk.f!=='function'})}
+  for(const sl of ESLOTS){const sk=eskOf(sl);if(!sk)continue;const act=sk.cd>0;r.push({k:sl,sl:SLOT[sl].n,n:sk.n,cd:act?eskCd(sl):0,rem:act?player.ecd[sl]:0,cnt:(T.esk&&T.esk[sk.id])||0,ok:typeof sk.f==='function'&&act,auto:act&&typeof sk.f!=='function',pas:sl!=='offhand',nb:sl!=='offhand'})}
   return r}
 function skwOpen(){skwOn=true;G.seenUI.v359skw=1;const rows=skwRows();
   el('popc').style.borderColor='#7bd88f';
-  el('popc').innerHTML=`<div class="skh"><b>스킬</b><span><button data-a="skwAll">전체 발동</button> <button data-a="popClose">닫기</button></span></div>`+(rows.length?rows.map(x=>`<button class="skr" data-a="skwCast" data-k="${x.k}"><i class="bar"></i><span class="sn"><b>${x.n}</b> <span class="sm">${x.sl}</span></span><span class="sm ct"></span><span class="tx"></span></button>`).join(''):'<div class="m" style="padding:10px">장착한 스킬 없음 (고급 이상 장비에서 스킬 선택)</div>')+`<div class="m" style="padding:6px 8px">줄을 누르면 쿨이 끝난 스킬을 수동 발동 (조건 무시). 발동 횟수는 현재 판 기준.</div>`;
+  el('popc').innerHTML=`<div class="skh"><b>스킬</b><span><button data-a="popClose">닫기</button></span></div>`+(rows.length?rows.map(x=>`<button class="skr" data-a="skwCast" data-k="${x.k}"><i class="bar"></i><span class="sn"><b>${x.n}</b> <span class="sm">${x.sl}</span></span><span class="sm ct"></span><span class="tx"></span></button>`).join(''):'<div class="m" style="padding:10px">장착한 스킬 없음 (고급 이상 장비에서 스킬 선택)</div>')+`<div class="m" style="padding:6px 8px">무기·보조 줄을 누르면 수동 발동 (조건 무시). 방어구·패시브는 조건이 맞으면 자동. 발동 횟수는 현재 판 기준.</div>`;
   el('pop').classList.add('on');skwTick()}
 const SKCOL={weapon:'#e0b050',weapon2:'#f0d080',weaponP:'#e0b050',helm:'#7fb8ff',body:'#e08080',pants:'#b090e0',boots:'#70d0a0',gloves:'#e0a070',offhand:'#a0a8b8'};
 let skbSig='';
-function skbarTick(){const rows=skwRows().filter(x=>!x.nb),sig=rows.map(x=>x.k+x.n).join('|'),bar=el('skbar');
-  if(sig!==skbSig){skbSig=sig;bar.innerHTML=rows.map(x=>`<button class="skc" data-a="skwCast" data-k="${x.k}" style="--c:${SKCOL[x.k]}"><i class="f"></i><b>${x.n.replace(/\s/g,'').slice(0,4)}</b><small></small></button>`).join('')}
+function skbarTick(){const all=skwRows(),rows=all.filter(x=>!x.nb),sig=all.map(x=>x.k+x.n).join('|'),bar=el('skbar');
+  if(sig!==skbSig){skbSig=sig;bar.innerHTML=rows.map(x=>`<button class="skc" data-a="skwCast" data-k="${x.k}" style="--c:${SKCOL[x.k]}"><i class="f"></i><b>${x.n.replace(/\s/g,'').slice(0,4)}</b><small></small></button>`).join('');el('skpas').innerHTML=all.filter(x=>x.nb).map(x=>`<span style="--c:${SKCOL[x.k]}">${x.n.replace(/\s/g,'').slice(0,4)}</span>`).join('')}
   const els=bar.children;rows.forEach((x,i)=>{const e=els[i];if(!e)return;const rem=Math.max(0,x.rem),ps=!x.cd;
     e.classList.toggle('ps',ps||x.auto);e.classList.toggle('rd',!ps&&rem<=0);
     e.querySelector('.f').style.height=ps?'0':(Math.min(1,rem/x.cd)*100)+'%';
@@ -1515,11 +1515,12 @@ function skbarTick(){const rows=skwRows().filter(x=>!x.nb),sig=rows.map(x=>x.k+x
 function skwTick(){skbarTick();if(!skwOn)return;const rows=skwRows(),els=[...el('popc').querySelectorAll('.skr')];
   if(rows.length!==els.length){skwOpen();return}
   rows.forEach((x,i)=>{const e=els[i],rem=Math.max(0,x.rem),ps=!x.cd;
-    e.classList.toggle('ps',ps||x.auto);e.classList.toggle('rd',!ps&&rem<=0);
+    e.classList.toggle('ps',ps||x.auto||!!x.pas);e.classList.toggle('rd',!ps&&!x.pas&&rem<=0);
     e.querySelector('.bar').style.width=ps?'0':((1-Math.min(1,rem/x.cd))*100)+'%';
     e.querySelector('.ct').textContent='발동 '+x.cnt;
-    e.querySelector('.tx').textContent=ps?'패시브':x.auto?(rem>0?rem.toFixed(1)+'s':'자동')+' (피격 시)':(rem>0?rem.toFixed(1)+'s':'준비')})}
-function skwCast(k){if(player.stun>0||player.silence>0){say('기절·침묵 중에는 발동 불가');return}
+    e.querySelector('.tx').textContent=ps?'패시브':x.pas?(rem>0?rem.toFixed(1)+'s':'자동'):x.auto?(rem>0?rem.toFixed(1)+'s':'자동')+' (피격 시)':(rem>0?rem.toFixed(1)+'s':'준비')})}
+function skwCast(k){if(k!=='offhand'&&ESLOTS.includes(k))return;   /* v3.63 방어구는 패시브 */
+  if(player.stun>0||player.silence>0){say('기절·침묵 중에는 발동 불가');return}
   if(k==='weapon2'){if(player.skcd2<=0&&player.tgt&&!player.tgt.dead){if(!castSkill2())say('조건 안 맞음')}else say(player.skcd2>0?'쿨타임 중':'대상 몹 없음');skwTick();return}
   if(k==='weaponP'){skwTick();return}
   if(k==='weapon'){if(player.skcd<=0&&player.tgt&&!player.tgt.dead){if(!castSkill())say('조건 안 맞음')}else say(player.skcd>0?'쿨타임 중':'대상 몹 없음');skwTick();return}
@@ -1677,7 +1678,7 @@ const ACT={
   selSlot(k){selSlot=selSlot===k?null:k;renderEq()},tab(k){setTab(k)},
   spd(k){if(dop.on||dop.warn>0)return;S.speed=+k;document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.speed))},
   retreat(){if(dop.on||dop.warn>0){say('침입자전 중에는 후퇴할 수 없습니다');return}mobs=[];hz=[];bossRef=null;camps.forEach(c=>{c.m=null;c.t=rnd(0,3)});raid.warn=0;raid.t=0;player.x=WW/2;player.y=WH/2;player.tgt=null;player.pin=null;player.moveTo=null;player.stun=0;say('후퇴: 진영 초기화')},
-  boss(){spawnBoss()},potion(){usePotion(false)},clean(){useClean()},buff(k){useBuff(G.qs.buff[+k])},useBuff(k){useBuff(k);renderPot()},ask(){skwOpen()},skwAll(){eskStep(0,true);skwTick()},skwCast(k){skwCast(k)},pickE(k){const a=k.split(':');G.eq[a[0]].pick=+a[1];renderEq()},craft(k){craft(k)},qsHp(k){G.qs.hp=k;renderPot()},potAt(k){S.potAt=+k;renderPot()},potKind(k){G.qs.kind=k;renderPot()},qsBuff(k){const a=k.split(':');G.qs.buff[+a[1]]=a[0];renderPot()},
+  boss(){spawnBoss()},potion(){usePotion(false)},clean(){useClean()},buff(k){useBuff(G.qs.buff[+k])},useBuff(k){useBuff(k);renderPot()},ask(){skwOpen()},skwCast(k){skwCast(k)},pickE(k){const a=k.split(':');G.eq[a[0]].pick=+a[1];renderEq()},craft(k){craft(k)},qsHp(k){G.qs.hp=k;renderPot()},potAt(k){S.potAt=+k;renderPot()},potKind(k){G.qs.kind=k;renderPot()},qsBuff(k){const a=k.split(':');G.qs.buff[+a[1]]=a[0];renderPot()},
   matAdd(){for(const k in G.mats)G.mats[k]+=20;renderPot()},potAll(){for(const id of Object.keys(POT))addPot(POT[id].k==='hp'?id+'#'+S.ftier:id,5);renderPot();renderShop()},resetStat(){resetStat();resetField()},
   enh(k){say(SLOT[k].n+' '+enhance(G.eq[k]));afterChange()},
   enh10(k){let r='';for(let i=0;i<10;i++){r=enhance(G.eq[k]);if(r.startsWith('골드')||r==='최대 단계'||r.startsWith('증발'))break}say('10회 후: '+r);afterChange()},
