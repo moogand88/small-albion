@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.51</title>
+<title>스몰 알비온 테스트판 v3.52</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -130,7 +130,7 @@ details.sub>summary{font-size:13px}
  <section class="panel" id="p_pot"><div id="pPot"></div></section>
  <section class="panel" id="p_shop"><div id="pShop"></div></section>
  <section class="panel" id="p_mk"><div id="pMk"></div></section>
- <section class="panel" id="p_set"><div class="card"><details open><summary>상세 기록</summary><div id="stFull" class="m" style="white-space:pre-line"></div><div class="btns"><button data-a="boss">보스 소환</button><button data-a="resetStat">기록 초기화</button></div></details></div><div class="card"><details><summary>저장 백업</summary><div class="m">내보내기: 저장 코드를 만들어 복사합니다. 다른 기기·앱으로 옮기거나 백업할 때 사용합니다.</div><textarea id="bkTa" rows="3" style="width:100%;margin-top:4px;background:#101216;color:var(--tx);border:1px solid var(--line);border-radius:8px;font:11px monospace" placeholder="저장 코드"></textarea><div class="btns"><button data-a="bkOut">내보내기</button><button data-a="bkIn">불러오기</button></div></details></div><div class="card"><details><summary>테스트 도구</summary><div id="pTool"></div></details></div><div class="card"><details><summary>조절값</summary><div id="pCtrl"></div></details></div></section>
+ <section class="panel" id="p_set"><div class="card"><details open><summary>상세 기록</summary><div id="stFull" class="m" style="white-space:pre-line"></div><div class="btns"><button data-a="boss">보스 소환</button><button data-a="resetStat">기록 초기화</button></div></details></div><div class="card"><details><summary>자동 판매<span id="asNw"></span></summary><div id="asBox"></div></details></div><div class="card"><details><summary>저장 백업</summary><div class="m">내보내기: 저장 코드를 만들어 복사합니다. 다른 기기·앱으로 옮기거나 백업할 때 사용합니다.</div><textarea id="bkTa" rows="3" style="width:100%;margin-top:4px;background:#101216;color:var(--tx);border:1px solid var(--line);border-radius:8px;font:11px monospace" placeholder="저장 코드"></textarea><div class="btns"><button data-a="bkOut">내보내기</button><button data-a="bkIn">불러오기</button></div></details></div><div class="card"><details><summary>테스트 도구</summary><div id="pTool"></div></details></div><div class="card"><details><summary>조절값</summary><div id="pCtrl"></div></details></div></section>
 </div>
 <nav id="nav"></nav>
 <div id="pop" data-a="popClose"><div class="pc" data-a="noop" id="popc"></div></div>
@@ -417,6 +417,10 @@ const DOP={p:.002,cd:300,cdB:1800,win:300,warn:10,ttk:38,hpc:.5,hit:.023,sp:.043
 const DOPF={sword:{k:.9,rng:0,spd:70,bt:3.4,tn:1,tr:64,tw:1.3,big:2.2,as:1},axe:{k:1,rng:0,spd:58,bt:3.8,tn:1,tr:84,tw:1.45,big:2.6,as:.8},dagger:{k:1.1,rng:0,spd:88,bt:2.8,tn:1,tr:52,tw:1.1,big:1.8,as:1.3},bow:{k:1.1,rng:135,spd:70,bt:3.2,tn:2,tr:50,tw:1.2,big:1.9,as:1.1},staff:{k:1.5,rng:120,spd:45,bt:4,tn:1,tr:92,tw:1.6,big:2.4,as:.9}};
 const MET={iv:[5,9],r:70,warn:1.6,pct:.08,stun:1.2,pd:.75,area:160};   // 메테오(제3자 장판): 주기·반경·경고·피해(최대HP%)·기절·침입자 회피율·범위
 const INVP={lossG:.45,lossXp:.75,destroy:.6};   // 침입 허용 ON 극위험 사망 패널티
+let asAcc={n:0,g:0,t:0},offExt=0,asArm=0;const asCfg=()=>G.as||(G.as={r:[0,0,0,0],up:1});   // 자동 판매 설정(G.as)·5초 묶음 로그·정산 외삽 구간 플래그
+function renderAs(){const a=asCfg(),b=el('asBox');if(!b)return;
+  el('asNw').innerHTML=G.seenUI.v352as?'':' <i class="nw" style="position:static;display:inline-block">N</i>';
+  b.innerHTML=`<div class="m">새로 얻는 장비를 NPC 매입가로 바로 판매합니다 (+4 이하, 전설 제외). 상점 구매품은 제외.</div><div class="btns">${[0,1,2,3].map(r=>`<button data-a="asTog" data-k="${r}" class="${a.r[r]?'on':''}" style="color:${RC[r]}">${RAR[r]} ${a.r[r]?'ON':'OFF'}</button>`).join('')}</div><div class="btns"><button data-a="asUp" class="${a.up?'on':''}">업그레이드 보호 ${a.up?'ON':'OFF'}</button></div><div class="m">보호 ON: 착용 중인 장비보다 공격·방어·체력이 높거나 등급이 높은 장비는 판매하지 않습니다(다른 종류 보조 장비 포함). 영웅 자동 판매는 거래소 시세보다 손해입니다.</div>`}
 const sellList=r=>G.inv.filter(it=>it.rar===r&&it.N<=4);let sellArm={r:-1,t:0};   // 등급별 일괄 판매 대상: 인벤(착용 제외)·+4 이하
 const RARD=[0,0,10,75,15],BKD=[10,40,35,15];   // 침입자 보상: 장비 등급·숙련서 등급 확률
 // 획득 알림(캔버스 왼쪽 아래, 화면 고정): 킬 보상은 0.8초 안에 합쳐 한 줄, 실시간 3초 유지
@@ -607,8 +611,18 @@ function hurtPlayer(raw,bm){
 }
 
 // ================= 보상 =================
-function giveItem(it){
+// 자동 판매: 설정한 등급·+4 이하·(업그레이드 보호 시 착용품보다 좋은 것 제외)·전설 제외. 가방 가득 판매와 별개
+function asUp(it){const c=G.eq[it.slot];if(!c)return true;if(it.rar>c.rar)return true;
+  if(it.slot==='weapon')return wAtk(it)>wAtk(c)*1.0001;
+  if(it.slot==='offhand')return it.off!==c.off||offNum(it)>offNum(c);
+  const a=aVals(it),b=aVals(c);return a.D*CPW.def+a.H*CPW.hp>b.D*CPW.def+b.H*CPW.hp}
+function autoSell(it){const a=asCfg();if(it.rar>3||!a.r[it.rar]||it.N>4)return false;if(a.up&&asUp(it))return false;
+  const sp=sellPrice(it);if(!offExt)G.gold+=sp;
+  if(offRun){offSt.asN=(offSt.asN||0)+1;if(!offExt)offSt.asG=(offSt.asG||0)+sp}else{asAcc.n++;asAcc.g+=sp;if(!asAcc.t)asAcc.t=performance.now()}
+  dirty.shop=1;return true}
+function giveItem(it,keep){
   if(offRun)offSt.it[it.rar]++;
+  if(!keep&&autoSell(it))return;
   if(G.inv.length>=40){const sp=sellPrice(it);G.gold+=sp;lootAdd(`가방 가득 · ${itemName(it)} 판매 +${fmt(sp)}G`,'#8b94a3');return}
   G.inv.push(it);lootAdd(`<${RAR[it.rar]}> ${itemName(it)}`,RC[it.rar],it.rar>=3);T.drops++;say(`획득: <${RAR[it.rar]}> ${itemName(it)}`+(it.opts.length?' · '+it.opts.map(optTxt).join(', '):''));dirty.inv=1;
 }
@@ -1557,13 +1571,17 @@ const ACT={
   sellR(k){const r=+k,L=sellList(r);if(!L.length){say(`판매할 ${RAR[r]} 장비 없음 (+5 이상·착용 중 제외)`);return}
     if(!(sellArm.r===r&&Date.now()-sellArm.t<6000)){sellArm={r,t:Date.now()};say(`⚠ ${RAR[r]} ${L.length}개 판매 ${fmt(L.reduce((a,it)=>a+sellPrice(it),0))}G — 6초 안에 한 번 더 누르면 판매`);renderInv();setTimeout(renderInv,6100);return}
     sellArm={r:-1,t:0};let g=0;const ids=new Set(L.map(it=>it.id));G.inv=G.inv.filter(it=>{if(ids.has(it.id)){g+=sellPrice(it);return false}return true});G.gold+=g;say(`${RAR[r]} ${L.length}개 판매 +${fmt(g)}G`);renderInv();renderShop()},
+  asTog(k){const r=+k,a=asCfg();G.seenUI.v352as=1;
+    if(r===3&&!a.r[3]&&!(asArm&&Date.now()-asArm<6000)){asArm=Date.now();say('⚠ 영웅 자동 판매: 침입 보상 등을 NPC 매입가로 바로 팝니다(거래소 시세보다 손해). 6초 안에 한 번 더 누르면 켜집니다');return}
+    asArm=0;a.r[r]=a.r[r]?0:1;renderAs();save()},
+  asUp(){const a=asCfg();G.seenUI.v352as=1;a.up=a.up?0:1;renderAs();save()},
   sellZero(){let g=0;G.inv=G.inv.filter(it=>{if(it.N===0&&it.rar===0){g+=sellPrice(it);return false}return true});G.gold+=g;say(`+0 일반 일괄 판매 ${fmt(g)}G`);renderInv();renderShop()},
   buyPot(k){const c=potPrice()*+k;if(G.gold>=c){G.gold-=c;addPot('hpS#'+S.ftier,+k);renderShop()}else say('골드 부족')},
   buy(k){
     const [slot,sub]=k.split(':');const rar=Math.random()<.2?1:0;
     const o={rar};if(slot==='weapon')o.fam=sub;else if(slot==='offhand')o.off=sub;else o.mat=shopMat;
     const it=mkItem(slot,S.ftier,o),c=buyPrice(it);
-    if(G.gold>=c){G.gold-=c;giveItem(it);renderShop();renderInv()}else say('골드 부족');
+    if(G.gold>=c){G.gold-=c;giveItem(it,1);renderShop();renderInv()}else say('골드 부족');
   },
   stAdd(k){const a=k.split(':'),add=Math.min(+a[1],stFree(),S.stCap-G.st[a[0]]);if(add<=0)return;G.st[a[0]]+=add;syncHp();renderChar();renderNav()},
   stReset(){const c=G.stRs?G.lv*100:0;if(G.gold<c){say('골드 부족 ('+fmt(c)+')');return}G.gold-=c;G.stRs++;G.st={a:0,h:0,d:0,i:0,l:0};syncHp();renderChar();renderNav();renderShop()},
@@ -1715,8 +1733,9 @@ function offFinish(){
     const x=Math.max(0,Math.round((st.xp-sn.xp)*f));G.xp+=x;st.xp+=x;
     while(G.lv<LVMAX&&G.xp>=xpNeed()){G.xp-=xpNeed();G.lv++}
     T.kills+=Math.max(0,Math.round((T.kills-sn.kills)*f));
-    const tier=S.ftier;
+    const tier=S.ftier;offExt=1;
     for(let r=0;r<5;r++){const n=cap((st.it[r]-sn.it[r])*f);for(let i=0;i<n;i++)giveItem(randItem(tier,r))}
+    offExt=0;
     for(let r=0;r<4;r++){const n=cap((st.bk[r]-sn.bk[r])*f);for(let i=0;i<n;i++)addBook(pick(BKEYS),r,1)}
     for(const k in G.mats)G.mats[k]=Math.max(0,G.mats[k]+Math.round((G.mats[k]-(sn.mats[k]||0))*f));
     for(const id of Object.keys(G.pots)){const c=cntPot(id),d=Math.round((c-(sn.pots[id]||0))*f);addPot(id,d<0?-Math.min(c,-d):d)}
@@ -1729,11 +1748,11 @@ function offFinish(){
   const row=(a,b)=>`<div class="r"><span>${a}</span><b>${b}</b></div>`,gd=G.gold-st.gold0;
   let h='<h3>오프라인 정산 완료</h3>'+row('경과 시간',fmtDur(st.sec))+row('계산 방식',st.ext?`정밀 ${fmtDur(st.simT)} + 추정 ${fmtDur(st.ext)}`:'정밀 계산')+row('사냥터',st.z0+' '+st.ti0+'티어')
     +row('처치',fmt(T.kills-st.kills0))+row('골드',(gd>=0?'+':'')+fmt(gd))+row('경험치',fmt(st.xp)+(G.lv>st.lv0?` (Lv ${st.lv0} → ${G.lv})`:''))
-    +row('장비 드랍',RAR.map((n,i)=>st.it[i]?n+' '+st.it[i]:'').filter(Boolean).join(' · ')||'없음')+row('숙련서',st.bk.reduce((a,b)=>a+b,0)+'권')+row('물약 사용',(T.potUsed-st.pot0)+'개 (정밀 구간)')+(st.dn?row('사망 횟수',st.dn+'회'+(st.ext?' (정밀 구간)':'')):'');
+    +row('장비 드랍',RAR.map((n,i)=>st.it[i]?n+' '+st.it[i]:'').filter(Boolean).join(' · ')||'없음')+row('숙련서',st.bk.reduce((a,b)=>a+b,0)+'권')+(st.asN?row('자동 판매',st.asN+'개 · +'+fmt(st.asG||0)+'G'):'')+row('물약 사용',(T.potUsed-st.pot0)+'개 (정밀 구간)')+(st.dn?row('사망 횟수',st.dn+'회'+(st.ext?' (정밀 구간)':'')):'');
   if(st.dead)h+=`<div class="w">⚠ ${fmtDur(st.simT)} 시점에 사망해 정산을 중단했습니다. 이후 ${fmtDur(st.tot-st.simT)} 동안은 수익이 없고, 안전존으로 후퇴했습니다.<br>${st.deathMsg||''}</div>`;
   if(st.err)h+=`<div class="w">정산 오류로 일부만 반영: ${st.err}</div>`;
   if(st.dead||st.err){h+='<button data-a="owClose">확인</button>';el('owc').innerHTML=h}
-  else{el('ow').classList.remove('on');say('정산 '+fmtDur(st.sec)+' · 처치 '+fmt(T.kills-st.kills0)+' · 골드 '+(gd>=0?'+':'')+fmt(gd)+' · 드랍 '+st.it.reduce((x,y)=>x+y,0)+' · 경험치 '+fmt(st.xp)+(G.lv>st.lv0?' (Lv '+st.lv0+'→'+G.lv+')':''))}
+  else{el('ow').classList.remove('on');say('정산 '+fmtDur(st.sec)+' · 처치 '+fmt(T.kills-st.kills0)+' · 골드 '+(gd>=0?'+':'')+fmt(gd)+' · 드랍 '+st.it.reduce((x,y)=>x+y,0)+' · 경험치 '+fmt(st.xp)+(G.lv>st.lv0?' (Lv '+st.lv0+'→'+G.lv+')':'')+(st.asN?' · 자동판매 '+st.asN+'개':''))}
 }
 function offBoot(){const e=(Date.now()-(G.offAt||Date.now()))/1000;if(e>0)offStart(e)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!offRun){offHid=Date.now();save()}}else if(offHid&&!offRun){const e=(Date.now()-offHid)/1000;offHid=0;offStart(e)}});
@@ -1745,12 +1764,13 @@ function loop(now){
   draw();updHud();acc+=dt;sacc+=dt;eacc+=dt;
   if(acc>.3){acc=0;el('st').textContent=statusText();if(tab==='set')el('stFull').textContent=statusFull();updQ();if(G.mk&&mkTick())dirty.mk=1;if(tab==='shop'&&trSub==='mk'){const t=el('mkTimer');if(t)t.textContent=fmtT(MK_INT-(Date.now()-G.mk.t));if(dirty.mk&&!pressing){dirty.mk=0;renderMk()}}
     if(!pressing){if(dirty.shop){dirty.shop=0;renderShop()}if(dirty.inv){dirty.inv=0;renderInv()}if(dirty.eq){dirty.eq=0;renderEq()}if(dirty.char){dirty.char=0;renderChar()}if(dirty.pot){dirty.pot=0;renderPot()}}}
+  if(asAcc.n&&performance.now()-asAcc.t>5000){say(`자동 판매 ${asAcc.n}개 +${fmt(asAcc.g)}G`);asAcc={n:0,g:0,t:0}}
   if(eacc>4){eacc=0;dirty.eq=1;dirty.char=1}
   if(sacc>5){sacc=0;save()}
   requestAnimationFrame(loop);
 }
-load();G.seenUI=G.seenUI||{};if(!G.mk)mkInit();resetStat();resetField();offlineInv();renderAll();buildCtrl();setTab('battle');say('자동 사냥 시작. 몹은 가까이 가야 반응합니다.');offBoot();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-window.__t={XPN,xpNeed,stFree,cpCalc,zReq,ZREQ,gateCheck,SKN,rollSks,skSet,skillOf,eskOf,stp,stFree,hitP,critP,stAcc,stEva,mobJ,mkGen,mkTick,mkMarket,mkFloor,mkCost,mkInit,renderMk,MAXN,F,enhP,Eval,sellPrice,fixFee,fixItem,enhCost,starter,removeItem,nxtTxt,msCost,msTotal,addBook,useBook,bookPts,cntBk,bkTotal,BKW,MKEYS,BKEYS,bkOf,mpZoom,msMig,MKN,msLv,msLvF,msTier,effTier,msLvG,MSW,MP,mpSel,mkey,renderMs,S,G,ZONES,get T(){return T},get player(){return player},get mobs(){return mobs},get camps(){return camps},POT,REC,ESK,ESLOTS,eskOf,eskStep,eskList,craft,useClean,useBuff,bf,cntPot,addPot,hpPotKey,hpKeys,hpTotal,potHeal,renderPot,get hz(){return hz},get raid(){return raid},resist,mobSpecial,spawnRaid,hazardStep,update,resetField,resetStat,spawnBoss,enhance,setN,mkItem,randItem,rollOpts,weaponAtk,armorDef,maxHp,castSkill,onDeath,itemName,save,load,SK,FAM,renderAll,get bossRef(){return bossRef},usePotion,bn,SLOTS,starter,genRar,syncHp,spawnInvader,dopWarn,dopEnd,dopLoot,DOP,DOPF,INVP,get dop(){return dop},setDopCd(v){dopCd=v},get dopT(){return dopT},get dopCd(){return dopCd},snapSelf,OFFC,offStart,offBoot,get offSt(){return offSt},get offRun(){return offRun},TM,TH,TN,tplAt,bossOf,EW,ewOpen,ewRun,ewFx,ewClose,spawnMeteor,meteorHit,offlineInv,MET};
+load();G.seenUI=G.seenUI||{};if(!G.mk)mkInit();resetStat();resetField();offlineInv();renderAll();buildCtrl();renderAs();setTab('battle');say('자동 사냥 시작. 몹은 가까이 가야 반응합니다.');offBoot();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+window.__t={XPN,xpNeed,stFree,cpCalc,zReq,ZREQ,gateCheck,SKN,rollSks,skSet,skillOf,eskOf,stp,stFree,hitP,critP,stAcc,stEva,mobJ,mkGen,mkTick,mkMarket,mkFloor,mkCost,mkInit,renderMk,MAXN,F,enhP,Eval,sellPrice,fixFee,fixItem,enhCost,starter,removeItem,nxtTxt,msCost,msTotal,addBook,useBook,bookPts,cntBk,bkTotal,BKW,MKEYS,BKEYS,bkOf,mpZoom,msMig,MKN,msLv,msLvF,msTier,effTier,msLvG,MSW,MP,mpSel,mkey,renderMs,S,G,ZONES,get T(){return T},get player(){return player},get mobs(){return mobs},get camps(){return camps},POT,REC,ESK,ESLOTS,eskOf,eskStep,eskList,craft,useClean,useBuff,bf,cntPot,addPot,hpPotKey,hpKeys,hpTotal,potHeal,renderPot,get hz(){return hz},get raid(){return raid},resist,mobSpecial,spawnRaid,hazardStep,update,resetField,resetStat,spawnBoss,enhance,setN,mkItem,randItem,rollOpts,weaponAtk,armorDef,maxHp,castSkill,onDeath,itemName,save,load,SK,FAM,renderAll,get bossRef(){return bossRef},usePotion,bn,SLOTS,starter,genRar,syncHp,spawnInvader,dopWarn,dopEnd,dopLoot,DOP,DOPF,INVP,get dop(){return dop},setDopCd(v){dopCd=v},giveItem,autoSell,asCfg,get asAcc(){return asAcc},get dopT(){return dopT},get dopCd(){return dopCd},snapSelf,OFFC,offStart,offBoot,get offSt(){return offSt},get offRun(){return offRun},TM,TH,TN,tplAt,bossOf,EW,ewOpen,ewRun,ewFx,ewClose,spawnMeteor,meteorHit,offlineInv,MET};
 requestAnimationFrame(loop);
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});</script>
