@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.52</title>
+<title>스몰 알비온 테스트판 v3.56</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -40,7 +40,7 @@ summary{cursor:pointer;padding:5px 0;font-weight:600}
 .row output{flex:0 0 52px;text-align:right}
 h4{margin:8px 0 2px;font-size:13px}
 .g{color:#ffd27c}
-.rar0{color:#c9d1d9}.rar1{color:#6fd36f}.rar2{color:#6fb4ff}.rar3{color:#d78bff}.rar4{color:#ffa94d}
+.rar0{color:#c9d1d9}.rar1{color:#6fd36f}.rar2{color:#6fb4ff}.rar3{color:#d78bff}.rar4{color:#ffa94d}.rar5{color:#ff5c8a}
 .xp{height:6px;background:#101216;border-radius:3px;overflow:hidden;margin:3px 0}.xp i{display:block;height:100%;background:#5a8cff}
 table.s{width:100%;border-collapse:collapse}table.s td{padding:2px 4px;border-bottom:1px solid var(--line);font-size:12px}table.s td:nth-child(odd){color:var(--mut)}
 body{padding-bottom:64px}
@@ -149,8 +149,8 @@ const ROLL=0.02;                                                         // 롤 
 const FAM={sword:{n:'검',atk:1,as:1,range:30,melee:1},bow:{n:'활',atk:.8,as:1.1,range:150},staff:{n:'스태프',atk:.7,as:.9,range:88},axe:{n:'도끼',atk:1.12,as:.8,range:30,melee:1},dagger:{n:'단검',atk:.92,as:1.3,range:26,melee:1}};
 const KIND={helm:{cloth:'두건',leather:'가죽 모자',plate:'철 투구'},body:{cloth:'로브',leather:'가죽 갑옷',plate:'판금 갑옷'},pants:{cloth:'천 바지',leather:'가죽 바지',plate:'판금 각반'},boots:{cloth:'천 신발',leather:'가죽 장화',plate:'철 군화'},gloves:{cloth:'천 장갑',leather:'가죽 장갑',plate:'판금 건틀릿'}};
 const ICON={sword:'⚔️',bow:'🏹',staff:'🔮',axe:'🪓',dagger:'🗡️',shield:'🛡️',lamp:'🏮',book:'📖',helm:{cloth:'🧕',leather:'🤠',plate:'⛑️'},body:{cloth:'👘',leather:'🧥',plate:'🥋'},pants:{cloth:'🩳',leather:'👖',plate:'🦵'},boots:{cloth:'🩴',leather:'👢',plate:'🥾'},gloves:{cloth:'🧤',leather:'🥊',plate:'✊'}};
-const RC=['#9aa3af','#6fd36f','#6fb4ff','#d78bff','#ffa94d'];
-const MAT={cloth:{n:'천',def:.8,hp:1.25,col:'#b8a0d8'},leather:{n:'가죽',def:1,hp:1,col:'#a87a4a'},plate:{n:'판금',def:1.2,hp:.8,col:'#a0a8b8'}};
+const RC=['#9aa3af','#6fd36f','#6fb4ff','#d78bff','#ffa94d','#ff5c8a'];
+const MAT={cloth:{n:'천',def:.6,hp:.7,col:'#b8a0d8'},leather:{n:'가죽',def:1,hp:1,col:'#a87a4a'},plate:{n:'판금',def:1.3,hp:1.3,col:'#a0a8b8'}};   // v3.53: 천=스킬 딜러(방어·체력 최저)·가죽=치명·속도·판금=탱커
 const OFF={shield:{n:'방패'},lamp:{n:'램프'},book:{n:'서적'}};
 const SLOT={weapon:{n:'무기',w:1},helm:{n:'투구',w:.3,sh:.2},body:{n:'몸통',w:.45,sh:.35},pants:{n:'바지',w:.3,sh:.2},boots:{n:'신발',w:.2,sh:.1},gloves:{n:'장갑',w:.2,sh:.15},offhand:{n:'보조',w:.35}};
 const SLOTS=Object.keys(SLOT),ARM=['helm','body','pants','boots','gloves'];
@@ -163,6 +163,7 @@ const SK={
 };
 const ESLOTS=['helm','body','pants','boots','gloves','offhand'];
 const eAoe=(r,mul,o)=>{const a=weaponAtk();for(const m of mobs.slice())if(!m.dead&&dist(m,player)<=r)hitMob(m,dmgToMob(m,a,mul),o)};
+const eWallS=(v,sec)=>{if(player.wallT<=0)eWall(v,sec)},eShieldS=(f,sec)=>{if(player.shieldT<=0)eShield(f,sec)};   // 판금 보조 방어(이미 걸린 더 강한 효과는 덮지 않음)
 const eRing=(r,col,fill)=>fx.push({ring:[player.x,player.y,r],t:0,life:.35,col,fill});
 const eHeal=f=>{const h=player.max*f;player.hp=Math.min(player.max,player.hp+h);fx.push({x:player.x,y:player.y-24,txt:'+'+fmt(h),t:0,col:'#7bff9b'})};
 const eShield=(f,sec)=>{player.shield=player.max*f;player.shieldT=sec;eRing(22,'#7fd4ff')};
@@ -174,9 +175,9 @@ const eSlow=(r,sec,dly)=>{for(const m of mobs){if(m.dead||dist(m,player)>r)conti
 const ESK={
  helm:{
   plate:[{id:'focus',n:'집중',cd:18,d:'기절 1회 무효 (사용 후 재충전)'},
-   {id:'taunt',n:'도발',cd:15,d:'쫓아오는 몹을 끌어모으고 짧게 기절 (잠든 몹은 건드리지 않음)',t:c=>c.n140>=2&&c.n55<2&&mobs.some(m=>m.ai==='chase'&&!m.dead),
+   {id:'taunt',n:'도발',cd:15,d:'쫓아오는 몹을 끌어모으고 짧게 기절 + 3초간 받는 피해 −20% (잠든 몹은 건드리지 않음)',t:c=>c.n140>=2&&c.n55<2&&mobs.some(m=>m.ai==='chase'&&!m.dead),
     f:L=>{for(const m of mobs){if(m.dead||m.boss||m.ai!=='chase'||dist(m,player)>150)continue;m.x+=(player.x-m.x)*.65;m.y+=(player.y-m.y)*.65;m.stun=Math.max(m.stun,.7+.1*L);aggroMob(m)}
-     fx.push({ring:[player.x,player.y,150],t:0,life:.35,col:'#ffb36b'})}},
+     fx.push({ring:[player.x,player.y,150],t:0,life:.35,col:'#ffb36b'});eWallS(.2,3)}},
    {id:'roar',n:'포효',cd:20,d:'몹 3마리 이상 접근 시 주변 짧은 기절 + 밀쳐내기',t:c=>c.n55>=3,f:L=>{eRing(80,'#ffb36b');eAoe(80,.2,{kb:2.2,stun:.8+.1*L,col:'#ffb36b'})}}],
   leather:[{id:'alert',n:'경계',cd:0,d:'장판 예고 시간 +0.8초 (패시브, 레벨당 +0.1)'},
    {id:'keen',n:'예리한 눈',cd:20,d:'정예·보스 상대 시 4초+ 공격 속도 +30%',t:c=>c.tgt&&(c.tgt.elite||c.tgt.boss)&&player.hasteT<=0,f:L=>{player.hasteT=3+L;eRing(20,'#ffe08a')}},
@@ -185,9 +186,9 @@ const ESK={
    {id:'veil',n:'안개 장막',cd:20,d:'주변 몹 둔화 + 공격 지연 (다수 상대)',t:c=>c.n90>=2&&c.hpf<.9,f:L=>{eSlow(100,2+.5*L,1.5);eRing(100,'#cfe8ff',1)}},
    {id:'mindward',n:'마력 방호',cd:22,d:'HP 65% 이하일 때 최대 HP 12%+ 보호막 5초',t:c=>c.hpf<.65&&player.shieldT<=0,f:L=>eShield(.1+.02*L,5)}]},
  body:{
-  plate:[{id:'counter',n:'반격',cd:14,d:'주변에 몹 2마리 이상이면 범위 반격 피해',t:c=>c.n55>=2,
+  plate:[{id:'counter',n:'반격',cd:14,d:'주변에 몹 2마리 이상이면 범위 반격 피해 + 3초간 받는 피해 −15%',t:c=>c.n55>=2,
     f:L=>{const a=weaponAtk();fx.push({ring:[player.x,player.y,62],t:0,life:.3,col:'#ff9f6b'});
-     for(const m of mobs.slice())if(!m.dead&&dist(m,player)<=62)hitMob(m,dmgToMob(m,a,.8+.1*L),{kb:2,col:'#ff9f6b'})}},
+     for(const m of mobs.slice())if(!m.dead&&dist(m,player)<=62)hitMob(m,dmgToMob(m,a,.8+.1*L),{kb:2,col:'#ff9f6b'});eWallS(.15,3)}},
    {id:'plating',n:'장갑 강화',cd:24,d:'몹 3마리 이상 접근 시 최대 HP 18%+ 보호막 8초',t:c=>c.n55>=3&&player.shieldT<=0,f:L=>eShield(.15+.03*L,8)},
    {id:'rampart',n:'철옹성',cd:30,d:'HP 40% 이하일 때 5초간 받는 피해 −48%+',t:c=>c.hpf<.4&&player.wallT<=0,f:L=>eWall(.45+.03*L,5)}],
   leather:[{id:'dodge',n:'구르기',cd:18,d:'HP 70% 이하에서 몹이 붙으면 1초+ 무적 + 이동',t:c=>c.hpf<.7&&c.n55>=1&&player.inv<=0,f:L=>{const b=safeSpot(60+6*L);if(!b)return false;player.inv=1+.1*L;player.sprintT=2;player.moveTo={x:b.x,y:b.y,t:1.5};eRing(18,'#e0c8a0')}},
@@ -211,11 +212,11 @@ const ESK={
    {id:'rest',n:'휴식',cd:25,d:'근처에 몹이 없고 HP 85% 이하이면 최대 HP 12%+ 회복',t:c=>c.n140===0&&c.hpf<.85,f:L=>eHeal(.1+.02*L)},
    {id:'ward',n:'가호',cd:24,d:'HP 60% 이하·몹 2마리 이상이면 5초간 받는 피해 −23%+',t:c=>c.hpf<.6&&c.n90>=2&&player.wallT<=0,f:L=>eWall(.2+.03*L,5)}]},
  boots:{
-  plate:[{id:'shock',n:'충격파',cd:16,d:'주변에 몹 2마리 이상이면 범위 기절 1.8초 + 밀쳐내기',t:c=>c.n55>=2,
+  plate:[{id:'shock',n:'충격파',cd:16,d:'주변에 몹 2마리 이상이면 범위 기절 1.8초 + 밀쳐내기 + 최대 HP 6% 보호막 4초',t:c=>c.n55>=2,
     f:L=>{const a=weaponAtk();fx.push({ring:[player.x,player.y,85],t:0,life:.35,col:'#ffd24a'});
-     for(const m of mobs.slice())if(!m.dead&&dist(m,player)<=85)hitMob(m,dmgToMob(m,a,.5),{kb:2.5,stun:1.7+.1*L,col:'#ffd24a'})}},
+     for(const m of mobs.slice())if(!m.dead&&dist(m,player)<=85)hitMob(m,dmgToMob(m,a,.5),{kb:2.5,stun:1.7+.1*L,col:'#ffd24a'});eShieldS(.06,4)}},
    {id:'grounding',n:'대지 고정',cd:30,d:'정예·보스가 가까이 있으면 6초+ 기절 면역',t:c=>c.el>=1&&player.stunImm<=0,f:L=>{player.stunImm=Math.max(player.stunImm,5+L);eRing(20,'#a0a8b8')}},
-   {id:'trample',n:'짓밟기',cd:14,d:'몹 2마리 이상이면 범위 피해 + 둔화',t:c=>c.n55>=2,f:L=>{eRing(70,'#a0a8b8');eAoe(70,.5+.08*L,{kb:.8,col:'#a0a8b8'});eSlow(70,3)}}],
+   {id:'trample',n:'짓밟기',cd:14,d:'몹 2마리 이상이면 범위 피해 + 둔화 + 3초간 받는 피해 −15%',t:c=>c.n55>=2,f:L=>{eRing(70,'#a0a8b8');eAoe(70,.5+.08*L,{kb:.8,col:'#a0a8b8'});eSlow(70,3);eWallS(.15,3)}}],
   leather:[{id:'sprint',n:'질주',cd:14,d:'장판 위에 서 있으면 이동 +60% 4초, 안전한 곳으로 달려감 (기절 중엔 불가)',t:c=>c.inBlast&&player.stun<=0,
     f:L=>{const b=safeSpot(80+8*L);if(!b)return false;player.sprintT=4;player.moveTo={x:b.x,y:b.y,t:2};fx.push({ring:[player.x,player.y,18],t:0,life:.3,col:'#ffe08a'})}},
    {id:'trailblaze',n:'속보',cd:10,d:'근처에 몹이 없으면 이동 +60% 4초+ (다음 사냥터로)',t:c=>c.n140===0&&player.sprintT<=0,f:L=>{player.sprintT=4+.5*L;eRing(16,'#ffe08a')}},
@@ -225,7 +226,7 @@ const ESK={
    {id:'float',n:'부양',cd:28,d:'장판 위에 서 있으면 3.5초+ 장판 피해 면역',t:c=>c.inBlast&&player.oathT<=0,f:L=>{player.oathT=3+.5*L;eRing(22,'#d9c8ff')}},
    {id:'gust',n:'돌풍',cd:15,d:'몹 3마리 이상이면 주변 몹 밀쳐내기 + 둔화',t:c=>c.n55>=3,f:L=>{eRing(95,'#bfe8ff');eAoe(95,.15,{kb:3,col:'#bfe8ff'});eSlow(95,2+.4*L)}}]},
  gloves:{
-  plate:[{id:'smite',n:'강타',cd:12,d:'정예·보스에게 큰 피해 + 기절 0.9초+',t:c=>c.tgt&&(c.tgt.elite||c.tgt.boss)&&dist(c.tgt,player)<70,f:(L,c)=>{const t=c.tgt;if(!t||t.dead)return false;hitMob(t,dmgToMob(t,weaponAtk(),1.5+.2*L),{kb:.8,stun:.8+.1*L,col:'#ffd24a'});fx.push({ring:[t.x,t.y,24],t:0,life:.25,col:'#ffd24a'})}},
+  plate:[{id:'smite',n:'강타',cd:12,d:'정예·보스에게 큰 피해 + 기절 0.9초+ + 최대 HP 8% 보호막 4초',t:c=>c.tgt&&(c.tgt.elite||c.tgt.boss)&&dist(c.tgt,player)<70,f:(L,c)=>{const t=c.tgt;if(!t||t.dead)return false;hitMob(t,dmgToMob(t,weaponAtk(),1.5+.2*L),{kb:.8,stun:.8+.1*L,col:'#ffd24a'});fx.push({ring:[t.x,t.y,24],t:0,life:.25,col:'#ffd24a'});eShieldS(.08,4)}},
    {id:'grapple',n:'붙잡기',cd:16,d:'HP 80% 이하일 때 가장 가까운 몹을 1.4초+ 기절',t:c=>c.hpf<.8&&c.n55>=1,f:L=>{let b=null,bd=1e9;for(const m of mobs){if(m.dead||m.boss)continue;const d=dist(m,player);if(d<bd){bd=d;b=m}}if(!b||bd>60)return false;b.stun=Math.max(b.stun,1.3+.1*L);b.imm=Math.max(b.imm,b.stun+.5);eRing(20,'#c0c8d8')}},
    {id:'fervor',n:'투지',cd:25,d:'HP 70% 이하일 때 6초간 공격력 +23%+',t:c=>c.hpf<.7&&c.n90>=1&&player.ampT<=0,f:L=>eAmp(.2+.03*L,6)}],
   leather:[{id:'combo',n:'연타',cd:8,d:'다음 기본 공격 5회에 추가 타격',t:c=>c.n90>=1&&player.comboN<=0,f:L=>{player.comboN=5;fx.push({ring:[player.x,player.y,16],t:0,life:.25,col:'#fff'})}},
@@ -258,7 +259,7 @@ const ESK={
     f:L=>{for(const m of mobs){if(m.dead)continue;m.slow=Math.max(m.slow,5+L);m.cd+=1.5}fx.push({ring:[player.x,player.y,200],t:0,life:.5,col:'#8ad0ff',fill:1})}}]
  }};
 const eskList=(sl,it)=>sl==='offhand'?ESK.offhand[it.off]:ESK[sl][it.mat];
-const SKN=[0,1,2,3,3];   // 등급별 스킬 수: 일반 0·고급 1·희귀 2·영웅 이상 3 (3개 중 무작위 부여)
+const SKN=[0,1,2,3,3,3];   // 등급별 스킬 수: 일반 0·고급 1·희귀 2·영웅 이상 3 (3개 중 무작위 부여)
 function rollSks(it){const a=[0,1,2],n=SKN[it.rar||0],s=[];for(let i=0;i<n;i++)s.push(a.splice(Math.random()*a.length|0,1)[0]);it.sks=s.sort();it.pick=s.length?s[0]:0}
 function skSet(it){if(!it.sks){const n=SKN[it.rar||0],p=it.pick||0,a=[0,1,2].filter(x=>x!==p),s=n?[p]:[];while(s.length<n)s.push(a.splice(Math.random()*a.length|0,1)[0]);it.sks=s.sort()}return it.sks}   // 구저장 아이템: 현재 선택 스킬 포함해 이관
 const eskOf=sl=>{const it=G.eq[sl];if(!it)return null;const p=it.pick||0;return skSet(it).includes(p)?eskList(sl,it)[p]:null};
@@ -290,12 +291,15 @@ const OPT={
  aspd:['공속',3,10,1],ignDef:['방어 무시',5,15,1],goldPct:['골드 획득',5,20,1],cdr:['스킬 쿨 감소',5,15,1],stunPlus:['기절 시간',10,30,0],
  bossDmg:['보스 추가 피해',5,15,1],eliteDmg:['정예 추가 피해',5,15,1],lifesteal:['생명 흡수',1,3,1],dropPct:['드랍률',5,20,1],
  hpPct:['최대 HP',5,15,1],defPct:['방어',5,15,1],moveSpd:['이동 속도',5,15,1],potEff:['물약 효율',10,30,0],potCdr:['물약 쿨 감소',10,30,0],
- dmgReduce:['받는 피해 감소',3,8,1],destroyRes:['하락 방지',20,50,0],
+ dmgReduce:['받는 피해 감소',3,8,1],destroyRes:['하락 방지',20,50,0],skPwr:['스킬 위력',6,20,1],critP:['치명타 확률',1.5,4.5,1],critDmg:['치명타 피해',6,19,0],
  stunRes:['기절 저항',10,30,0],sealRes:['봉인 저항',10,30,0],zoneRes:['장판 피해 감소',10,30,0]
 };
 const POOL={weapon:['aspd','ignDef','goldPct','cdr','stunPlus','bossDmg','eliteDmg','lifesteal','dropPct'],
-  armor:['hpPct','defPct','moveSpd','potEff','potCdr','dmgReduce','destroyRes','goldPct','dropPct','stunRes','sealRes','zoneRes','lifesteal']};
-const RAR=['일반','고급','희귀','영웅','전설'];
+  armor:['hpPct','defPct','moveSpd','potEff','potCdr','dmgReduce','destroyRes','goldPct','dropPct','stunRes','sealRes','zoneRes','lifesteal'],   // 보조 장비용(옛 풀)
+  cloth:['skPwr','cdr','stunPlus','hpPct','lifesteal','goldPct','dropPct'],
+  leather:['critP','critDmg','aspd','moveSpd','lifesteal','goldPct','dropPct'],
+  plate:['hpPct','defPct','dmgReduce','stunRes','sealRes','zoneRes','destroyRes','lifesteal']};
+const RAR=['일반','고급','희귀','영웅','전설','신화'];   // 신화(v3.55): 8티어 극위험 보스만 드랍(MYTH_P), 옵션 5줄·스킬 3개·스킬 Lv+1
 const RARW=[[85,14,1,0,0],[60,30,9,1,0],[34.5,35,22,8,.5]];                       // 구역별 등급 확률
 const RARB=[10,30,35,22,3];                                                // 극위험 보스
 const ZONES={
@@ -374,7 +378,7 @@ const el=id=>document.getElementById(id);
 // ================= 아이템 =================
 let uid=1;
 function rollOpts(it){
-  it.opts=[];const pool=POOL[it.slot==='weapon'?'weapon':'armor'].slice();
+  it.opts=[];const pool=POOL[it.slot==='weapon'?'weapon':it.mat||'armor'].slice();
   for(let i=0;i<it.rar&&pool.length;i++){
     const k=pool.splice(Math.random()*pool.length|0,1)[0],o=OPT[k];
     const q=Math.pow(Math.random(),1/(1+.3*it.rar)),v=o[1]+(o[2]-o[1])*q,p=Math.pow(10,o[3]);
@@ -435,12 +439,31 @@ function resetStat(){T={t:0,kills:0,deaths:0,life:0,bestLife:0,ttk:[],dealt:[],t
 function say(s){if(offRun){offLast=s;return}logs.push(s);if(logs.length>6)logs.shift();el('lg').textContent=logs.join('\n')}
 
 // ================= 파생 수치 =================
+// ---- 세트 효과(v3.54): 같은 재질 방어구 2/3/5부위, 단계 누적. 수치 × (1 + 해당 부위 숙련 레벨 합/250) (5부위 만렙 ×2). 합연산 옵션 키로 반영
+const SETB={cloth:{n:'천 세트',e:[[2,{cdr:5}],[3,{skPwr:8}],[4,{cdr:3,skPwr:5}],[5,{cdr:3,skPwr:8}]],ms:[{cdr:2},{skPwr:4},{cdr:3,skPwr:6}]},
+ leather:{n:'가죽 세트',e:[[2,{critP:3}],[3,{aspd:5}],[4,{critDmg:10}],[5,{critP:3,critDmg:10}]],ms:[{critP:1},{aspd:3},{critP:1,critDmg:10}]},
+ plate:{n:'판금 세트',e:[[2,{dmgReduce:6}],[3,{stunRes:10,sealRes:10}],[4,{dmgReduce:4,hpPct:4,zoneRes:10}],[5,{dmgReduce:10,hpPct:4}]],ms:[{dmgReduce:1},{hpPct:3,zoneRes:10},{dmgReduce:2,stunRes:10,sealRes:10}]}};
+const SETMS=[15,30,45],SETDIV=400;   // 마일스톤: 장착한 같은 재질 부위의 평균 숙련 Lv / 선형 배율 = 1+숙련합/400 (5부위 만렙 ×1.625)
+let setC={sig:'',t:-1e9,v:{},info:[]};
+function setInfo(){
+  const now=performance.now();let sig='';for(const k of ARM){const it=G.eq[k];sig+=(it?it.id:0)+','}
+  if(sig===setC.sig&&now-setC.t<300)return setC;
+  const cnt={},M={};for(const k of ARM){const it=G.eq[k];if(!it||!it.mat)continue;cnt[it.mat]=(cnt[it.mat]||0)+1;M[it.mat]=(M[it.mat]||0)+msLvF(mkey(it))}
+  const v={},info=[];
+  for(const m in SETB){const n=cnt[m]||0;if(n<2)continue;const sc=1+M[m]/SETDIV,avg=M[m]/n;
+    for(const [need,b] of SETB[m].e)if(n>=need)for(const k in b)v[k]=(v[k]||0)+b[k]*sc;
+    let mi=0;SETMS.forEach((L,i)=>{if(avg>=L){mi=i+1;for(const k in SETB[m].ms[i])v[k]=(v[k]||0)+SETB[m].ms[i][k]}});
+    info.push({m,n,sc,M:M[m],avg,mi})}
+  setC={sig,t:now,v,info};return setC}
+function setHtml(){const si=setInfo();
+  if(!si.info.length)return '<div class="m" style="margin-top:6px">세트 효과 없음 · 같은 재질 방어구 2·3·5부위 착용 시 발동 (효과는 해당 부위 숙련에 비례)</div>';
+  return '<div style="margin-top:6px">'+si.info.map(o=>{const S0=SETB[o.m];return `<div class="k">${S0.n} ${o.n}/5 · 숙련 합 ${o.M.toFixed(0)} · 평균 Lv ${o.avg.toFixed(0)} → 효과 ×${o.sc.toFixed(2)}</div>`+S0.e.map(([need,b])=>`<div class="m" style="${o.n>=need?'color:#9fe6a0':'opacity:.6'}">${need}부위 · ${Object.keys(b).map(k=>OPT[k][0]+' +'+(b[k]*o.sc).toFixed(1)+'%').join(', ')}</div>`).join('')+SETMS.map((L,i)=>`<div class="m" style="${o.mi>i?'color:#9fe6a0':'opacity:.6'}">숙련 평균 Lv ${L} · ${Object.keys(S0.ms[i]).map(k=>OPT[k][0]+' +'+S0.ms[i][k]+'%').join(', ')}</div>`).join('')}).join('')+'</div>'}
 function bn(k){
   let s=0;
   for(const sl of SLOTS){const it=G.eq[sl];if(!it)continue;for(const o of it.opts)if(o.k===k)s+=o.v}
   const of=G.eq.offhand;
   if(of){const om=msOff();if(of.off==='shield'&&k==='dmgReduce')s+=(3+.4*of.N)*om;if(of.off==='lamp'&&k==='aspd')s+=(3+.5*of.N)*om;if(of.off==='book'&&k==='cdr')s+=(5+of.N)*om}
-  return s;
+  return s+(setInfo().v[k]||0);
 }
 const stp=k=>Math.min(S.stCap,(G.st&&G.st[k])||0);
 const stFree=()=>Math.max(0,S.stPts*(G.lv-1)+S.stBonus*Math.floor(G.lv/20)-Object.values(G.st).reduce((a,b)=>a+b,0));   // 레벨당 3점 + 20레벨마다 +5
@@ -450,12 +473,12 @@ let skCtx=0,lastCrit=false;
 const lvAtk=()=>(1+S.lvAtk*(G.lv-1))*(1+stp('a')*S.stEff/100), lvHp=()=>(1+S.lvHp*(G.lv-1))*(1+stp('h')*S.stEff/100);
 function weaponAtk(){const w=G.eq.weapon;return BASE(effTier(w))*(1+F[w.N]+rollSum(w)*ROLL)*FAM[w.fam].atk*lvAtk()*(bf('bAtk')?1+.2*S.buffMul:1)*(player&&player.ampT>0?1+player.ampV:1)}
 function atkSpeed(){const w=G.eq.weapon;return S.AS*FAM[w.fam].as*(1+bn('aspd')/100)*(w.N>=11?1.05:1)*(bf('bAspd')?1+.15*S.buffMul:1)*(player&&player.hasteT>0?1.3:1)}
-function armorDef(){let d=0;for(const k of ARM){const it=G.eq[k];if(it)d+=SLOT[k].sh*S.D0*BASE(effTier(it))*(1+(F[it.N]+rollSum(it)*ROLL)*S.armRate)*MAT[it.mat].def}return d*(1+bn('defPct')/100+stp('h')*S.stEff*.5/100)*(bf('bDef')?1+.25*S.buffMul:1)}
-function maxHp(){let h=0;for(const k of ARM){const it=G.eq[k];if(it)h+=SLOT[k].sh*S.HP*BASE(effTier(it))*(1+(F[it.N]+rollSum(it)*ROLL)*S.hpRate)*MAT[it.mat].hp}return h*(1+bn('hpPct')/100)*lvHp()}
+function armorDef(e){e=e||1;let d=0;for(const k of ARM){const it=G.eq[k];if(it)d+=SLOT[k].sh*S.D0*BASE(effTier(it))*(1+(F[it.N]+rollSum(it)*ROLL)*S.armRate)*Math.pow(MAT[it.mat].def,e)}return d*(1+bn('defPct')/100+stp('h')*S.stEff*.5/100)*(bf('bDef')?1+.25*S.buffMul:1)}
+function maxHp(e){e=e||1;let h=0;for(const k of ARM){const it=G.eq[k];if(it)h+=SLOT[k].sh*S.HP*BASE(effTier(it))*(1+(F[it.N]+rollSum(it)*ROLL)*S.hpRate)*Math.pow(MAT[it.mat].hp,e)}return h*(1+bn('hpPct')/100)*lvHp()}
 const moveSpeed=()=>95*(1+bn('moveSpd')/100)*(bf('bMove')?1+.25*S.buffMul:1)*(player&&player.sprintT>0?1.6:1);
 const cdrMul=()=>1-Math.min(.5,bn('cdr')/100);
 const dmgTakenMul=()=>(1-Math.min(.5,bn('dmgReduce')/100))*(player&&player.wallT>0?1-player.wallV:1)*(bf('bRed')?1-.15*S.buffMul:1);
-function skLv(it){return 1+(it.N>=5)+(it.N>=9)+(it.N>=10)+msSk(mkey(it))}
+function skLv(it){return 1+(it.N>=5)+(it.N>=9)+(it.N>=10)+msSk(mkey(it))+(it.rar>=5?1:0)}
 const skillOf=w=>skSet(w).includes(w.pick)?SK[w.fam][w.pick]:null;
 const potPrice=()=>Math.round(S.potPrice*ts(S.ftier));
 function syncHp(){if(!player)return;const mh=maxHp(),p=player.hp/player.max;player.max=mh;player.hp=p*mh}
@@ -483,16 +506,16 @@ function setN(it,N){it.N=N;it.rolls=[];it.rec=[];for(let i=5;i<=N;i++)it.rolls[i
 
 // ================= 전투력 (항목별 점수 합산) =================
 // 공격 = 초당공격×2 · 생존 = 방어×2.3 + HP 100당 1 · 스킬·옵션·스탯 = 기본점수(공격+생존)의 % 가산. 가중치는 가정값(시뮬로 보정)
-const CPW={atk:2,def:2.3,hp:.01};
+const CPW={atk:2,def:2.3,hp:.01,me:.2};
 const SKRW={dmg:1,def:1,ctrl:.8,sup:.7,pas:.5},SKF={weapon:.12,eq:.04};   // 스킬 역할 계수 / 무기 스킬 12%·방어구·보조 칸당 4% (풀세트 약 +36%)
 const SKR={spin:'dmg',smash:'dmg',leap:'ctrl',pierce:'dmg',rapid:'sup',back:'dmg',fire:'dmg',frost:'ctrl',frostzone:'ctrl',cleave:'dmg',rage:'sup',crush:'dmg',stab:'dmg',flurry:'dmg',shadow:'dmg',
  focus:'def',taunt:'ctrl',roar:'ctrl',alert:'pas',keen:'sup',evade:'def',clarity:'def',veil:'ctrl',mindward:'def',counter:'dmg',plating:'def',rampart:'def',dodge:'def',ambush:'dmg',breath:'def',barrier:'def',regen:'def',nova:'dmg',
  endure:'def',wall:'def',ironwill:'def',swift:'sup',reflex:'def',adrenaline:'sup',firstaid:'def',rest:'def',ward:'def',shock:'ctrl',grounding:'def',trample:'dmg',sprint:'def',trailblaze:'sup',pounce:'dmg',blink:'def',float:'def',gust:'ctrl',
  smite:'dmg',grapple:'ctrl',fervor:'sup',combo:'dmg',expose:'sup',barrage:'dmg',drain:'def',chain:'dmg',amplify:'sup',block:'def',rush:'ctrl',oath:'def',purify:'def',dazzle:'ctrl',haste:'sup',bind:'ctrl',burst:'dmg',warp:'ctrl'};
-const OPTW={ignDef:.4,cdr:.5,stunPlus:.05,bossDmg:.15,eliteDmg:.15,lifesteal:3,moveSpd:.1,potEff:.08,potCdr:.05,dmgReduce:1.2,stunRes:.05,sealRes:.05,zoneRes:.05};   // 옵션 1%당 기본점수 %. 공속·방어·HP는 이미 위에 반영, 골드·드랍·하락방지 제외
+const OPTW={skPwr:.2,critP:.5,critDmg:.1,ignDef:.4,cdr:.5,stunPlus:.05,bossDmg:.15,eliteDmg:.15,lifesteal:3,moveSpd:.1,potEff:.08,potCdr:.05,dmgReduce:.6,stunRes:.05,sealRes:.05,zoneRes:.05};   // 옵션 1%당 기본점수 %. 공속·방어·HP는 이미 위에 반영, 골드·드랍·하락방지 제외
 const STW={d:.2,i:.1,l:.05};   // 스탯 1점당 기본점수 % (공격·체력은 이미 반영)
 function cpCalc(){
-  const dps=weaponAtk()*atkSpeed(),atk=dps*CPW.atk,surv=armorDef()*CPW.def+maxHp()*CPW.hp,base=atk+surv;
+  const dps=weaponAtk()*atkSpeed(),atk=dps*CPW.atk,surv=armorDef(CPW.me)*CPW.def+maxHp(CPW.me)*CPW.hp,base=atk+surv;   // 전투력은 재질 배율을 CPW.me 제곱으로 압축 반영(재질 역할이 입장 기준을 과하게 흔들지 않게)
   let sk=0;const w=G.eq.weapon,ws=skillOf(w);
   if(ws)sk+=base*SKF.weapon*SKRW[SKR[ws.id]||'dmg']*(1+.1*(skLv(w)-1));
   for(const sl of ESLOTS){const e=eskOf(sl);if(e)sk+=base*SKF.eq*SKRW[SKR[e.id]||'dmg']*(1+.1*(skLv(G.eq[sl])-1))}
@@ -569,11 +592,11 @@ function aggroMob(m){
 function dmgToMob(m,atk,mul){
   lastCrit=false;
   if(Math.random()>=hitP(stAcc(),m.eva||0)){T.pMiss=(T.pMiss||0)+1;return 0}
-  if(skCtx>0)mul*=1+stp('i')*S.stEff/100;   // 지력: 스킬 위력 계수
+  if(skCtx>0)mul*=(1+stp('i')*S.stEff/100)+bn('skPwr')/100;   // 지력(스탯)+스킬 위력(옵션) 합연산
   const def=m.def*(1-Math.min(.6,bn('ignDef')/100))*(player.exposeT>0?.65:1);
   const bonus=1+(m.boss?bn('bossDmg'):m.elite?bn('eliteDmg'):0)/100;
   let d=Math.max(1,Math.round(atk*mul*bonus*rnd(.9,1.1)-def));
-  if(Math.random()*100<critP()){d=Math.round(d*S.critMul);lastCrit=true;T.pCrit=(T.pCrit||0)+1}   // 크리는 감산 후 ×1.5
+  if(Math.random()*100<Math.min(S.critCap,critP()+bn('critP'))){d=Math.round(d*(S.critMul+bn('critDmg')/100));lastCrit=true;T.pCrit=(T.pCrit||0)+1}   // 크리는 감산 후 ×1.5
   return d;
 }
 function hitMob(m,dmg,o){
@@ -626,7 +649,9 @@ function giveItem(it,keep){
   if(G.inv.length>=40){const sp=sellPrice(it);G.gold+=sp;lootAdd(`가방 가득 · ${itemName(it)} 판매 +${fmt(sp)}G`,'#8b94a3');return}
   G.inv.push(it);lootAdd(`<${RAR[it.rar]}> ${itemName(it)}`,RC[it.rar],it.rar>=3);T.drops++;say(`획득: <${RAR[it.rar]}> ${itemName(it)}`+(it.opts.length?' · '+it.opts.map(optTxt).join(', '):''));dirty.inv=1;
 }
+const MYTH_P=.005;   // 8티어 이상 극위험 보스 처치 시 신화 확률
 function genRar(zi,up,boss){
+  if(boss&&zi===2&&S.ftier>=8&&Math.random()<MYTH_P)return 5;
   const w=(boss&&zi===2)?RARB:RARW[Math.min(2,zi+(up?1:0))];let s=Math.random()*100;
   for(let i=0;i<5;i++){s-=w[i];if(s<=0)return i}return 0;
 }
@@ -640,7 +665,7 @@ function onKill(m){
   const gold=Math.round(z.gold*ts(S.ftier)*S.goldMul*(1+bn('goldPct')/100+stp('l')*S.stEff/100)*(bf('bGold')?1+.3*S.buffMul:1)*mul*wb*rnd(.8,1.2));
   G.gold+=gold;T.goldIn+=gold;dirty.shop=1;
   const xb=Math.round(100*z.xpMul*wb*(m.dop?40:m.boss?20:m.elite?4:1));
-  {const ks=new Set();for(const sl of SLOTS){const it=G.eq[sl];if(it)ks.add(mkey(it)+':'+it.rar)}for(const p of ks){const a=p.split(':');G.ms[a[0]][+a[1]]+=xb}}
+  {const ks=new Set();for(const sl of SLOTS){const it=G.eq[sl];if(it)ks.add(mkey(it)+':'+Math.min(4,it.rar))}for(const p of ks){const a=p.split(':');G.ms[a[0]][+a[1]]+=xb}}
   const xg=Math.round(xb*(bf('bXp')?1+.3*S.buffMul:1));G.xp+=xg;if(offRun)offSt.xp+=xg;lootKill(gold,xg,m.boss||m.elite||m.dop);
   while(G.lv<LVMAX&&G.xp>=xpNeed()){G.xp-=xpNeed();G.lv++;say(`★ 레벨 ${G.lv}`);syncHp();renderNav()}
   dirty.char=1;
@@ -1234,7 +1259,7 @@ function mpSel(id){MP.sel=id;renderMs()}
 function msCard(id){
   const a=id.split(':'),key=a[1],gs=a[0]==='g'?+a[2]:-1;
   const lvs=[0,1,2,3,4].map(g=>msLvG(key,g)),sum=msLv(key);
-  const eqs=SLOTS.map(sl=>G.eq[sl]).filter(it=>it&&mkey(it)===key),onG=new Set(eqs.map(it=>it.rar));
+  const eqs=SLOTS.map(sl=>G.eq[sl]).filter(it=>it&&mkey(it)===key),onG=new Set(eqs.map(it=>Math.min(4,it.rar)));
   let h=`<b>${kIcon(key)} ${MKN[key]} 숙련 · 합산 Lv ${sum}</b> <span class="k">${eqs.length?'착용 중: '+eqs.map(itemName).join(', '):'착용 중인 장비 없음'}</span>`;
   h+=`<div class="mg">${[0,1,2,3,4].map(g=>`<div class="${gs===g?'on':''} ${onG.has(g)?'w':''}" data-a="msSel" data-k="g:${key}:${g}"><span class="rar${g}">${RAR[g]}</span><br><b>Lv${Math.floor(lvs[g]+1e-9)}</b></div>`).join('')}</div>`;
   if(gs>=0){
@@ -1252,7 +1277,7 @@ function msCard(id){
 }
 function renderMs(){
   const w=el('mapw');if(!w||tab!=='ms')return;
-  const onP=new Set(),onK=new Set();for(const sl of SLOTS){const it=G.eq[sl];if(it){onP.add(mkey(it)+':'+it.rar);onK.add(mkey(it))}}
+  const onP=new Set(),onK=new Set();for(const sl of SLOTS){const it=G.eq[sl];if(it){onP.add(mkey(it)+':'+Math.min(4,it.rar));onK.add(mkey(it))}}
   const grp={};MPN.forEach(n=>(grp[n.g]=grp[n.g]||[]).push(n.i));
   let o=`<rect width="${MPSZ}" height="${MPSZ}" fill="#171a21"/><rect width="${MPSZ}" height="${MPSZ}" fill="none" stroke="#2a303b" stroke-width="3"/>`;
   let mm=`<rect width="${MPSZ}" height="${MPSZ}" fill="#12151b"/>`;
@@ -1325,7 +1350,7 @@ function renderChar(){renderMs();
   <tr><td>생명 흡수</td><td>${Math.min(S.lsCap,bn('lifesteal')).toFixed(1)}% (상한 ${S.lsCap}%)</td><td>기절 시간</td><td>+${bn('stunPlus').toFixed(0)}%</td></tr>
   <tr><td>물약 효율</td><td>+${bn('potEff').toFixed(0)}%</td><td>하락 방지</td><td>${Math.min(90,bn('destroyRes')).toFixed(0)}%</td></tr>
   <tr><td>기절 저항</td><td>${(resist('stunRes')*100).toFixed(0)}%</td><td>봉인 저항</td><td>${(resist('sealRes')*100).toFixed(0)}%</td></tr>
-  <tr><td>장판 피해 감소</td><td>${(resist('zoneRes')*100).toFixed(0)}%</td><td>저항 상한</td><td>${(S.resCap*100).toFixed(0)}%</td></tr></table>`+statHtml();
+  <tr><td>장판 피해 감소</td><td>${(resist('zoneRes')*100).toFixed(0)}%</td><td>저항 상한</td><td>${(S.resCap*100).toFixed(0)}%</td></tr></table>`+setHtml()+statHtml();
 }
 function statHtml(){
   const f=stFree(),cost=G.stRs?G.lv*100:0,e=S.stEff;
@@ -1706,7 +1731,7 @@ function offSnap(){const st=offSt;st.snap={t:st.simT,gold:G.gold,xp:st.xp,kills:
 function offStart(sec){
   if(offRun||!(sec>=OFFC.min))return;
   const tot=sec*OFFC.eff;
-  offSt={sec,tot,lim:Math.min(tot,OFFC.ex),simT:0,n:0,dn:0,xp:0,it:[0,0,0,0,0],bk:[0,0,0,0],snap:null,dead:0,deathMsg:'',ext:0,kills0:T.kills,d0:T.deaths,gold0:G.gold,lv0:G.lv,pot0:T.potUsed,man:S.man,cd:dopCd,z0:S.zone,ti0:S.ftier};
+  offSt={sec,tot,lim:Math.min(tot,OFFC.ex),simT:0,n:0,dn:0,xp:0,it:[0,0,0,0,0,0],bk:[0,0,0,0],snap:null,dead:0,deathMsg:'',ext:0,kills0:T.kills,d0:T.deaths,gold0:G.gold,lv0:G.lv,pot0:T.potUsed,man:S.man,cd:dopCd,z0:S.zone,ti0:S.ftier};
   S.man=false;dopCd=1e9;offRun=1;
   el('owc').innerHTML='<h3>오프라인 정산 중…</h3><div class="m">'+fmtDur(sec)+' 동안 '+S.zone+' '+S.ftier+'티어 사냥</div><div class="bar"><i id="owb"></i></div><div class="m" id="owt"></div>';
   el('ow').classList.add('on');setTimeout(offChunk,0);
@@ -1770,7 +1795,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 load();G.seenUI=G.seenUI||{};if(!G.mk)mkInit();resetStat();resetField();offlineInv();renderAll();buildCtrl();renderAs();setTab('battle');say('자동 사냥 시작. 몹은 가까이 가야 반응합니다.');offBoot();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-window.__t={XPN,xpNeed,stFree,cpCalc,zReq,ZREQ,gateCheck,SKN,rollSks,skSet,skillOf,eskOf,stp,stFree,hitP,critP,stAcc,stEva,mobJ,mkGen,mkTick,mkMarket,mkFloor,mkCost,mkInit,renderMk,MAXN,F,enhP,Eval,sellPrice,fixFee,fixItem,enhCost,starter,removeItem,nxtTxt,msCost,msTotal,addBook,useBook,bookPts,cntBk,bkTotal,BKW,MKEYS,BKEYS,bkOf,mpZoom,msMig,MKN,msLv,msLvF,msTier,effTier,msLvG,MSW,MP,mpSel,mkey,renderMs,S,G,ZONES,get T(){return T},get player(){return player},get mobs(){return mobs},get camps(){return camps},POT,REC,ESK,ESLOTS,eskOf,eskStep,eskList,craft,useClean,useBuff,bf,cntPot,addPot,hpPotKey,hpKeys,hpTotal,potHeal,renderPot,get hz(){return hz},get raid(){return raid},resist,mobSpecial,spawnRaid,hazardStep,update,resetField,resetStat,spawnBoss,enhance,setN,mkItem,randItem,rollOpts,weaponAtk,armorDef,maxHp,castSkill,onDeath,itemName,save,load,SK,FAM,renderAll,get bossRef(){return bossRef},usePotion,bn,SLOTS,starter,genRar,syncHp,spawnInvader,dopWarn,dopEnd,dopLoot,DOP,DOPF,INVP,get dop(){return dop},setDopCd(v){dopCd=v},giveItem,autoSell,asCfg,get asAcc(){return asAcc},get dopT(){return dopT},get dopCd(){return dopCd},snapSelf,OFFC,offStart,offBoot,get offSt(){return offSt},get offRun(){return offRun},TM,TH,TN,tplAt,bossOf,EW,ewOpen,ewRun,ewFx,ewClose,spawnMeteor,meteorHit,offlineInv,MET};
+window.__t={XPN,xpNeed,stFree,cpCalc,zReq,ZREQ,gateCheck,SKN,rollSks,skSet,skillOf,eskOf,stp,stFree,hitP,critP,stAcc,stEva,mobJ,mkGen,mkTick,mkMarket,mkFloor,mkCost,mkInit,renderMk,MAXN,F,enhP,Eval,sellPrice,fixFee,fixItem,enhCost,starter,removeItem,nxtTxt,msCost,msTotal,addBook,useBook,bookPts,cntBk,bkTotal,BKW,MKEYS,BKEYS,bkOf,mpZoom,msMig,MKN,msLv,msLvF,msTier,effTier,msLvG,MSW,MP,mpSel,mkey,renderMs,S,G,ZONES,get T(){return T},get player(){return player},get mobs(){return mobs},get camps(){return camps},POT,REC,ESK,ESLOTS,eskOf,eskStep,eskList,craft,useClean,useBuff,bf,cntPot,addPot,hpPotKey,hpKeys,hpTotal,potHeal,renderPot,get hz(){return hz},get raid(){return raid},resist,mobSpecial,spawnRaid,hazardStep,update,resetField,resetStat,spawnBoss,enhance,setN,mkItem,randItem,rollOpts,weaponAtk,armorDef,maxHp,castSkill,onDeath,itemName,save,load,SK,FAM,renderAll,get bossRef(){return bossRef},usePotion,bn,SLOTS,starter,genRar,syncHp,spawnInvader,dopWarn,dopEnd,dopLoot,DOP,DOPF,INVP,get dop(){return dop},setDopCd(v){dopCd=v},MAT,OPT,POOL,SETB,setInfo,CPW,OPTW,giveItem,autoSell,asCfg,get asAcc(){return asAcc},get dopT(){return dopT},get dopCd(){return dopCd},snapSelf,OFFC,offStart,offBoot,get offSt(){return offSt},get offRun(){return offRun},TM,TH,TN,tplAt,bossOf,EW,ewOpen,ewRun,ewFx,ewClose,spawnMeteor,meteorHit,offlineInv,MET};
 requestAnimationFrame(loop);
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});</script>
