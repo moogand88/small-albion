@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.66</title>
+<title>스몰 알비온 테스트판 v3.67</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -332,6 +332,9 @@ const ZONES={
  '극위험':{k:1.8,h:4,c:6.5,A:1.98,gold:174,col:'#241a2e',dropP:.12,bookP:.15,xpMul:14,lossG:.3,lossPot:0,lossXp:.5,lossInv:0,destroy:.3,zmul:.26,raidAtk:2,pois:.045,silDur:3.5,zwarn:1.5,stunDur:1.2,stunCd:5,sealDur:4,raidEvery:150,raidWarn:8,raidE:2,raidM:2}
 };
 const ZN=Object.keys(ZONES);
+// v3.67 티어 점증: T1=1배, T12=아래 배율. 몹 체력·방어·공격(ZF), 극위험 경험치(ZXP)·드랍·숙련서(ZDR) 보정. 상수라 저장에 남지 않음
+const ZF={'위험':5,'극위험':8},ZXP={'극위험':1.6},ZDR={'극위험':5/3};
+const zr=(M,z,t)=>Math.pow(M[z||S.zone]||1,((t||S.ftier)-1)/(MAXT-1));
 const MOBS={
  '안전':[{n:'슬라임',w:3,hp:1,k:0,atk:1,spd:36,c:'#5cc46a'},{n:'늑대',w:2,hp:.8,k:0,atk:1.1,spd:70,c:'#a8a8a8'}],
  '위험':[{n:'병사',w:3,hp:1.2,k:.15,atk:1,spd:34,c:'#c08040'},{n:'궁수',w:2,hp:.8,k:0,atk:.9,spd:30,range:115,zone:true,c:'#d0c040'},{n:'돌격병',w:1.5,hp:1,k:0,atk:1.2,spd:60,stun:true,c:'#d06060'}],
@@ -564,7 +567,7 @@ function cpCalc(){
 }
 // 존 입장 권장 전투력: 기준 × 사냥터 티어 배율(ts). 미달이면 경고만 하고 한 번 더 누르면 입장(6초 안), 입장 후 후퇴 없음
 const ZREQ={'안전':0,'위험':650,'극위험':1000};   // T3 시뮬 보정: 위험 ts나눔 650↑에서 사망 0~12/h, 극위험 1000↑에서 6/h
-const zReq=(z,t)=>Math.round((ZREQ[z]||0)*ts(t||S.ftier));
+const zReq=(z,t)=>Math.round((ZREQ[z]||0)*ts(t||S.ftier)*zr(ZF,z,t));
 let gateT=0,gateKey='',zWarn=null;
 function gateCheck(){
   if(window.__nogate||!player)return;
@@ -605,7 +608,7 @@ const bossOf=()=>{const tm=TM[S.ftier-1];return tm?{n:tm.b[ZN.indexOf(S.zone)],c
 function pickTpl(){const L=MOBS[S.zone];let s=L.reduce((a,b)=>a+b.w,0)*Math.random();for(let i=0;i<L.length;i++){s-=L[i].w;if(s<=0)return tplAt(i)}return tplAt(0)}
 function mobJ(m,el,bo){const zi=Math.max(0,ZN.indexOf(S.zone)),t=(S.ftier-1)*S.mTier,x=bo?S.mBo:el?S.mEl:0;m.acc=S.mAcc[zi]+t+x;m.eva=S.mEva[zi]+t+x;m.crit=S.mCrit[zi]+x}
 function mkMob(x,y,o){
-  const z=ZONES[S.zone],B=BASE(S.ftier),tpl=pickTpl(),elite=!!o.elite;
+  const z=ZONES[S.zone],B=BASE(S.ftier)*zr(ZF),tpl=pickTpl(),elite=!!o.elite;
   const hpm=tpl.hp*(elite?2.5:1),k=z.k+tpl.k+(elite?.1:0);
   const m={x,y,hx:x,hy:y,r:elite?13:10,hp:z.h*B*hpm,max:z.h*B*hpm,def:k*B,atk:z.A*B*tpl.atk*(elite?1.2:1),
     cd:rnd(0,1),spd:tpl.spd,range:tpl.range||0,stun:0,imm:0,slow:0,vx:0,vy:0,first:null,flash:0,tpl,elite,cc:elite?.5:1,
@@ -615,7 +618,7 @@ function mkMob(x,y,o){
 }
 function spawnBoss(){
   if(bossRef&&!bossRef.dead)return;
-  const z=ZONES[S.zone],B=BASE(S.ftier),b=bossOf();
+  const z=ZONES[S.zone],B=BASE(S.ftier)*zr(ZF),b=bossOf();
   const ba=Math.random()*6.283,bx=Math.max(40,Math.min(WW-40,player.x+Math.cos(ba)*250)),by=Math.max(40,Math.min(WH-40,player.y+Math.sin(ba)*250)),m={x:bx,y:by,hx:bx,hy:by,r:22,hp:z.h*B*8,max:z.h*B*8,def:(z.k+.15)*B,atk:z.A*B*1.6,cd:1,spd:30,range:0,stun:0,imm:0,slow:0,vx:0,vy:0,
     first:null,flash:0,tpl:{n:b.n},boss:true,cc:.25,col:b.c,bt:2.5,state:'idle',tt:0,ct:0,p2:false,ai:'chase',aggroR:999};
   mobJ(m,false,true);mobs.push(m);bossRef=m;say(`⚠ ${b.n} 출현!`);
@@ -688,7 +691,7 @@ function giveItem(it,keep){
   if(G.inv.length>=40){const sp=sellPrice(it);G.gold+=sp;lootAdd(`가방 가득 · ${itemName(it)} 판매 +${fmt(sp)}G`,'#8b94a3');return}
   G.inv.push(it);lootAdd(`<${RAR[it.rar]}> ${itemName(it)}`,RC[it.rar],it.rar>=3);T.drops++;say(`획득: <${RAR[it.rar]}> ${itemName(it)}`+(it.opts.length?' · '+it.opts.map(optTxt).join(', '):''));dirty.inv=1;
 }
-const MYTH_P=.005;   // 8티어 이상 극위험 보스 처치 시 신화 확률
+const MYTH_P=.02;   // 12티어 극위험 보스 처치 시 신화 확률
 function genRar(zi,up,boss){
   if(boss&&zi===2&&S.ftier>=MAXT&&Math.random()<MYTH_P)return 5;
   const w=(boss&&zi===2)?RARB:RARW[Math.min(2,zi+(up?1:0))];let s=Math.random()*100;
@@ -703,18 +706,18 @@ function onKill(m){
   const wb=(m.boss||m.dop||m.first===null)?1:Math.min(S.wbCap,Math.max(1,Math.pow((T.t-m.first)/S.wbRef,.6)));
   const gold=Math.round(z.gold*ts(S.ftier)*S.goldMul*(1+bn('goldPct')/100+stp('l')*S.stEff/100)*(bf('bGold')?1+.3*S.buffMul:1)*mul*wb*rnd(.8,1.2));
   G.gold+=gold;T.goldIn+=gold;dirty.shop=1;
-  const xb=Math.round(100*z.xpMul*wb*(m.dop?40:m.boss?20:m.elite?4:1));
+  const xb=Math.round(100*z.xpMul*zr(ZXP)*wb*(m.dop?40:m.boss?20:m.elite?4:1));
   {const ks=new Set();for(const sl of SLOTS){const it=G.eq[sl];if(it)ks.add(mkey(it)+':'+Math.min(4,it.rar))}for(const p of ks){const a=p.split(':');G.ms[a[0]][+a[1]]+=xb}}
   const xg=Math.round(xb*(bf('bXp')?1+.3*S.buffMul:1));G.xp+=xg;if(offRun)offSt.xp+=xg;lootKill(gold,xg,m.boss||m.elite||m.dop);
   while(G.lv<LVMAX&&G.xp>=xpNeed()){G.xp-=xpNeed();G.lv++;say(`★ 레벨 ${G.lv}`);syncHp();renderNav()}
   dirty.char=1;
-  if(!m.dop&&Math.random()<(m.boss?1:m.elite?.35:z.dropP*wb)*dm){
+  if(!m.dop&&Math.random()<(m.boss?1:m.elite?.35:z.dropP*zr(ZDR)*wb)*dm){
     const tier=(m.boss&&S.zone==='극위험'&&S.ftier<MAXT)?S.ftier+1:S.ftier;
     giveItem(randItem(tier,genRar(zi,m.boss||m.elite,m.boss)));
   }
   if(Math.random()<.06*dm){addPot('hpS#'+S.ftier,1);lootAdd('물약 +1','#b0b8c4')}
   {const md=MATD[S.zone];for(const k in md){if(Math.random()<md[k]*S.matMul*(m.boss||m.dop?5:m.elite?3:1)*dm){G.mats[k]++;dirty.pot=1;lootAdd(MATN[k]+' +1','#b0b8c4')}}}
-  const bookP=(z.bookP||0)*(m.boss?20:m.elite?4:1)*dm;
+  const bookP=(z.bookP||0)*zr(ZDR)*(m.boss?20:m.elite?4:1)*dm;
   if(!m.dop&&(m.boss||Math.random()<bookP)){const n=m.boss?2:1;for(let i=0;i<n;i++){const f=pick(BKEYS),r=rollW(m.boss?BKW.boss:(BKW[S.zone]||BKW['위험']));addBook(f,r,1);say(`숙련서 획득: ${MKN[f]} ${RAR[r]}`);lootAdd(`숙련서 ${MKN[f]} ${RAR[r]}`,RC[r],1)}}
   if(m.dop){T.dopW=(T.dopW||0)+1;say(`★ ${m.tpl.n} 격퇴! 골드 +${fmt(gold)}`);dopLoot();dopCd=DOP.cd;dopEnd()}
   else if(m.boss){T.bossK++;G.bossKills++;say(`★ ${m.tpl.n} 처치! 골드 +${fmt(gold)}`);
