@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 테스트판 v3.67</title>
+<title>스몰 알비온 테스트판 v3.68</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG 밸런스 테스트.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -294,7 +294,7 @@ function safeSpot(D){let best=null,bs=-1e9;
     if(sc>bs){bs=sc;best={x,y}}}
   return best}
 function eskCtx(){let n55=0,n90=0,n140=0,el=0;
-  for(const m of mobs){if(m.dead)continue;const d=dist(m,player);if(d<140){n140++;if(m.elite||m.boss)el++;if(d<90){n90++;if(d<55)n55++}}}
+  for(const m of mobs){if(m.dead||m.boss&&m.ai!=='chase')continue;const d=dist(m,player);if(d<140){n140++;if(m.elite||m.boss)el++;if(d<90){n90++;if(d<55)n55++}}}
   return{n55,n90,n140,el,inBlast:hz.some(h=>((h.kind==='blast'&&!h.done)||(h.kind==='poison'&&h.t>=h.warn))&&Math.hypot(player.x-h.x,player.y-h.y)<h.r+player.r+6),
     cc:player.stun>0||player.seal>0||player.silence>0,hpf:player.hp/player.max,tgt:player.tgt&&!player.tgt.dead?player.tgt:null}}
 const skMan=()=>S.man&&!S.semi;   /* v3.65 수동: 액티브 스킬도 직접 */
@@ -335,6 +335,8 @@ const ZN=Object.keys(ZONES);
 // v3.67 티어 점증: T1=1배, T12=아래 배율. 몹 체력·방어·공격(ZF), 극위험 경험치(ZXP)·드랍·숙련서(ZDR) 보정. 상수라 저장에 남지 않음
 const ZF={'위험':5,'극위험':8},ZXP={'극위험':1.6},ZDR={'극위험':5/3};
 const zr=(M,z,t)=>Math.pow(M[z||S.zone]||1,((t||S.ftier)-1)/(MAXT-1));
+/* v3.68 지역: 가운데부터 강·보통·약. k=몹 체력·방어·공격 배율, rw=골드·경험치·드랍 배율. 보스·부하는 보통 기준. MATK=몹·보스 공격력 */
+const RG=[{r:260,k:1.6,rw:2},{r:450,k:1,rw:1},{r:1e9,k:.7,rw:.7}],rgOf=(x,y)=>{const d=Math.hypot(x-WW/2,y-WH/2);return RG.findIndex(g=>d<g.r)},MATK=1.2,START=110,inBoss=()=>bossRef&&bossRef.ai==='chase';
 const MOBS={
  '안전':[{n:'슬라임',w:3,hp:1,k:0,atk:1,spd:36,c:'#5cc46a'},{n:'늑대',w:2,hp:.8,k:0,atk:1.1,spd:70,c:'#a8a8a8'}],
  '위험':[{n:'병사',w:3,hp:1.2,k:.15,atk:1,spd:34,c:'#c08040'},{n:'궁수',w:2,hp:.8,k:0,atk:.9,spd:30,range:115,zone:true,c:'#d0c040'},{n:'돌격병',w:1.5,hp:1,k:0,atk:1.2,spd:60,stun:true,c:'#d06060'}],
@@ -369,7 +371,7 @@ const TH=[{tint:'',edge:'#4a5366',amb:null,deco:'grass'},
  {tint:'rgba(220,70,30,.28)',edge:'#b04020',amb:['rgba(255,120,60,.9)',8,-34,2],deco:'lava'},
  {tint:'rgba(200,40,170,.28)',edge:'#a02890',amb:['rgba(255,140,230,.7)',6,-8,2.8],deco:'void'}];
 const S={zone:'안전',ftier:1,AS:1,HP:300,D0:.5,armRate:.8,hpRate:.5,cap:.9,msStep:1,msCostMul:1,msBase:200000,msRatio:1.5,msBook:2000,msBkCap:1,react:1,speed:1,
-  potAt:.4,potHealMul:1,potCdMul:1,buffMul:1,matMul:1,craftMul:1,potPrice:80,regenC:.001,regenCH:.00002,lsCap:5,costMul:3,goldMul:1,dropMul:1,bossEvery:50,charmAuto:1,stunImm:2,resCap:.6,wbRef:6,wbCap:3,tapTime:4,tapHold:2,
+  potAt:.4,potHealMul:1,potCdMul:1,buffMul:1,matMul:1,craftMul:1,potPrice:80,regenC:.001,regenCH:.00002,lsCap:5,costMul:3,goldMul:1,dropMul:1,bossCd:300,charmAuto:1,stunImm:2,resCap:.6,wbRef:6,wbCap:3,tapTime:4,tapHold:2,
   aggro:80,link:70,leash:600,respawn:15,dashCd:8,man:false,semi:false,regen:.02,lvAtk:0,lvHp:0,
   stCap:80,stBonus:5,stEff:.1,stPts:3,critMul:1.5,critCap:50,mAcc:[0,5,10],mEva:[0,5,10],mCrit:[0,5,10],mTier:1,mEl:5,mBo:10};   // 스탯: 종당 상한 60·점당 0.1·레벨당 3점 / 판정: 몹 명중·회피·크리(구역별 %p, 티어·정예·보스 가산)
 const ts=t=>Math.pow(TSR,t-1), BASE=t=>50*ts(t);
@@ -448,7 +450,7 @@ const enhCost=it=>Math.round(40*ts(it.tier)*(1+.4*it.N)*S.costMul*SLOT[it.slot].
 const rerollCost=it=>Math.round(buyPrice(it)*1.5*(1+it.rar));
 
 // ================= 상태 =================
-const G={gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buff:['bAtk','bXp']},buffs:{},charms:0,st:{a:0,h:0,d:0,i:0,l:0},stRs:0,books:{},msBk:{},ms:Object.fromEntries(MKEYS.map(k=>[k,[0,0,0,0,0]])),inv:[],eq:{},unlocked:1,sinceBoss:0,bossKills:0,lv:1,xp:0,invade:false};
+const G={gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buff:['bAtk','bXp']},buffs:{},charms:0,st:{a:0,h:0,d:0,i:0,l:0},stRs:0,books:{},msBk:{},ms:Object.fromEntries(MKEYS.map(k=>[k,[0,0,0,0,0]])),inv:[],eq:{},unlocked:1,bossAt:{},pt:0,bossKills:0,lv:1,xp:0,invade:false};
 SLOTS.forEach(s=>G.eq[s]=starter(s));
 let T,player,mobs,fx,camps,bossRef,hz=[],raid={t:0,next:0,warn:0};const logs=[];
 // ---- 침입자(도플갱어): 극위험 + 침입 허용 ON일 때 킬마다 확률로 출현. OFF면 보스로 대체
@@ -582,21 +584,22 @@ function gateCheck(){
 const DENS={'안전':{dens:5,elite:3},'위험':{dens:7,elite:5},'극위험':{dens:9,elite:6}};   // 무리 크기는 3~8캠프 무작위(시작점 최근접 무리는 5↑) — 큰 무리가 효율 좋은 스팟
 function layoutCamps(){
   camps=[];const L=DENS[S.zone],pad=70,cx=WW/2,cy=WH/2;let tries=0;const dens=[];
-  while(dens.length<L.dens&&tries<3000){tries++;const x=rnd(pad,WW-pad),y=rnd(pad,WH-pad);
-    if(dens.length===0?Math.hypot(x-cx,y-cy)>260:(Math.hypot(x-cx,y-cy)<150||dens.some(d=>Math.hypot(d.x-x,d.y-y)<300)))continue;
+  const RI=[2,0,1,2,1,2,0,2,1];   /* 무리별 지역: 0=강 1=보통 2=약 */
+  while(dens.length<L.dens&&tries<6000){tries++;const i=dens.length,x=rnd(pad,WW-pad),y=rnd(pad,WH-pad);
+    if(rgOf(x,y)!==RI[i]||(RI[i]===0&&Math.hypot(x-cx,y-cy)<170)||(i===0&&Math.hypot(x-cx,y-(WH-START))>230)||dens.some(d=>Math.hypot(d.x-x,d.y-y)<200))continue;
     dens.push({x,y})}
-  let near=dens[0];for(const d of dens)if(Math.hypot(d.x-cx,d.y-cy)<Math.hypot(near.x-cx,near.y-cy))near=d;
+  const near=dens[0];
   for(const d of dens){const n=d===near?Math.round(rnd(5,8)):Math.round(rnd(3,8)),R=80+n*16;d.n=n;for(let i=0;i<n;i++)for(let t=0;t<40;t++){
     const a=Math.random()*6.283,r=Math.sqrt(Math.random())*R,x=d.x+Math.cos(a)*r,y=d.y+Math.sin(a)*r;
-    if(camps.some(c=>Math.hypot(c.x-x,c.y-y)<70))continue;camps.push({x,y,m:null,t:rnd(0,3),kind:'pack'});break}}
+    if(Math.hypot(x-cx,y-cy)<150||camps.some(c=>Math.hypot(c.x-x,c.y-y)<70))continue;camps.push({x,y,m:null,t:rnd(0,3),kind:'pack'});break}}
   let ne=0;tries=0;
   while(ne<L.elite&&tries<3000){tries++;const x=rnd(pad,WW-pad),y=rnd(pad,WH-pad);
-    if(Math.hypot(x-cx,y-cy)<260||dens.some(d=>Math.hypot(d.x-x,d.y-y)<250)||camps.some(c=>c.kind==='elite'&&Math.hypot(c.x-x,c.y-y)<260))continue;
+    if(Math.hypot(x-cx,y-cy)<170||Math.hypot(x-cx,y-(WH-START))<260||dens.some(d=>Math.hypot(d.x-x,d.y-y)<250)||camps.some(c=>c.kind==='elite'&&Math.hypot(c.x-x,c.y-y)<260))continue;
     camps.push({x,y,m:null,t:rnd(2,6),kind:'elite'});ne++}
 }
 function resetField(){
   const mh=maxHp();
-  player={x:WW/2,y:WH/2,r:10,hp:mh,max:mh,cd:0,flash:0,pcd:0,skcd:3,rapid:0,tgt:null,tt:0,skip:null,face:0,stun:0,stunImm:0,seal:0,moveTo:null,pin:null,pinT:0,hold:0,ccd:0,sealImm:0,silence:0,shield:0,shieldT:0,ecd:{helm:0,body:0,pants:0,boots:0,gloves:0,offhand:0},wallT:0,wallV:.4,regenT:0,regenRate:.03,inv:0,exposeT:0,drainT:0,drainV:.06,hasteT:0,oathT:0,sprintT:0,comboN:0,ampT:0,ampV:0,skcd2:5,critT:0,critV:0,skpT:0,skpV:0,hitN:0};
+  player={x:WW/2,y:WH-START,rg:2,dare:false,r:10,hp:mh,max:mh,cd:0,flash:0,pcd:0,skcd:3,rapid:0,tgt:null,tt:0,skip:null,face:0,stun:0,stunImm:0,seal:0,moveTo:null,pin:null,pinT:0,hold:0,ccd:0,sealImm:0,silence:0,shield:0,shieldT:0,ecd:{helm:0,body:0,pants:0,boots:0,gloves:0,offhand:0},wallT:0,wallV:.4,regenT:0,regenRate:.03,inv:0,exposeT:0,drainT:0,drainV:.06,hasteT:0,oathT:0,sprintT:0,comboN:0,ampT:0,ampV:0,skcd2:5,critT:0,critV:0,skpT:0,skpV:0,hitN:0};
   dop.on=0;dop.warn=0;if(dopSpd){ACT.spd(dopSpd);dopSpd=0}
   mobs=[];fx=[];hz=[];bossRef=null;layoutCamps();
   raid={t:0,next:(ZONES[S.zone].raidEvery||0)*rnd(.6,1),warn:0};
@@ -608,9 +611,9 @@ const bossOf=()=>{const tm=TM[S.ftier-1];return tm?{n:tm.b[ZN.indexOf(S.zone)],c
 function pickTpl(){const L=MOBS[S.zone];let s=L.reduce((a,b)=>a+b.w,0)*Math.random();for(let i=0;i<L.length;i++){s-=L[i].w;if(s<=0)return tplAt(i)}return tplAt(0)}
 function mobJ(m,el,bo){const zi=Math.max(0,ZN.indexOf(S.zone)),t=(S.ftier-1)*S.mTier,x=bo?S.mBo:el?S.mEl:0;m.acc=S.mAcc[zi]+t+x;m.eva=S.mEva[zi]+t+x;m.crit=S.mCrit[zi]+x}
 function mkMob(x,y,o){
-  const z=ZONES[S.zone],B=BASE(S.ftier)*zr(ZF),tpl=pickTpl(),elite=!!o.elite;
+  const g=o.rg!=null?o.rg:rgOf(x,y),z=ZONES[S.zone],B=BASE(S.ftier)*zr(ZF)*RG[g].k,tpl=pickTpl(),elite=!!o.elite;
   const hpm=tpl.hp*(elite?2.5:1),k=z.k+tpl.k+(elite?.1:0);
-  const m={x,y,hx:x,hy:y,r:elite?13:10,hp:z.h*B*hpm,max:z.h*B*hpm,def:k*B,atk:z.A*B*tpl.atk*(elite?1.2:1),
+  const m={x,y,hx:x,hy:y,r:elite?13:10,hp:z.h*B*hpm,max:z.h*B*hpm,def:k*B,atk:z.A*B*tpl.atk*(elite?1.2:1)*MATK,rg:g,rw:RG[g].rw,
     cd:rnd(0,1),spd:tpl.spd,range:tpl.range||0,stun:0,imm:0,slow:0,vx:0,vy:0,first:null,flash:0,tpl,elite,cc:elite?.5:1,
     minion:!!o.minion,col:tpl.c,ai:o.chase?'chase':'idle',wt:rnd(0,2),wx:x,wy:y,camp:o.camp||null};
   mobJ(m,elite,false);m.aggroR=S.aggro*(tpl.range?1.3:1)*(elite?1.2:1);
@@ -619,9 +622,9 @@ function mkMob(x,y,o){
 function spawnBoss(){
   if(bossRef&&!bossRef.dead)return;
   const z=ZONES[S.zone],B=BASE(S.ftier)*zr(ZF),b=bossOf();
-  const ba=Math.random()*6.283,bx=Math.max(40,Math.min(WW-40,player.x+Math.cos(ba)*250)),by=Math.max(40,Math.min(WH-40,player.y+Math.sin(ba)*250)),m={x:bx,y:by,hx:bx,hy:by,r:22,hp:z.h*B*8,max:z.h*B*8,def:(z.k+.15)*B,atk:z.A*B*1.6,cd:1,spd:30,range:0,stun:0,imm:0,slow:0,vx:0,vy:0,
-    first:null,flash:0,tpl:{n:b.n},boss:true,cc:.25,col:b.c,bt:2.5,state:'idle',tt:0,ct:0,p2:false,ai:'chase',aggroR:999};
-  mobJ(m,false,true);mobs.push(m);bossRef=m;say(`⚠ ${b.n} 출현!`);
+  const bx=WW/2,by=WH/2,m={x:bx,y:by,hx:bx,hy:by,r:22,hp:z.h*B*8,max:z.h*B*8,def:(z.k+.15)*B,atk:z.A*B*1.6*MATK,cd:1,spd:30,range:0,stun:0,imm:0,slow:0,vx:0,vy:0,
+    first:null,flash:0,tpl:{n:b.n},boss:true,cc:.25,col:b.c,bt:2.5,state:'idle',tt:0,ct:0,p2:false,ai:'idle',aggroR:100};
+  mobJ(m,false,true);mobs.push(m);bossRef=m;say(`⚠ ${b.n} 가운데 등장`);
 }
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function aggroMob(m){
@@ -698,15 +701,15 @@ function genRar(zi,up,boss){
   for(let i=0;i<5;i++){s-=w[i];if(s<=0)return i}return 0;
 }
 function onKill(m){
-  T.kills++;T.life++;if(!m.minion&&!m.dop)G.sinceBoss++;
+  T.kills++;T.life++;const rw=m.rw||1;
   if(m.camp){m.camp.m=null;m.camp.t=S.respawn*(m.camp.kind==='elite'?4:m.tpl.hp)*rnd(.9,1.1)}   // 리스폰: 기본 15초 × 몹 강도(체력 배율, 정예=경험치 가치 4)
   if(m.first!==null)T.ttk.push(T.t-m.first);
-  const z=ZONES[S.zone],dm=S.dropMul*(1+bn('dropPct')/100+stp('l')*S.stEff/100)*(bf('bDrop')?1+.3*S.buffMul:1),zi=ZN.indexOf(S.zone);
+  const z=ZONES[S.zone],dm=S.dropMul*(1+bn('dropPct')/100+stp('l')*S.stEff/100)*(bf('bDrop')?1+.3*S.buffMul:1)*rw,zi=ZN.indexOf(S.zone);
   const mul=m.dop?60:m.boss?30:m.elite?4:1;
   const wb=(m.boss||m.dop||m.first===null)?1:Math.min(S.wbCap,Math.max(1,Math.pow((T.t-m.first)/S.wbRef,.6)));
-  const gold=Math.round(z.gold*ts(S.ftier)*S.goldMul*(1+bn('goldPct')/100+stp('l')*S.stEff/100)*(bf('bGold')?1+.3*S.buffMul:1)*mul*wb*rnd(.8,1.2));
+  const gold=Math.round(z.gold*ts(S.ftier)*S.goldMul*(1+bn('goldPct')/100+stp('l')*S.stEff/100)*(bf('bGold')?1+.3*S.buffMul:1)*mul*wb*rw*rnd(.8,1.2));
   G.gold+=gold;T.goldIn+=gold;dirty.shop=1;
-  const xb=Math.round(100*z.xpMul*zr(ZXP)*wb*(m.dop?40:m.boss?20:m.elite?4:1));
+  const xb=Math.round(100*z.xpMul*zr(ZXP)*wb*rw*(m.dop?40:m.boss?20:m.elite?4:1));
   {const ks=new Set();for(const sl of SLOTS){const it=G.eq[sl];if(it)ks.add(mkey(it)+':'+Math.min(4,it.rar))}for(const p of ks){const a=p.split(':');G.ms[a[0]][+a[1]]+=xb}}
   const xg=Math.round(xb*(bf('bXp')?1+.3*S.buffMul:1));G.xp+=xg;if(offRun)offSt.xp+=xg;lootKill(gold,xg,m.boss||m.elite||m.dop);
   while(G.lv<LVMAX&&G.xp>=xpNeed()){G.xp-=xpNeed();G.lv++;say(`★ 레벨 ${G.lv}`);syncHp();renderNav()}
@@ -722,13 +725,11 @@ function onKill(m){
   if(m.dop){T.dopW=(T.dopW||0)+1;say(`★ ${m.tpl.n} 격퇴! 골드 +${fmt(gold)}`);dopLoot();dopCd=DOP.cd;dopEnd()}
   else if(m.boss){T.bossK++;G.bossKills++;say(`★ ${m.tpl.n} 처치! 골드 +${fmt(gold)}`);
     if(S.zone==='극위험'&&S.ftier>=G.unlocked&&G.unlocked<MAXT){G.unlocked=S.ftier+1;say(`티어 ${G.unlocked} 개방`)}   // 극위험 보스 처치로만 다음 티어 개방
-    G.sinceBoss=0;bossRef=null}
+    G.bossAt[S.zone+S.ftier]=G.pt+S.bossCd;bossRef=null;player.dare=false}
   else if(m.elite)say(`정예 ${m.tpl.n} 처치 +${fmt(gold)}G`);
-  if(S.zone==='극위험'&&!m.minion&&!m.dop&&!m.boss&&!bossRef&&!dop.on&&!(dop.warn>0)&&dopCd<=0){
+  if(S.zone==='극위험'&&!m.minion&&!m.dop&&!m.boss&&!inBoss()&&!dop.on&&!(dop.warn>0)&&dopCd<=0){
     if(G.invade){if(dopT===0){dopCd=DOP.cd;dopT=-1;dopWarn()}}   // v3.48 침입 ON: 쿨 후 0~win초 안에 반드시 출현
-    else if(Math.random()<DOP.p){dopCd=DOP.cdB;G.sinceBoss=S.bossEvery}   // 침입 OFF: 확률로 보스 앞당김
   }
-  if(G.sinceBoss>=S.bossEvery&&!bossRef&&!dop.on&&!(dop.warn>0))spawnBoss();   // 침입 경고·전투 중 보스 금지(침입자 출현이 필드를 비우면 bossRef가 남는 버그 방지)
 }
 // ---- 침입자: 내 장비 스냅샷으로 만든 적. 스냅샷 모양(snapSelf)만 맞추면 다른 유저·AI 세팅도 같은 방식으로 넣을 수 있음
 function snapSelf(){const w=G.eq.weapon;return{name:'침입자',fam:w.fam,atk:weaponAtk(),as:atkSpeed(),def:armorDef(),mh:(b=>b*Math.pow(player.max/b,DOP.hpc))(player.max*maxHpBase()/maxHp()),src:'self'}}   // 침입자 피해 기준 체력: 강화 체력분의 hpc 제곱만 반영(1=전부, 0=무시). 전부 반영하면 포션 회복이 상대적으로 약해져 승률 0%
@@ -743,7 +744,7 @@ function spawnInvader(){
 function dopEnd(){G.invPend=0;dop.on=0;dop.warn=0;hz=hz.filter(h=>h.kind!=='meteor');if(dopSpd){ACT.spd(dopSpd);dopSpd=0}camps.forEach(c=>{if(!c.m)c.t=rnd(1,4)});save()}
 function dopStep(dt){
   dopCd-=dt;
-  if(!G.invade)dopT=-1;else if(S.zone==='극위험'&&dopCd<=0&&!dop.on&&!(dop.warn>0)&&!bossRef){if(dopT<0)dopT=rnd(0,DOP.win);else if(dopT>0)dopT=Math.max(0,dopT-dt)}   // 극위험·쿨 끝·전투 아님일 때만 대기 흐름
+  if(!G.invade)dopT=-1;else if(S.zone==='극위험'&&dopCd<=0&&!dop.on&&!(dop.warn>0)&&!inBoss()){if(dopT<0)dopT=rnd(0,DOP.win);else if(dopT>0)dopT=Math.max(0,dopT-dt)}   // 극위험·쿨 끝·전투 아님일 때만 대기 흐름
   if(dop.warn>0){dop.warn-=dt;if(dop.warn<=0){dop.warn=0;spawnInvader()}return}
   if(!dop.on)return;
   const iv=mobs.find(m=>m.dop&&!m.dead);
@@ -883,7 +884,7 @@ function raidStep(dt){
   if(dop.on||dop.warn>0){raid.warn=0;return}
   if(!(z.raidEvery>0)){raid.warn=0;return}
   if(raid.warn>0){raid.warn-=dt;if(raid.warn<=0)spawnRaid(z);return}
-  if(bossRef)return;
+  if(inBoss())return;
   raid.t+=dt;
   if(raid.t>=raid.next){raid.t=0;raid.next=z.raidEvery*rnd(.85,1.15);raid.warn=z.raidWarn;say(`⚠ 습격 경고! ${z.raidWarn}초 후 정예 무리`);alertBeep()}
 }
@@ -960,7 +961,7 @@ function update(dt){
   for(const c of camps){
     if(c.m&&c.m.dead)c.m=null;
     if(!c.m){if(dop.on)continue;c.t-=dt;if(c.t<=0&&c.kind==='elite'&&S.zone==='안전'&&Math.random()<.5)c.t=S.respawn*4;   // 안전존 정예는 절반만 출현
-    else if(c.t<=0&&!(bossRef&&Math.hypot(c.x-player.x,c.y-player.y)<40)){c.m=mkMob(c.x,c.y,{camp:c,elite:c.kind==='elite'})}}
+    else if(c.t<=0&&!(inBoss()&&Math.hypot(c.x-player.x,c.y-player.y)<40)){c.m=mkMob(c.x,c.y,{camp:c,elite:c.kind==='elite'})}}
   }
   const w=G.eq.weapon,fam=FAM[w.fam];
   player.flash-=dt;player.cd-=dt;player.pcd-=dt;player.skcd-=dt;player.skcd2-=dt;player.rapid-=dt;
@@ -969,6 +970,7 @@ function update(dt){
   for(const g in G.buffs){const b=G.buffs[g];b.t-=dt;if(b.t<=0){say('버프 종료: '+POT[b.id].n);delete G.buffs[g];dirty.pot=1}}
   T.lifeT+=dt;
   hazardStep(dt);raidStep(dt);dopStep(dt);
+  G.pt+=dt;if(!bossRef&&!dop.on&&!(dop.warn>0)&&(G.bossAt[S.zone+S.ftier]||0)<=G.pt)spawnBoss();   // 침입 경고·전투 중 보스 금지
   if(player.hp<player.max*S.potAt&&player.pcd<=0&&hpPotKey())usePotion(true);
   eskStep(dt);
   const inCombat=mobs.some(m=>m.ai==='chase'&&!m.dead);
@@ -978,9 +980,11 @@ function update(dt){
   let near=player.tgt&&!player.tgt.dead&&mobs.includes(player.tgt)?player.tgt:null;
   if(near&&(player.tt>15||(near.ai!=='chase'&&inCombat)||near.ai==='back'))near=null,player.skip=player.tgt;
   if(S.man&&near&&!player.pin&&dist(near,player)>fam.range+4)near=null;
+  if(near&&near.boss&&near.ai==='idle'&&near!==player.pin)near=null;
   if(!near){
     const atk=weaponAtk();let bs=1e9;
     for(const m of mobs){
+      if(m.ai!=='chase'&&(m.boss?!(S.man&&dist(m,player)<=fam.range+4):!S.man&&m.rg!==player.rg))continue;
       const sc=dist(m,player)+(atk-m.def>1?0:1000)+(m===player.skip?500:0)+(m.ai==='chase'?-1000:0)+(m.ai==='back'?3000:0)+(S.man&&dist(m,player)>fam.range+4?5000:0);
       if(sc<bs){bs=sc;near=m}
     }
@@ -988,7 +992,7 @@ function update(dt){
   }
   if(player.pin&&(player.pinT<=0||player.pin.dead||!mobs.includes(player.pin)))player.pin=null;
   if(player.pin){near=player.pin;player.tgt=near}
-  if(joy.on&&player.stun<=0){player.moveTo=null;player.pin=null;const sp=moveSpeed();player.x+=joy.x*sp*dt;player.y+=joy.y*sp*dt}
+  if(joy.on&&player.stun<=0){player.rg=rgOf(player.x,player.y);player.moveTo=null;player.pin=null;const sp=moveSpeed();player.x+=joy.x*sp*dt;player.y+=joy.y*sp*dt}
   if(player.stun<=0&&player.moveTo){const mt=player.moveTo,dx=mt.x-player.x,dy=mt.y-player.y,d=Math.hypot(dx,dy);mt.t-=dt;if(d<5||mt.t<=0){player.moveTo=null;player.hold=S.tapHold}else{const sp=moveSpeed();player.x+=dx/d*sp*dt;player.y+=dy/d*sp*dt}}
   const nd=near?dist(near,player):1e9,reach=fam.range;
   if(near){
@@ -1003,7 +1007,7 @@ function update(dt){
       if(wpId()==='combo'&&!near.dead&&(player.hitN=(player.hitN||0)+1)%4===0)hitMob(near,dmgToMob(near,weaponAtk(),.8),{kb:.2,col:'#fff'});
       if(player.comboN>0&&!near.dead){player.comboN--;const L=skLv(G.eq.gloves);hitMob(near,dmgToMob(near,weaponAtk(),.6+.05*L),{kb:.3,col:'#fff'})}
     }
-  }else if(!S.man&&!joy.on&&!player.moveTo&&player.hold<=0&&player.stun<=0){let bc=null,bd=1e9;for(const c of camps){const dd=Math.hypot(c.x-player.x,c.y-player.y);if(dd<bd){bd=dd;bc=c}}if(bc&&bd>30){const dx=bc.x-player.x,dy=bc.y-player.y;player.x+=dx/bd*60*dt;player.y+=dy/bd*60*dt}}
+  }else if(!S.man&&!joy.on&&!player.moveTo&&player.hold<=0&&player.stun<=0){let bc=null,bd=1e9;for(const c of camps){if(rgOf(c.x,c.y)!==player.rg)continue;const dd=Math.hypot(c.x-player.x,c.y-player.y);if(dd<bd){bd=dd;bc=c}}if(bc&&bd>30){const dx=bc.x-player.x,dy=bc.y-player.y;player.x+=dx/bd*60*dt;player.y+=dy/bd*60*dt}}
   player.x=Math.max(10,Math.min(WW-10,player.x));player.y=Math.max(10,Math.min(WH-10,player.y));
   for(const m of mobs.slice()){
     if(m.dead)continue;
@@ -1042,13 +1046,17 @@ function update(dt){
 }
 function bossAI(m,dt,d,dx,dy){
   if(!m.p2&&m.hp<m.max*.5){m.p2=true;m.spd*=1.3;say(`${m.tpl.n} 격노! 부하 소환`);
-    for(let i=0;i<2;i++)mkMob(m.x+rnd(-30,30),m.y+rnd(-30,30),{minion:true,chase:true})}
+    for(let i=0;i<2;i++)mkMob(m.x+rnd(-30,30),m.y+rnd(-30,30),{minion:true,chase:true,rg:1})}
+  /* v3.68 가운데 고정: 강한 지역을 벗어나면 제자리로 돌아가며 회복. 탭·조이스틱·수동으로 들어오거나 맞아야 싸움 시작 */
+  const out=rgOf(player.x,player.y)>0;if(out&&m.ai==='chase'){m.ai='idle';m.state='idle';m.bt=2.5}
+  if(m.ai==='idle'){const hx=m.hx-m.x,hy=m.hy-m.y,hd=Math.hypot(hx,hy);if(hd>4){m.x+=hx/hd*m.spd*2*dt;m.y+=hy/hd*m.spd*2*dt}
+    m.hp=Math.min(m.max,m.hp+m.max*.1*dt);if(!out&&d<m.aggroR&&(player.dare||joy.on||S.man))aggroMob(m);return}
   if(m.state==='tele'){
     m.tt-=dt;if(m.tt<=0){if(Math.hypot(player.x-m.sx,player.y-m.sy)<m.sr)hurtPlayer(m.atk*2.2);
       fx.push({ring:[m.sx,m.sy,m.sr],t:0,life:.3,col:'#ff3030',fill:1});m.state='idle';m.bt=3.2}
     return}
   if(m.state==='charge'){
-    m.x+=m.dx*270*dt;m.y+=m.dy*270*dt;m.ct-=dt;
+    m.x+=m.dx*270*dt;m.y+=m.dy*270*dt;m.ct-=dt;{const c=Math.hypot(m.x-WW/2,m.y-WH/2);if(c>RG[0].r){m.x=WW/2+(m.x-WW/2)*RG[0].r/c;m.y=WH/2+(m.y-WH/2)*RG[0].r/c}}
     if(!m.hitC&&Math.hypot(player.x-m.x,player.y-m.y)<m.r+player.r+4){m.hitC=true;hurtPlayer(m.atk*1.6)}
     if(m.ct<=0){m.state='idle';m.bt=2.8}
     return}
@@ -1208,8 +1216,9 @@ function updPad(){
 function drawMini(){
   const mw=62,mh=Math.round(mw*WH/WW),x0=W-mw-5,y0=5,sx=mw/WW,sy=mh/WH;
   ctx.fillStyle='rgba(10,12,16,.7)';ctx.fillRect(x0,y0,mw,mh);ctx.strokeStyle='#4a5366';ctx.lineWidth=1;ctx.strokeRect(x0,y0,mw,mh);
+  for(const [r,c] of [[RG[1].r,'rgba(255,200,90,.45)'],[RG[0].r,'rgba(255,90,90,.7)']]){ctx.strokeStyle=c;ctx.beginPath();ctx.ellipse(x0+WW/2*sx,y0+WH/2*sy,r*sx,r*sy,0,0,7);ctx.stroke()}
   for(const c of camps){ctx.fillStyle=c.kind==='elite'?'rgba(255,210,74,.35)':'rgba(255,255,255,.18)';ctx.fillRect(x0+c.x*sx-1,y0+c.y*sy-1,2,2)}
-  for(const m of mobs){if(m.dead)continue;ctx.fillStyle=(m.boss||m.dop)?'#ff4040':m.elite?'#ffd24a':(m.ai==='chase'?'#ff7b7b':'#9aa3af');const q=(m.boss||m.dop)?4:m.elite?3:2;ctx.fillRect(x0+m.x*sx-q/2,y0+m.y*sy-q/2,q,q)}
+  for(const m of mobs){if(m.dead)continue;ctx.fillStyle=(m.boss||m.dop)?'#ff4040':m.elite?'#ffd24a':(m.ai==='chase'?'#ff7b7b':'#9aa3af');const q=(m.boss||m.dop)?5:m.elite?3:2;ctx.fillRect(x0+m.x*sx-q/2,y0+m.y*sy-q/2,q,q)}
   ctx.strokeStyle='rgba(255,255,255,.6)';ctx.strokeRect(x0+cam.x*sx,y0+cam.y*sy,W/ZOOM*sx,H/ZOOM*sy);
   ctx.fillStyle='#7bff9b';ctx.fillRect(x0+player.x*sx-1.5,y0+player.y*sy-1.5,3,3);
 }
@@ -1254,6 +1263,9 @@ function draw(){
   ctx.fillStyle=ZONES[S.zone].col;ctx.fillRect(0,0,WW,WH);
   const th=TH[S.ftier-1]||TH[0];if(th.tint){ctx.fillStyle=th.tint;ctx.fillRect(0,0,WW,WH)}
   drawDeco(th,vw,vh);
+  ctx.lineWidth=2;ctx.textAlign='center';ctx.font='bold '+(10*FZ)+'px sans-serif';
+  for(const [r,f,c,t] of [[RG[1].r,'rgba(255,190,60,.05)','rgba(255,200,90,.5)','보통'],[RG[0].r,'rgba(255,60,60,.09)','rgba(255,90,90,.6)','강한 지역 · 보상 2배']]){
+    ctx.fillStyle=f;ctx.strokeStyle=c;ctx.beginPath();ctx.arc(WW/2,WH/2,r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=c;ctx.fillText(t,WW/2,WH/2-r+14);ctx.fillText(t,WW/2,WH/2+r-6)}
   ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;
   for(let x=Math.floor(cam.x/30)*30;x<=Math.min(WW,cam.x+vw);x+=30){ctx.beginPath();ctx.moveTo(x,cam.y);ctx.lineTo(x,cam.y+vh);ctx.stroke()}
   for(let y=Math.floor(cam.y/30)*30;y<=Math.min(WH,cam.y+vh);y+=30){ctx.beginPath();ctx.moveTo(cam.x,y);ctx.lineTo(cam.x+vw,y);ctx.stroke()}
@@ -1665,7 +1677,7 @@ function buildCtrl(){
    ['공속 배율','AS',.5,3,.1],['플레이어 HP(기본 배수)','HP',20,3000,10],['방어구 기본방어','D0',0,1.5,.05],['방어구 강화율','armRate',0,1,.05],['방어구 체력 강화율','hpRate',0,1,.05],['피해경감 상한','cap',0,.95,.05,1],['숙련 티어 환산 배율','msStep',0,3,.1],['숙련 비용 배율','msCostMul',.1,10,.1],['숙련 1단계 요구','msBase',10000,5000000,10000],['단계별 요구 증가 배수','msRatio',1,3,.05],['숙련서 일반 점수','msBook',0,50000,50],['숙련서 사용 상한(총량 대비)','msBkCap',0,1,.05,1],['타격 반응 세기','react',0,2,.1],
    ['레벨당 공격 증가','lvAtk',0,.02,.001],['레벨당 HP 증가','lvHp',0,.03,.001],
    ['물약 사용 HP%','potAt',.1,.9,.05,1],['회복량 배율','potHealMul',.3,2,.05],['물약 쿨 배율','potCdMul',.3,3,.05],['버프 효과 배율','buffMul',.5,2,.1],['재료 드랍 배율','matMul',0,5,.1],['제작 골드 배율','craftMul',0,5,.1],['물약 가격','potPrice',1,200,1],['강화 비용 배율','costMul',0,5,.1],['골드 배율','goldMul',.1,5,.1],['드랍 배율','dropMul',.1,10,.1],
-   ['보스 간격(처치 수)','bossEvery',10,300,5],['기절 후 면역(초)','stunImm',0,6,.5],['저항 상한','resCap',.2,1,.05,1],['벽 보너스 기준(초)','wbRef',2,30,1],['벽 보너스 상한','wbCap',1,6,.5],['탭 이동 유지(초)','tapTime',1,10,1],['이동 후 대기(초)','tapHold',0,5,.5]].forEach(a=>mkSlider(h,a[0],S,a[1],a[2],a[3],a[4],a[5]));
+   ['보스 재등장(초)','bossCd',30,900,30],['기절 후 면역(초)','stunImm',0,6,.5],['저항 상한','resCap',.2,1,.05,1],['벽 보너스 기준(초)','wbRef',2,30,1],['벽 보너스 상한','wbCap',1,6,.5],['탭 이동 유지(초)','tapTime',1,10,1],['이동 후 대기(초)','tapHold',0,5,.5]].forEach(a=>mkSlider(h,a[0],S,a[1],a[2],a[3],a[4],a[5]));
   ZN.forEach(n=>{const t=document.createElement('h4');t.textContent=n+'존';h.appendChild(t);
     [['몹 방어 k','k',0,3,.05],['HP 배수 h','h',.5,30,.5],['진영 수','c',1,10,.5],['몹 공격 A','A',.1,8,.05],['마리당 골드','gold',1,2000,1],
      ['드랍 확률','dropP',0,.5,.01,1],['숙련서 드랍률','bookP',0,.5,.01,1],['경험치 배율','xpMul',.5,40,.5],['사망 골드 손실','lossG',0,.9,.05,1],['사망 물약 손실','lossPot',0,1,.05,1],['사망 경험치 손실','lossXp',0,1,.05,1],['사망 인벤 분실','lossInv',0,1,.05,1],['사망 시 장비 하락 확률','destroy',0,1,.05,1],
@@ -1687,7 +1699,7 @@ const ACT={
   trSub(k){trSub=k;setTab('shop')},
   selSlot(k){selSlot=selSlot===k?null:k;renderEq()},tab(k){setTab(k)},
   spd(k){if(dop.on||dop.warn>0)return;S.speed=+k;document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.speed))},
-  retreat(){if(dop.on||dop.warn>0){say('침입자전 중에는 후퇴할 수 없습니다');return}mobs=[];hz=[];bossRef=null;camps.forEach(c=>{c.m=null;c.t=rnd(0,3)});raid.warn=0;raid.t=0;player.x=WW/2;player.y=WH/2;player.tgt=null;player.pin=null;player.moveTo=null;player.stun=0;say('후퇴: 진영 초기화')},
+  retreat(){if(dop.on||dop.warn>0){say('침입자전 중에는 후퇴할 수 없습니다');return}mobs=[];hz=[];bossRef=null;camps.forEach(c=>{c.m=null;c.t=rnd(0,3)});raid.warn=0;raid.t=0;player.x=WW/2;player.y=WH-START;player.rg=2;player.dare=false;player.tgt=null;player.pin=null;player.moveTo=null;player.stun=0;say('후퇴: 진영 초기화')},
   boss(){spawnBoss()},potion(){usePotion(false)},clean(){useClean()},buff(k){useBuff(G.qs.buff[+k])},useBuff(k){useBuff(k);renderPot()},ask(){skwOpen()},skwCast(k){skwCast(k)},pickE(k){const a=k.split(':');G.eq[a[0]].pick=+a[1];renderEq()},craft(k){craft(k)},qsHp(k){G.qs.hp=k;renderPot()},potAt(k){S.potAt=+k;renderPot()},potKind(k){G.qs.kind=k;renderPot()},qsBuff(k){const a=k.split(':');G.qs.buff[+a[1]]=a[0];renderPot()},
   matAdd(){for(const k in G.mats)G.mats[k]+=20;renderPot()},potAll(){for(const id of Object.keys(POT))addPot(POT[id].k==='hp'?id+'#'+S.ftier:id,5);renderPot();renderShop()},resetStat(){resetStat();resetField()},
   enh(k){say(SLOT[k].n+' '+enhance(G.eq[k]));afterChange()},
@@ -1747,6 +1759,7 @@ document.addEventListener('change',e=>{const t=e.target;
 cv.addEventListener('pointerdown',e=>{
   const r=cv.getBoundingClientRect(),x=cam.x+(e.clientX-r.left)/r.width*W/ZOOM,y=cam.y+(e.clientY-r.top)/r.height*H/ZOOM;
   let best=null,bd=22;for(const m of mobs){const d=Math.hypot(m.x-x,m.y-y)-m.r;if(d<bd){bd=d;best=m}}
+  player.dare=Math.hypot((best?best.x:x)-WW/2,(best?best.y:y)-WH/2)<130;player.rg=best?(best.boss?0:best.rg==null?player.rg:best.rg):rgOf(x,y);player.tgt=null;
   if(best){player.pin=best;player.pinT=8;player.moveTo=null}
   else{player.hold=0;player.moveTo={x:Math.max(10,Math.min(WW-10,x)),y:Math.max(10,Math.min(WH-10,y)),t:S.tapTime};player.pin=null}
 });
@@ -1773,7 +1786,7 @@ function statusText(){
   const dealt=T.dealt.filter(x=>x[0]>T.t-w).reduce((a,b)=>a+b[1],0)/Math.min(w,t);
   const taken=T.taken.filter(x=>x[0]>T.t-w).reduce((a,b)=>a+b[1],0)/Math.min(w,t);
   const net=(T.goldIn-T.potCost)/t*3600;
-  return `골드 ${fmt(G.gold)} · 물약 ${hpTotal()} · 보스까지 ${Math.max(0,S.bossEvery-G.sinceBoss)}\n`+
+  return `골드 ${fmt(G.gold)} · 물약 ${hpTotal()} · 보스 ${(s=>s>0?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'가운데')(Math.ceil((G.bossAt[S.zone+S.ftier]||0)-G.pt))}\n`+
     `처치 ${T.kills} · 이번 생 ${T.life} · 사망 ${T.deaths} · 보스 ${T.bossK} · 드랍 ${T.drops}\n`+
     `딜 ${fmt(dealt)}/초 · 피해 ${fmt(taken)}/초 · 순이익 ${fmt(net)}G/시간`;
 }
@@ -1832,7 +1845,7 @@ function updHud(){
   if(dop.warn>0)w.push(`<b>⚠ 침입 ${Math.ceil(dop.warn)}초</b>`);
   else if(G.invade&&S.zone==='극위험'&&!dop.on){const ms=x=>{x=Math.ceil(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};w.push(dopCd>0?`<b class="i">침입 쿨 ${ms(dopCd)}</b>`:`<b class="i">침입 ≤${ms(dopT>0?dopT:dopT===0?0:DOP.win)}</b>`)}
   if(dop.on)w.push('<b class="i">침입자</b>');
-  if(bossRef)w.push('<b class="i">보스</b>');
+  if(inBoss())w.push('<b class="i">보스</b>');
   for(const g in G.buffs){const b=G.buffs[g];if(b&&b.t>0)w.push(`<b class="i">${POT[b.id].n.replace(' 강화','')} ${Math.ceil(b.t)}s</b>`)}
   const hw=w.join('');if(el('warn').dataset.h!==hw){el('warn').dataset.h=hw;el('warn').innerHTML=hw}
 }
