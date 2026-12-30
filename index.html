@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v5.0</title>
+<title>스몰 알비온 v5.1</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -498,7 +498,7 @@ const enhCost=it=>Math.round(40*ts(it.tier)*(1+.4*it.N)*S.costMul*SLOT[it.slot].
 const rerollCost=it=>Math.round(buyPrice(it)*1.5*(1+it.rar));
 
 // ================= 상태 =================
-const G={gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buff:['bAtk','bXp']},buffs:{},charms:0,st:{a:0,h:0,d:0,i:0,l:0},stRs:0,books:{},msBk:{},ms:Object.fromEntries(MKEYS.map(k=>[k,[0,0,0,0,0]])),inv:[],eq:{},unlocked:1,bossAt:{},pt:0,bclr:{},cnt:{kill:0,boss:0,enh:0,maxN:0,tw:0},col:{},tw:{best:0},daily:{d:'',days:0,got:{},base:{},dg:{}},shard:0,awk:{},week:{k:0,try:0,best:0,got:0},pet:{own:{},on:'',egg:1,pc:{},ev:{}},exp:[],gobT:600,gem:{},sock:[],scrap:0,ward:0,useWard:1,tal:{},acc:[],aset:{ring:0,neck:0},arena:{rank:101,honor:0,day:'',used:0,claim:''},nick:'',relic:{},relicPity:0,rb:0,achN:0,permP:0,rg:2,bossKills:0,lv:1,xp:0,invade:false,mdex:{},evT:240,capt:''};
+const G={gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buff:['bAtk','bXp']},buffs:{},charms:0,st:{a:0,h:0,d:0,i:0,l:0},stRs:0,books:{},msBk:{},ms:Object.fromEntries(MKEYS.map(k=>[k,[0,0,0,0,0]])),inv:[],eq:{},unlocked:1,bossAt:{},pt:0,bclr:{},cnt:{kill:0,boss:0,enh:0,maxN:0,tw:0},col:{},tw:{best:0},daily:{d:'',days:0,got:{},base:{},dg:{}},shard:0,awk:{},week:{k:0,try:0,best:0,got:0},pet:{own:{},on:'',egg:1,pc:{},ev:{}},exp:[],gobT:600,gem:{},sock:[],scrap:0,ward:0,useWard:1,tal:{},acc:[],aset:{ring:0,neck:0},arena:{rank:101,honor:0,day:'',used:0,claim:''},nick:'',relic:{},relicPity:0,rb:0,achN:0,permP:0,rg:2,bossKills:0,lv:1,xp:0,invade:false,mdex:{},evT:240,capt:'',ga:{e:0,l:0},est:{lv:{},t:0,fr:{}}};
 SLOTS.forEach(s=>G.eq[s]=starter(s));
 let T,player,mobs,fx,camps,bossRef,hz=[],raid={t:0,next:0,warn:0};const logs=[];
 // ---- 침입자(도플갱어): 극위험 + 침입 허용 ON일 때 킬마다 확률로 출현. OFF면 보스로 대체
@@ -669,6 +669,83 @@ function evTick(dt){
     return}
   if(G.lv<5||dop.on||dop.warn>0||raid.warn>0||inBoss())return;
   G.evT-=dt;if(G.evT<=0){G.evT=rnd(420,600)*(capOn('luck:1')?.7:1);evStart(pick(Object.keys(EVS)))}
+}
+// ================= v5.1 고블린 뽑기 · 영지 · AI 대전 =================
+const GA_P=[70,25,4.7,.3],GA_E=50,GA_L=300;   // 고급·희귀·영웅·전설 %, 영웅 이상·전설 확정 횟수
+const gaPrice=()=>Math.round(30000*ts(G.unlocked));
+function gaRoll(){
+  const g=G.ga;g.e++;g.l++;let r=rollW(GA_P)+1;
+  if(g.l>=GA_L)r=4;else if(g.e>=GA_E&&r<3)r=3;
+  if(r>=3)g.e=0;if(r>=4)g.l=0;
+  const x=Math.random(),c=RC[r];
+  if(x<.6){const it=randItem(G.unlocked,r);giveItem(it,r>=3);return[`${RAR[r]} ${itemName(it)}`,c]}
+  if(x<.85){const a=mkAcc(Math.random()<.5?'ring':'neck',r);accAdd(a);return[`${RAR[r]} ${ACCN[a.t]}`,c]}
+  if(r>=3){G.pet.egg+=r-2;return[`동료 알 ${r-2}개`,c]}
+  gemAdd(r);return[`보석 ${r}개`,c];
+}
+function gacha(n){
+  const cost=gaPrice()*n;if(G.gold<cost){say(`골드 부족 (${fmt(cost)})`);return}
+  G.gold-=cost;const L=[];for(let i=0;i<n;i++)L.push(gaRoll());
+  L.sort((a,b)=>RC.indexOf(b[1])-RC.indexOf(a[1]));
+  centerPop(`<b>고블린 뽑기 ${n}회</b><div style="margin-top:8px;line-height:1.7">${L.map(([t,c])=>`<div style="color:${c}">${t}</div>`).join('')}</div>`,L[0][1]);
+  dirty.shop=dirty.inv=dirty.pot=1;renderShop();renderInv();save();
+}
+// ---- 영지: 골드 투자. 실시간으로 쌓이고(최대 12시간) 받기, 단계당 영구 능력치
+const EST={forge:['대장간','atkPct',.3,'공격력','파편',4],farm:['농장','hpPct',.3,'최대 HP','약초·정수',3],mine:['광산','defPct',.3,'방어','보석',.03],guild:['상단','dropPct',.5,'드랍률','보스 조각',.05]};
+const EST_MAX=30,EST_CAP=12,estCost=l=>Math.round(10000*Math.pow(1.6,l)),estLv=k=>(G.est.lv&&G.est.lv[k])||0;
+const estHours=()=>G.est.t?Math.min(EST_CAP,Math.max(0,(Date.now()-G.est.t)/36e5)):0;
+const estReady=k=>Math.floor((G.est.fr[k]||0)+estLv(k)*EST[k][5]*estHours());
+function estClaim(quiet){
+  const h=estHours(),got=[];
+  for(const k in EST){const v=(G.est.fr[k]||0)+estLv(k)*EST[k][5]*h,n=Math.floor(v);G.est.fr[k]=v-n;if(!n)continue;
+    if(k==='forge')G.scrap+=n;else if(k==='farm'){G.mats.herb+=n;G.mats.ess+=n;G.mats.dust+=Math.round(n/3)}else if(k==='mine')gemAdd(n);else G.shard+=n;
+    got.push(`${EST[k][4]} +${fmt(n)}`)}
+  G.est.t=Date.now();if(!quiet){const t=got.length?'영지 수확: '+got.join(' · '):'아직 쌓인 것이 없습니다';say(t);toast(t,2500)}
+  dirty.pot=1;metaDone();
+}
+function estUp(k){
+  const l=estLv(k);if(!EST[k]||l>=EST_MAX)return;const c=estCost(l);if(G.gold<c){say(`골드 부족 (${fmt(c)})`);return}
+  estClaim(1);G.gold-=c;G.est.lv[k]=l+1;metaDone();
+}
+function estCard(){
+  const rows=Object.entries(EST).map(([k,[n,,v,stat,res,rate]])=>{const l=estLv(k);return `<div class="r"><span class="k">${n} Lv ${l}<br><span class="m">${stat} +${+(v*l).toFixed(1)}% · ${res} ${+(rate*(l||1)).toFixed(2)}/시간${l?' · 쌓임 '+fmt(estReady(k)):''}</span></span><button data-a="estUp" data-k="${k}" ${l<EST_MAX&&G.gold>=estCost(l)?'':'style="opacity:.4"'}>${l<EST_MAX?fmt(estCost(l))+'G':'최대'}</button></div>`}).join('');
+  return `<div class="card s-g"><h4>영지 ${Object.keys(EST).reduce((a,k)=>a+estLv(k),0)}/${EST_MAX*4}</h4><div class="btns"><button data-a="estGet">수확</button></div>${rows}<div class="m">최대 ${EST_CAP}시간까지 쌓임</div></div>`;
+}
+// ---- AI 모험가: 무기마다 다른 움직임과 기술, 물약 1회
+const RVN=['바람','강철','붉은','푸른','그림자','새벽','서리','황금','밤','천둥'],RVM=['늑대','매','곰','여우','까마귀','사자','뱀','수리','범','용'];
+const RVSK={sword:['돌진','방패'],axe:['도약 강타','광분'],dagger:['그림자 이동','흡혈'],bow:['뒤로 구르기','화살비'],staff:['화염구','서리 폭발']};
+const rivalName=r=>RVN[(r*7)%10]+' '+RVM[(r*3+(r/10|0))%10];
+function rivalAI(m,dt,d,dx,dy){
+  const f=m.fam,ranged=f==='bow'||f==='staff',nx=dx/d,ny=dy/d;
+  m.sk-=dt;if(m.rage>0){m.rage-=dt;m.cd-=dt*.5}
+  if(!m.pot&&m.hp<m.max*.35){m.pot=1;m.hp=Math.min(m.max,m.hp+m.max*.25);fx.push({x:m.x,y:m.y-30,txt:'물약!',t:0,col:'#7bd88f'})}
+  const B=(x,y,r,w,k,o)=>hz.push(Object.assign({kind:'blast',x,y,r,warn:w,t:0,dmg:m.atk*k,bs:1},o));
+  const move=(vx,vy,v)=>{m.x=Math.max(m.r,Math.min(WW-m.r,m.x+vx*v*dt));m.y=Math.max(m.r,Math.min(WH-m.r,m.y+vy*v*dt))};
+  const jump=(x,y)=>{fx.push({line:[m.x,m.y,x,y],t:0,life:.25,w:4,col:m.col});m.x=Math.max(m.r,Math.min(WW-m.r,x));m.y=Math.max(m.r,Math.min(WH-m.r,y))};
+  if(m.dash>0){m.dash-=dt;move(nx,ny,260)}
+  else if(ranged){if(d>130)move(nx,ny,m.spd);else if(d<70&&Math.hypot(m.x-WW/2,m.y-WH/2)<220)move(-nx,-ny,m.spd*.5)}
+  else if(d>player.r+m.r+2)move(nx,ny,m.spd);
+  const reach=ranged?150:player.r+m.r+6;
+  if(d<=reach&&m.cd<=0){m.cd=1.2;if(ranged)fx.push({line:[m.x,m.y,player.x,player.y],t:0,life:.12,w:2,col:m.col});hurtPlayer(m.atk*.8,m);if(f==='dagger')m.hp=Math.min(m.max,m.hp+m.max*.01)}
+  if(m.sk>0)return;m.sk=rnd(3.5,5);m.alt=!m.alt;const n=RVSK[f][m.alt?0:1];
+  fx.push({x:m.x,y:m.y-30,txt:n+'!',t:0,col:'#ffd24a'});
+  if(n==='돌진')m.dash=.35;
+  else if(n==='방패')m.bar=m.barM=m.max*.1;
+  else if(n==='도약 강타'){B(player.x,player.y,55,.9,1.6);jump(player.x-nx*30,player.y-ny*30)}
+  else if(n==='광분')m.rage=3;
+  else if(n==='그림자 이동'){jump(player.x+nx*28,player.y+ny*28);hurtPlayer(m.atk*1.2,m)}
+  else if(n==='흡혈'){hurtPlayer(m.atk,m);m.hp=Math.min(m.max,m.hp+m.max*.06)}
+  else if(n==='뒤로 구르기'){jump(m.x-nx*80,m.y-ny*80);B(player.x,player.y,30,.8,1.2)}
+  else if(n==='화살비')for(let j=0;j<4;j++)B(player.x+rnd(-55,55),player.y+rnd(-55,55),30,.8+j*.2,.8);
+  else if(n==='화염구')B(player.x,player.y,52,1,1.6);
+  else B(player.x,player.y,48,1.1,1,{stun:.8});
+}
+function drawRival(m){
+  ctx.fillStyle='#f0c9a0';ctx.beginPath();ctx.arc(m.x,m.y-m.r*.75,7,0,6.283);ctx.fill();
+  const a=Math.atan2(player.y-m.y,player.x-m.x);ctx.save();ctx.translate(m.x,m.y);ctx.rotate(a);ctx.strokeStyle='#eee';ctx.lineWidth=3;ctx.beginPath();
+  if(m.fam==='bow')ctx.arc(12,0,12,-1.1,1.1);else{ctx.moveTo(10,0);ctx.lineTo(m.fam==='dagger'?22:28,0)}
+  ctx.stroke();if(m.fam==='staff'||m.fam==='axe'){ctx.fillStyle=m.fam==='staff'?'#7fd4ff':'#ccc';ctx.beginPath();ctx.arc(28,0,m.fam==='axe'?7:4,0,6.283);ctx.fill()}
+  ctx.restore();
 }
 // ================= 필드 =================
 // 캠프: 일반 몹은 무리(밀집), 정예는 단독 캠프(멀리 떨어짐). 경험치·재생 밸런스는 후속 조정
@@ -1122,6 +1199,7 @@ function update(dt){
     m.x=Math.max(m.r,Math.min(WW-m.r,m.x));m.y=Math.max(m.r,Math.min(WH-m.r,m.y));
     if(m.stun>0||m.kind==='rock')continue;
     const sp=m.spd*(m.slow>0?.5:1),dx=player.x-m.x,dy=player.y-m.y,d=Math.hypot(dx,dy)||1;
+    if(m.rv){rivalAI(m,dt,d,dx,dy);continue}
     if(m.boss){bossAI(m,dt,d,dx,dy);continue}
     if(m.dop){dopAI(m,dt,d,dx,dy);continue}
     if(m.ai==='idle'){
@@ -1407,6 +1485,7 @@ function draw(){
     ctx.fillStyle=m.flash>0?'#fff':(m.stun>0?'#ffb04a':(m.slow>0?'#7fd4ff':m.col));
     ctx.globalAlpha=m.ai==='idle'?.75:1;
     mobPath(m);ctx.fill();ctx.globalAlpha=1;
+    if(m.rv)drawRival(m);
     if(m.elite||m.boss||m.dop){ctx.strokeStyle=m.dop?'#fff':m.boss?'#ff5050':'#ffd24a';ctx.lineWidth=2;mobPath(m);ctx.stroke()}
     if(m.kind){ctx.strokeStyle=MTAG[m.kind][1];ctx.lineWidth=3;mobPath(m);ctx.stroke()}
     if(m.ai==='chase'&&!m.boss&&!m.dop){ctx.fillStyle='#ff4a4a';ctx.font='bold '+(10*FZ)+'px sans-serif';ctx.textAlign='center';ctx.fillText('!',m.x,m.y+4)}
@@ -1788,6 +1867,7 @@ function ewFx(type,L,txt){
 let shopMat='leather';
 function renderShop(){
   let h=`<div class="m">골드 <span class="g">${fmt(G.gold)}</span> · 물약 ${hpTotal()} · 숙련서 ${bkTotal()}권</div>`;
+  h+=`<h4>고블린 뽑기 (1회 ${fmt(gaPrice())}G)</h4><div class="btns"><button data-a="gacha" data-k="1">1회</button><button data-a="gacha" data-k="10">10회</button></div><div class="m">고급 ${GA_P[0]}% · 희귀 ${GA_P[1]}% · 영웅 ${GA_P[2]}% · 전설 ${GA_P[3]}%<br>장비 60% · 장신구 25% · 알/보석 15%<br>영웅 이상까지 ${GA_E-G.ga.e}회 · 전설까지 ${GA_L-G.ga.l}회</div>`;
   h+=`<h4>물약 (개당 ${fmt(potPrice())}G, HP +${fmt(potHeal('hpS',S.ftier))} 회복, 사냥터 티어 기준)</h4><div class="btns"><button data-a="buyPot" data-k="1">1개</button><button data-a="buyPot" data-k="10">10개</button><button data-a="buyPot" data-k="50">50개</button></div>`;
   h+=`<h4>장비 구매 (사냥터 티어 ${S.ftier}) · 80% 일반, 20% 고급</h4><div class="btns">`;
   for(const f of Object.keys(FAM))h+=`<button data-a="buy" data-k="weapon:${f}">${FAM[f].n} ${fmt(buyPrice({slot:'weapon',tier:S.ftier,rar:0}))}G</button>`;
@@ -1839,7 +1919,7 @@ const ACT={
   selSlot(k){selSlot=selSlot===k?null:k;renderEq()},tab(k){setTab(k);if(k==='q'){qHtml='';qTick()}},
   goal(){goalTap()},
   fold(k){qOpen[k]=!qOpen[k];renderQ(1)},skOpen(k){skOpen[k]=!skOpen[k];renderEq()},
-  qGet(k){qClaim(k)},qSub(k){if(G.lv<QLOCK[k]&&!G.rb){say(`Lv ${QLOCK[k]}에 열립니다`);return}qSub=k;renderQ(1)},smelt(k){smelt(+k)},wardMake(){wardCraft()},wardTog(){G.useWard=G.useWard?0:1;metaDone()},tal(k){talUp(k)},talReset(){talReset()},accOn(k){accEquip(+k)},accMerge(){accMerge()},hatch(){hatch()},petFeed(k){feedPet(k)},petEvo(k){petEvo(k)},capt(k){captSet(k)},starUp(k){starUp(k)},inherit(k){inherit(k)},sock(k){sockTog(k)},arenaGo(){arenaGo()},arenaGet(){arenaClaim()},hbuy(k){honorBuy(+k)},codeOut(){codeOut()},codeIn(){codeFight()},petOn(k){if(onTrip(k)){say('원정 중입니다');return}G.pet.on=k;metaDone()},trip(k){const a=k.split(':');tripStart(a[0],+a[1])},tripGet(k){tripClaim(k)},rebirth(){rebirth()},twGo(){chStart('tw')},dgGo(k){chStart('dg',k)},wkGo(){chStart('week')},awkGo(k){chStart('awk',+k)},sCraft(k){const a=k.split(':');shardCraft(a[0],+a[1])},intro(k){introPop(+k)},
+  qGet(k){qClaim(k)},qSub(k){if(G.lv<QLOCK[k]&&!G.rb){say(`Lv ${QLOCK[k]}에 열립니다`);return}qSub=k;renderQ(1)},smelt(k){smelt(+k)},wardMake(){wardCraft()},wardTog(){G.useWard=G.useWard?0:1;metaDone()},tal(k){talUp(k)},talReset(){talReset()},accOn(k){accEquip(+k)},accMerge(){accMerge()},hatch(){hatch()},petFeed(k){feedPet(k)},petEvo(k){petEvo(k)},gacha(k){gacha(+k)},estUp(k){estUp(k)},estGet(){estClaim()},rivalGo(k){rivalGo(+k)},capt(k){captSet(k)},starUp(k){starUp(k)},inherit(k){inherit(k)},sock(k){sockTog(k)},arenaGo(){arenaGo()},arenaGet(){arenaClaim()},hbuy(k){honorBuy(+k)},codeOut(){codeOut()},codeIn(){codeFight()},petOn(k){if(onTrip(k)){say('원정 중입니다');return}G.pet.on=k;metaDone()},trip(k){const a=k.split(':');tripStart(a[0],+a[1])},tripGet(k){tripClaim(k)},rebirth(){rebirth()},twGo(){chStart('tw')},dgGo(k){chStart('dg',k)},wkGo(){chStart('week')},awkGo(k){chStart('awk',+k)},sCraft(k){const a=k.split(':');shardCraft(a[0],+a[1])},intro(k){introPop(+k)},
   spd(k){if(dop.on||dop.warn>0)return;S.speed=+k;document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.speed))},
   retreat(){if(tw){twEnd('나감');return}if(dop.on||dop.warn>0){say('침입자전 중에는 후퇴할 수 없습니다');return}G.rg=2;mobs=[];hz=[];bossRef=null;camps.forEach(c=>{c.m=null;c.t=rnd(0,3)});raid.warn=0;raid.t=0;player.x=WW/2;player.y=WH-START;player.rg=2;player.dare=false;player.tgt=null;player.pin=null;player.moveTo=null;player.stun=0;say('후퇴: 진영 초기화')},
   boss(){spawnBoss()},potion(){usePotion(false)},clean(){useClean()},buff(k){useBuff(G.qs.buff[+k])},useBuff(k){useBuff(k);renderPot()},ask(){skwOpen()},skwCast(k){skwCast(k)},pickE(k){const a=k.split(':');G.eq[a[0]].pick=+a[1];renderEq()},craft(k){craft(k)},qsHp(k){G.qs.hp=k;renderPot()},potAt(k){S.potAt=+k;renderPot()},potKind(k){G.qs.kind=k;renderPot()},qsBuff(k){const a=k.split(':');G.qs.buff[+a[1]]=a[0];renderPot()},
@@ -1977,7 +2057,7 @@ function twSpawn(){
   else{tier=G.unlocked;hp=1e6;atk=1.5;def=.5}
   const B=BASE(tier),x=WW/2,y=WH/2,
     m={x,y,hx:x,hy:y,r:22,hp:hp*B,max:hp*B,def:def*B,atk:atk*B,cd:1,spd:34,range:0,stun:0,imm:0,slow:0,vx:0,vy:0,first:null,flash:0,tpl:{n:chName()},boss:true,cc:.25,col:'#d04080',bt:2.5,state:'idle',tt:0,ct:0,p2:true,ai:'chase',aggroR:999,tw:1};
-  if(K==='pvp'){const q=Math.max(.2,Math.min(5,tw.k.cp/Math.max(1,cpCalc().total)));m.hp=m.max=Math.max(1,weaponAtk()*atkSpeed())*25*q;m.def=0;m.atk=armorDef()+maxHp()*q/30;m.spd=(DOPF[tw.k.fam]||DOPF.sword).spd;lvl=0}
+  if(K==='pvp'){const q=Math.max(.2,Math.min(5,tw.k.cp/Math.max(1,cpCalc().total)));m.hp=m.max=Math.max(1,weaponAtk()*atkSpeed())*25*q;m.def=0;m.atk=armorDef()+maxHp()*q/30;m.spd=(DOPF[tw.k.fam]||DOPF.sword).spd;lvl=0;m.rv=1;m.fam=RVSK[tw.k.fam]?tw.k.fam:'sword';m.sk=2;m.r=13;m.x=WW/2;m.y=WH/2;m.cc=.4;m.col={sword:'#4da3ff',axe:'#e0704a',dagger:'#b090e0',bow:'#70d0a0',staff:'#e0b050'}[m.fam];m.atk=armorDef()+maxHp()*q/18;m.hp=m.max*=1.3;m.tpl={n:chName(),sh:'circ'}}
   mobJ(m,false,true);m.acc=m.eva=lvl;mobs.push(m);bossRef=m;tw.t=K==='tw'||K==='week'?90:60;tw.next=0;
 }
 function dgPay(k,f){   // f = 수호자 체력을 깎은 비율
@@ -2036,6 +2116,7 @@ function metaB(k){
   if(k==='goldPct'||k==='dropPct')v+=wd(k);
   for(const t of G.sock)if(GEM[t][1]===k)v+=GEM[t][2]*gemLv(t);
   for(const id in G.tal){const[b,i]=id.split(':'),x=TAL[b][1][i];if(x[0]===k)v+=x[2]*G.tal[id]}
+  for(const e in EST)if(EST[e][1]===k)v+=EST[e][2]*estLv(e);
   for(const a of G.acc)if(accOn(a))for(const o of a.o)if(o[0]===k)v+=o[1];
   return v;
 }
@@ -2127,15 +2208,16 @@ function sockTog(t){const i=G.sock.indexOf(t);if(i>=0)G.sock.splice(i,1);else if
 const ARENA_N=5,arenaCp=r=>Math.round(500*Math.pow(60000,(100-r)/99));
 const BOTN=['떠돌이','견습 기사','숲지기','용병','결투가','수문장','기사단장','영웅','전설','챔피언'];
 function arenaTick(){const k=dayKey(),a=G.arena;if(a.day!==k){a.day=k;a.used=0}}
-const arenaFoe=()=>{const r=G.arena.rank-1;return{rank:r,cp:arenaCp(r),n:`${r}위 ${BOTN[Math.min(9,Math.floor((100-r)/10))]}`,fam:Object.keys(FAM)[r%Object.keys(FAM).length]}};
-function arenaGo(){
+const arenaFoe=(j=1)=>{const r=Math.max(1,G.arena.rank-j);return{rank:r,cp:arenaCp(r),n:`${r}위 ${rivalName(r)}`,fam:Object.keys(FAM)[r%Object.keys(FAM).length]}};
+function arenaGo(j=1){
   arenaTick();if(G.arena.rank<=1){say('1위입니다');return}if(G.arena.used>=ARENA_N){say('오늘 도전을 다 썼습니다');return}
-  G.arena.used++;chStart('pvp',arenaFoe());
+  G.arena.used++;chStart('pvp',arenaFoe(j));
 }
 function pvpWin(o){
-  if(o.rank&&o.rank<G.arena.rank){G.arena.rank=o.rank;G.arena.honor+=10;const t=`승리! ${o.rank}위 · 명예 +10`;say(t);toast(t,2000)}
+  if(o.rank&&o.rank<G.arena.rank){const h=10+Math.max(0,G.arena.rank-o.rank-1)*5;G.arena.rank=o.rank;G.arena.honor+=h;const t=`승리! ${o.rank}위 · 명예 +${h}`;say(t);toast(t,2000)}
   else{const t=`${o.n} 에게 승리`;say(t);toast(t,2000)}
 }
+function rivalGo(j){arenaGo(j)}
 function arenaClaim(){
   const k=dayKey(),a=G.arena;if(a.claim===k||a.rank>100)return;a.claim=k;const h=20+(101-a.rank)*2;a.honor+=h;say(`투기장 일일 보상: 명예 +${h}`);renderQ(1);
 }
@@ -2234,12 +2316,13 @@ function renderQ(force){
   const sub=[['q','임무'],['c','도전'],['g','성장'],['a','투기장'],['m','수집']].map(([k,n])=>`<button data-a="qSub" data-k="${k}" ${qSub===k?'class="on"':''} ${G.lv<QLOCK[k]&&!G.rb?'style="opacity:.4"':''}>${n}${G.lv<QLOCK[k]&&!G.rb?`<small style="display:block;font-size:10px">Lv ${QLOCK[k]}</small>`:''}</button>`).join('');
   const h=`<div class="btns qsub">${sub}</div>
   <div class="card s-m"><h4>동료 · 알 ${G.pet.egg}</h4><div class="btns"><button data-a="hatch" ${G.pet.egg?'':'style="opacity:.4"'}>알 부화</button></div>${pets}<div class="m">먹이: 약초·정수 · Lv 10·20 진화 (능력 +25%, 함께 공격)</div></div>
+  ${estCard()}
   <div class="card s-g"><h4>특성 · 남은 점수 ${talFree()}</h4><details open><summary>4레벨마다 1점</summary>${tals}<div class="k" style="margin-top:8px">끝단 · 계열 ${CAP_NEED}점부터, 하나만</div>${Object.entries(CAP).map(([k,[b,n,d]])=>{const open=talUsed(b)>=CAP_NEED,on=capOn(k);return `<div class="r"><span class="k" style="opacity:${open?1:.45}">${TAL[b][0]} · ${n}<br><span class="m">${d}</span></span><button data-a="capt" data-k="${k}" ${on?'class="on"':''} ${open?'':'disabled style="opacity:.4"'}>${on?'사용 중':'선택'}</button></div>`}).join('')}<div class="btns"><button data-a="talReset">초기화 (골드 ${fmt(talCost())})</button></div></details></div>
   <div class="card s-g"><h4>장신구 ${G.acc.length}/${ACC_CAP}</h4><div class="btns"><button data-a="accMerge">일괄 합성 (3개 → 1개)</button></div><details><summary>보유 목록</summary>${accs}</details></div>
   <div class="card s-g"><h4>분해 · 보호 주문서</h4><div class="btns">${smb}</div><div class="m">파편 ${fmt(G.scrap)} · 주문서 ${G.ward}장</div><div class="btns"><button data-a="wardMake">주문서 제작 (파편 ${WARD_COST})</button><button data-a="wardTog" ${G.useWard?'class="on"':''}>자동 사용 ${G.useWard?'ON':'OFF'}</button></div><div class="m">+9까지 증발 1회 방지</div></div>
   <div class="card s-g"><h4>초월 · 계승</h4>${stars}<div class="m">초월: +9부터 · 계승: 상위 장비로 강화 이전(-1)</div></div>
   <div class="card s-g"><h4>보석 · 장착 ${G.sock.length}/${SOCK}</h4>${gems}<div class="m">모으면 자동 레벨업</div></div>
-  <div class="card s-a"><h4>순위전 · ${ar.rank>100?'순위 없음':ar.rank+'위'}</h4>${foe?`<div class="m">다음 상대 ${foe.n} · 전투력 ${fmt(foe.cp)} (내 ${fmt(cpCalc().total)})</div>`:''}<div class="btns"><button data-a="arenaGo" ${foe&&ar.used<ARENA_N?'':'disabled style="opacity:.4"'}>도전 (${ARENA_N-ar.used}/${ARENA_N})</button><button data-a="arenaGet" ${!got&&ar.rank<=100?'':'disabled style="opacity:.4"'}>일일 보상</button></div></div>
+  <div class="card s-a"><h4>순위전 · ${ar.rank>100?'순위 없음':ar.rank+'위'}</h4>${foe?`<div class="m">남은 도전 ${ARENA_N-ar.used}/${ARENA_N} · 내 전투력 ${fmt(cpCalc().total)} · 높은 순위를 이기면 명예 추가</div>`+[1,2,3].filter(j=>ar.rank-j>=1).map(j=>{const o=arenaFoe(j);return `<div class="r"><span class="k">${o.n}<br><span class="m">${FAM[o.fam].n} · ${RVSK[o.fam].join(', ')} · 전투력 ${fmt(o.cp)}</span></span><button data-a="rivalGo" data-k="${j}" ${ar.used<ARENA_N?'':'disabled style="opacity:.4"'}>도전</button></div>`}).join(''):''}<div class="btns"><button data-a="arenaGet" ${!got&&ar.rank<=100?'':'disabled style="opacity:.4"'}>일일 보상</button></div></div>
   <div class="card s-a"><h4>친구 대결</h4><div class="m">보상 없는 연습 대결</div><div class="btns"><button data-a="codeOut">내 코드 만들기</button><button data-a="codeIn">친구 코드로 대결</button></div></div>
   <div class="card s-a"><h4>명예 상점 · ${fmt(ar.honor)}</h4>${shop}</div>
   <div class="card s-m"><h4>원정 ${G.exp.length}/${EXP_MAX}</h4>${trips}${free}<div class="m">${trips||free?'12시간 원정: 알 30%':'동료가 2마리부터 보낼 수 있습니다'}</div></div>
