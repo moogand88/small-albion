@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v4.6</title>
+<title>스몰 알비온 v4.7</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -118,6 +118,8 @@ body.t-shop.sub-mk #p_shop{display:none}
 .inv{grid-template-columns:repeat(6,1fr)}
 details.sub{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:2px 8px;background:#181b20}
 details.sub>summary{font-size:13px}
+#goal{position:absolute;left:4px;top:52px;max-width:calc(100% - 100px);min-height:28px;padding:3px 10px;font-size:11.5px;text-align:left;background:#181b22e0;border:1px solid var(--acc)}
+#goal.done{background:var(--acc);color:#171307}#goal:empty{display:none}
 /* v4.6 UI 정리 */
 :root{--bg:#0f1116;--card:#181b22;--line:#252a34;--tx:#edeff3;--mut:#8b93a1;--acc:#e9b44c}
 button,select{background:#20242d;border-color:transparent;border-radius:10px;min-height:34px;font-weight:600}
@@ -167,7 +169,7 @@ body:not(.man) #zbar{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:4px
 <div id="hud">
  <div id="ctl"><div class="bar" id="zbar"></div>
   <div class="bar"><select id="ftier"></select><span id="cpv" class="m" style="flex:1;text-align:center"></span><button data-a="spd" data-k="1" class="on">×1</button><button data-a="spd" data-k="2">×2</button><button class="dev" data-a="spd" data-k="4">×4</button><button class="dev" data-a="spd" data-k="10">×10</button><button data-a="retreat">후퇴</button><button data-a="man" id="bMan" style="position:relative">자동</button></div></div>
- <div id="hw"><div id="cvw"><canvas id="cv" width="360" height="420"></canvas><div id="skpas"></div><div id="skbar"></div></div>
+ <div id="hw"><div id="cvw"><canvas id="cv" width="360" height="420"></canvas><div id="skpas"></div><button id="goal" data-a="goal"></button><div id="skbar"></div></div>
   <div id="side"><div id="hpb"><i></i><span id="hpt"></span></div><div id="warn"></div>
    <div id="qbar"><button id="qHp" data-a="potion"></button><button id="qClean" data-a="clean"></button><button id="qBuff0" data-a="buff" data-k="0"></button><button id="qBuff1" data-a="buff" data-k="1"></button><button id="qAsk" data-a="ask"></button></div>
    <div id="mpad"><div id="joy"><i id="jk"></i></div><div id="mbt"><button data-a="dash" id="bDash">대시</button></div></div></div></div>
@@ -572,7 +574,7 @@ function wpB(k){const p=passOf(G.eq&&G.eq.weapon);let s=p&&p.b?p.b[k]||0:0;
 const potPrice=()=>Math.round(S.potPrice*ts(S.ftier));
 function syncHp(){if(!player)return;const mh=maxHp(),p=player.hp/player.max;player.max=mh;player.hp=p*mh}
 // 레벨 1~100: 20레벨 구간마다 필요 경험치가 계단식으로 뜀(Lv20 ×27·Lv40 ×2.8·Lv60 ×2.1·Lv80 ×6.7), 구간 안은 완만, Lv80~99는 매우 가파름. 하루 4시간·위험존 59만 점/h 가정
-const XPM=[[1,0],[2,3000],[3,10000],[5,60000],[10,2e6],[20,1.5e7],[25,5e7],[32,2e8],[45,9.5e8],[60,2.5e9],[75,5e9],[88,9.5e9],[100,1.6e10]];   // [레벨, 누적 경험치] 180일 시뮬 2026-12-30 보정
+const XPM=[[1,0],[2,150],[3,500],[5,2500],[10,6e4],[15,8e5],[20,1.5e7],[25,5e7],[32,2e8],[45,9.5e8],[60,2.5e9],[75,5e9],[88,9.5e9],[100,1.6e10]];   // [레벨, 누적 경험치] 180일 시뮬 2026-12-30 보정
 const XPN=(()=>{const a=[];for(let i=1;i<XPM.length;i++){const[l0,c0]=XPM[i-1],[l1,c1]=XPM[i];for(let L=l0;L<l1;L++)a[L]=Math.round((c1-c0)/(l1-l0))}return a})();
 const LVMAX=100,xpNeed=()=>XPN[Math.min(99,G.lv)];
 
@@ -765,7 +767,7 @@ function onKill(m){
   const xg=Math.round(xb*(bf('bXp')?1+.3*S.buffMul:1)*(1+RB_XP*G.rb/100)*(1+wd('xp')/100)*(1+bn('xpPct')/100));G.xp+=xg;if(offRun)offSt.xp+=xg;lootKill(gold,xg,m.boss||m.elite||m.dop);
   while(G.lv<LVMAX&&G.xp>=xpNeed()){G.xp-=xpNeed();G.lv++;say(`★ 레벨 ${G.lv}`);syncHp();renderNav();unlockChk()}
   dirty.char=1;
-  if(!m.dop&&Math.random()<(m.boss?1:m.elite?.06:z.dropP*zr(ZDR)*wb)*dm){
+  if(!m.dop&&(!G.fd&&T.kills>=8&&(G.fd=1)||Math.random()<(m.boss?1:m.elite?.06:z.dropP*zr(ZDR)*wb*(G.lv<10&&!G.rb?8:1))*dm)){
     const tier=(m.boss&&S.zone==='극위험'&&S.ftier<MAXT)?S.ftier+1:S.ftier;
     giveItem(randItem(tier,genRar(zi,m.boss||m.elite,m.boss)));
   }
@@ -1761,6 +1763,7 @@ const ACT={
   dash(){doDash()},
   trSub(k){trSub=k;setTab('shop')},
   selSlot(k){selSlot=selSlot===k?null:k;renderEq()},tab(k){setTab(k);if(k==='q'){qHtml='';qTick()}},
+  goal(){goalTap()},
   fold(k){qOpen[k]=!qOpen[k];renderQ(1)},skOpen(k){skOpen[k]=!skOpen[k];renderEq()},
   qGet(k){qClaim(k)},qSub(k){if(G.lv<QLOCK[k]&&!G.rb){say(`Lv ${QLOCK[k]}에 열립니다`);return}qSub=k;renderQ(1)},smelt(k){smelt(+k)},wardMake(){wardCraft()},wardTog(){G.useWard=G.useWard?0:1;metaDone()},tal(k){talUp(k)},talReset(){talReset()},accOn(k){accEquip(+k)},accMerge(){accMerge()},hatch(){hatch()},petFeed(k){feedPet(k)},starUp(k){starUp(k)},inherit(k){inherit(k)},sock(k){sockTog(k)},arenaGo(){arenaGo()},arenaGet(){arenaClaim()},hbuy(k){honorBuy(+k)},codeOut(){codeOut()},codeIn(){codeFight()},petOn(k){if(onTrip(k)){say('원정 중입니다');return}G.pet.on=k;metaDone()},trip(k){const a=k.split(':');tripStart(a[0],+a[1])},tripGet(k){tripClaim(k)},rebirth(){rebirth()},twGo(){chStart('tw')},dgGo(k){chStart('dg',k)},wkGo(){chStart('week')},awkGo(k){chStart('awk',+k)},sCraft(k){const a=k.split(':');shardCraft(a[0],+a[1])},intro(k){introPop(+k)},
   spd(k){if(dop.on||dop.warn>0)return;S.speed=+k;document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.speed))},
@@ -1782,7 +1785,7 @@ const ACT={
   bkIn(){const c=el('bkTa').value.trim();if(!c){say('저장 코드를 칸에 붙여넣으세요');return}let raw,d;try{raw=decodeURIComponent(escape(atob(c)));d=JSON.parse(raw)}catch(e){say('저장 코드가 올바르지 않습니다');return}if(!d||!d.G||!d.G.eq||!d.G.eq.helm){say('저장 코드가 올바르지 않습니다');return}if(!confirm('현재 진행을 이 저장 코드로 덮어씁니다. 진행할까요?'))return;offRun=1;localStorage.setItem('smallAlbion5',raw);location.reload()},ewOpen(k){ewOpen(k)},ewClose(){ewClose()},ewGo(k){ewRun(k)},ewFix(){ewRun('fix')},ewTog(){G.ewFx=G.ewFx===0?1:0;ewBody()},ewReroll(){if(EW.slot){ACT.reroll(EW.slot);ewBody()}},
   invOpen(k){openPop(+k)},popClose(){closePop()},noop(){},msSel(k){mpSel(k)},mz(k){const w=el('mapw');mpZoom(MP.s*+k,w.clientWidth/2,w.clientHeight/2)},
   popEquip(k){const i=G.inv.findIndex(x=>x.id===+k);closePop();if(i>=0)ACT.equip(i)},popSell(k){const i=G.inv.findIndex(x=>x.id===+k);if(i>=0)ACT.sell(i);closePop()},
-  equip(k){const it=G.inv[+k],cur=G.eq[it.slot],a=cpCalc().total,sa=charSnap();G.inv.splice(+k,1,cur);G.eq[it.slot]=it;syncHp();renderAll();equipPop(a,sa)},
+  equip(k){G.eqd=1;const it=G.inv[+k],cur=G.eq[it.slot],a=cpCalc().total,sa=charSnap();G.inv.splice(+k,1,cur);G.eq[it.slot]=it;syncHp();renderAll();equipPop(a,sa)},
   sell(k){const it=G.inv[+k];if(!it)return;G.gold+=sellPrice(it);G.inv.splice(+k,1);renderInv();renderShop()},
   sellR(k){const r=+k,L=sellList(r);if(!L.length){say(`판매할 ${RAR[r]} 장비 없음 (+5 이상·착용 중 제외)`);return}
     if(!(sellArm.r===r&&Date.now()-sellArm.t<6000)){sellArm={r,t:Date.now()};say(`⚠ ${RAR[r]} ${L.length}개 판매 ${fmt(L.reduce((a,it)=>a+sellPrice(it),0))}G — 6초 안에 한 번 더 누르면 판매`);renderInv();setTimeout(renderInv,6100);return}
@@ -2112,7 +2115,7 @@ function accMerge(){
   say(n?`장신구 합성 ${n}회`:'합성할 장신구가 없습니다 (같은 종류·등급 3개, 착용 제외)');metaDone();
 }
 // ---- 단계별 해금: 처음부터 다 보이지 않게
-const QLOCK={q:1,c:5,m:8,g:10,a:15};
+const QLOCK={q:1,c:3,m:4,g:5,a:7};
 let qSub='q';
 const qOpen={},QF={'업적':()=>achN()+'/'+ACH_MAX,'특성':()=>'남은 점수 '+talFree(),'장신구':()=>G.acc.length+'개','분해 · 보호 주문서':()=>'파편 '+fmt(G.scrap),'초월 · 계승':()=>'조각 '+fmt(G.shard),'보석':()=>G.sock.length+'/'+SOCK+' 장착','유물':()=>sumLv(G.relic)+'/'+Object.keys(RELIC).length*REL_MAX};
 function foldQ(e){if(!e.querySelectorAll)return;e.querySelectorAll('.card>h4').forEach(h=>{const k=Object.keys(QF).find(k=>h.textContent.startsWith(k));if(!k)return;h.parentElement.classList.toggle('fold',!qOpen[k]);h.dataset.a='fold';h.dataset.k=k;h.innerHTML=k+'<span class="sum">'+QF[k]()+(qOpen[k]?' ⌄':' ›')+'</span>'})}
@@ -2252,6 +2255,41 @@ function renderNav(){el('nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-
 let trSub='shop';
 function setTab(k){tab=k;const mk=k==='shop'&&trSub==='mk';document.body.className='t-'+k+(mk?' sub-mk':'')+(S.man?' man':'')+(DEV?' devmode':'');if(NEWT[k])G.seenUI[NEWT[k]]=1;if(mk)G.seenUI.v318mk=1;renderNav();trBar();manLbl();window.scrollTo(0,0);if(k==='ms')renderMs();if(mk)renderMk()}
 function trBar(){document.querySelectorAll('#trbar button').forEach(b=>{b.classList.toggle('on',b.dataset.k===trSub);const n=b.querySelector('.nw');if(b.dataset.k==='mk'&&!G.seenUI.v318mk&&!n)b.insertAdjacentHTML('beforeend','<i class="nw">N</i>');else if(b.dataset.k==='mk'&&G.seenUI.v318mk&&n)n.remove()})}
+// ---- 다음 목표: [문구, 달성 조건, 누르면 이동할 탭, 골드, 장비 등급, 알]
+const eqAny=f=>SLOTS.some(s=>f(G.eq[s]));
+const GOALS=[
+  ['얻은 장비 착용',()=>G.eqd,'inv',200,1],
+  ['장비 +3 강화',()=>eqAny(it=>it.N>=3),'eq',500],
+  ['스탯 올리기',()=>Object.values(G.st).some(v=>v>0),'st',500],
+  ['임무 보상 받기',()=>Object.keys(G.daily.got).length>0,'q',500,1],
+  ['고급 장비 착용 (스킬)',()=>eqAny(it=>it.rar>=1),'inv',1000],
+  ['Lv 3 · 도전에서 던전 1회',()=>Object.keys(DG).some(k=>dgLeft(k)<DG_N),'c',0,2],
+  ['가운데 보스 처치',()=>G.bossKills>0,'battle',2000,2,1],
+  ['Lv 8 달성',()=>G.lv>=8,'battle',2000],
+  ['무기 +7 강화 (실패 시 증발 주의)',()=>G.eq.weapon.N>=7,'eq',0,2],
+  ['위험존에서 사냥',()=>S.zone==='위험','battle',3000,0,1],
+  ['Lv 10 달성',()=>G.lv>=10,'battle',0,3],
+  ['극위험 보스 처치 → 2티어',()=>G.unlocked>=2,'battle',0,0,2]];
+const goalRw=g=>[g[3]?fmt(g[3])+'G':'',g[4]?RAR[g[4]]+' 장비':'',g[5]?'동료 알':''].filter(x=>x).join(' · ');
+function updGoal(){
+  const b=el('goal'),g=GOALS[G.goal||0];if(!b)return;
+  const ok=g&&g[1](),h=g?(ok?'✔ '+g[0]+' · 받기 '+goalRw(g):'▶ '+g[0]):'';
+  if(b.dataset.h!==h){b.dataset.h=h;b.textContent=h;b.className=ok?'done':''}
+}
+function goalTap(){
+  const g=GOALS[G.goal||0];if(!g)return;
+  if(g[1]()){
+    G.gold+=g[3]||0;
+    if(g[4]){const w=G.eq.weapon;giveItem(G.goal?randItem(w.tier,g[4]):mkItem('weapon',1,{rar:g[4],fam:w.fam}),1)}
+    if(g[5])G.pet.egg+=g[5];
+    G.goal=(G.goal||0)+1;toast('목표 달성: '+goalRw(g),3000);save();renderAll();updGoal();return}
+  const k=g[2];
+  if(k==='inv'){setTab('eq');const d=el('pInv').closest&&el('pInv').closest('details');if(d)d.open=true}
+  else if(k==='st'){setTab('battle');const c=el('pChar');if(c.scrollIntoView)c.scrollIntoView()}
+  else if(k==='c'){setTab('q');ACT.qSub('c')}
+  else if(k==='battle')toast(g[0],2500);
+  else setTab(k)
+}
 let topH='';
 function updTop(){
   const p=Math.min(100,G.xp/xpNeed()*100);
@@ -2342,7 +2380,7 @@ function loop(now){
   if(pressing&&now-pressT>3000)pressing=false;   // 안전장치: 3초 넘게 눌림 유지 = 신호 유실
   if(!offRun&&!document.hidden&&!(EW.open&&performance.now()-EW.t<60000))for(let i=0;i<S.speed;i++)update(dt);
   draw();updHud();acc+=dt;sacc+=dt;eacc+=dt;
-  if(acc>.3){acc=0;if(!offRun&&!pressing)qTick();el('st').textContent=statusText();updTop();if(tab==='set')el('stFull').textContent=statusFull();updQ();skwTick();if(G.mk&&mkTick())dirty.mk=1;if(tab==='shop'&&trSub==='mk'){const t=el('mkTimer');if(t)t.textContent=fmtT(MK_INT-(Date.now()-G.mk.t));if(dirty.mk&&!pressing){dirty.mk=0;renderMk()}}
+  if(acc>.3){acc=0;if(!offRun&&!pressing)qTick();el('st').textContent=statusText();updTop();updGoal();if(tab==='set')el('stFull').textContent=statusFull();updQ();skwTick();if(G.mk&&mkTick())dirty.mk=1;if(tab==='shop'&&trSub==='mk'){const t=el('mkTimer');if(t)t.textContent=fmtT(MK_INT-(Date.now()-G.mk.t));if(dirty.mk&&!pressing){dirty.mk=0;renderMk()}}
     if(!pressing){if(dirty.shop){dirty.shop=0;renderShop()}if(dirty.inv){dirty.inv=0;renderInv()}if(dirty.eq){dirty.eq=0;renderEq()}if(dirty.char){dirty.char=0;renderChar()}if(dirty.pot){dirty.pot=0;renderPot()}}}
   if(asAcc.n&&performance.now()-asAcc.t>5000){say(`자동 판매 ${asAcc.n}개 +${fmt(asAcc.g)}G`);asAcc={n:0,g:0,t:0}}
   if(eacc>4){eacc=0;dirty.eq=1;dirty.char=1}
