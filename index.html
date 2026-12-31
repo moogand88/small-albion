@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v5.4</title>
+<title>스몰 알비온 v5.5</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -168,6 +168,27 @@ body:not(.man) #zbar{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:4px
 .it{border:0;border-radius:14px}
 .chips{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.chips span{flex:1;background:#20242d;border-radius:10px;padding:6px 8px;text-align:center;font-weight:700}.chips small{display:block;color:var(--mut);font-weight:500;font-size:10px}
 .skrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}.skrow em{display:block;font-style:normal;color:var(--mut);font-size:11px}.skrow button{flex:none}
+/* 색 역할: 선택=노랑, 받기=초록, 전투=빨강, 강화=보라, 착용=파랑, 골드=금테, 이동=외곽선, 판매·초기화=어두운 빨강 */
+[data-a=claimAll],[data-a=tripGet],[data-a=estGet],[data-a=arenaGet],[data-a=owClose],[data-a=qGet].on,[data-a=gdGet].on,[data-a=seGet].on{background:#2f9e5b!important;border-color:#2f9e5b!important;color:#fff!important}
+[data-a=dgGo],[data-a=rivalGo],[data-a=wkGo],[data-a=twGo],[data-a=rogGo],[data-a=boss],[data-a=codeIn]{background:#c0483c!important;border-color:#c0483c!important;color:#fff!important}
+[data-a=ewOpen],[data-a=ewGo],[data-a=ewReroll],[data-a=reroll],[data-a=craft],[data-a=sCraft],[data-a=inherit],[data-a=starUp],[data-a=estUp],[data-a=stAdd],[data-a=tal],[data-a=petFeed],[data-a=petEvo],[data-a=hatch],[data-a=bookUse],[data-a=bookAll],[data-a=accMerge],[data-a=wardMake],[data-a=rebirth]{background:#6b4fbf!important;border-color:#6b4fbf!important;color:#fff!important}
+[data-a=popEquip],[data-a=qsHp],[data-a=useBuff],[data-a=accOn],[data-a=petOn],[data-a=trip]{background:#2c67b8!important;border-color:#2c67b8!important;color:#fff!important}
+[data-a=buy],[data-a=buyPot],[data-a=gacha],[data-a=mkBuy],[data-a=mkRefresh],[data-a=hbuy]{background:#2a2314!important;border:1px solid #c8973a!important;color:#ffd47a!important}
+[data-a=todo],[data-a=skOpen],[data-a=mkOpen],[data-a=qsBuff]{background:transparent!important;border:1px solid #4d5a73!important;color:#a9c2ee!important}
+[data-a=popSell],[data-a=sellZero],[data-a=stReset],[data-a=talReset],[data-a=resetStat],[data-a=wipe],[data-a=retreat],[data-a=smelt]{background:#2c1a1c!important;border:1px solid #8a3a40!important;color:#ff9a9a!important}
+button:disabled{opacity:.3!important}
+[data-a=zone][data-k=안전].on{background:#2f9e5b!important;border-color:#2f9e5b!important;color:#fff!important}
+[data-a=zone][data-k=위험].on{background:#e08a2e!important;border-color:#e08a2e!important;color:#171307!important}
+[data-a=zone][data-k=극위험].on{background:#d0453f!important;border-color:#d0453f!important;color:#fff!important}
+[data-a=zone][data-k=안전]:not(.on){color:#7ed6a0}[data-a=zone][data-k=위험]:not(.on){color:#ffb45c}[data-a=zone][data-k=극위험]:not(.on){color:#ff7b73}
+.card.s-q>h4:before{background:#e9b44c}.card.s-q{box-shadow:inset 0 2px 0 #e9b44c55}.card.s-c>h4:before{background:#e0604f}.card.s-c{box-shadow:inset 0 2px 0 #e0604f55}.card.s-g>h4:before{background:#9b7cf0}.card.s-g{box-shadow:inset 0 2px 0 #9b7cf055}.card.s-a>h4:before{background:#4a90e2}.card.s-a{box-shadow:inset 0 2px 0 #4a90e255}.card.s-m>h4:before{background:#43b877}.card.s-m{box-shadow:inset 0 2px 0 #43b87755}
+[data-a=qSub][data-k=c].on{background:#e0604f!important;border-color:#e0604f!important;color:#fff!important}
+[data-a=qSub][data-k=g].on{background:#9b7cf0!important;border-color:#9b7cf0!important;color:#fff!important}
+[data-a=qSub][data-k=a].on{background:#4a90e2!important;border-color:#4a90e2!important;color:#fff!important}
+[data-a=qSub][data-k=m].on{background:#43b877!important;border-color:#43b877!important;color:#08160d!important}
+#pQ .qsub .nv{top:-3px;right:-1px}
+.card.s-q.s-c.s-m{box-shadow:none}.card.s-q.s-c.s-m>h4:before{background:#e9b44c}#pQ:not(.v-q) .card.s-q.s-c.s-m{display:none}
+#chat:empty{display:none}
 </style>
 </head>
 <body>
@@ -1754,7 +1775,7 @@ function skwOpen(){skwOn=true;G.seenUI.v359skw=1;const rows=skwRows();
 const SKCOL={weapon:'#e0b050',weapon2:'#f0d080',weaponP:'#e0b050',helm:'#7fb8ff',body:'#e08080',pants:'#b090e0',boots:'#70d0a0',gloves:'#e0a070',offhand:'#a0a8b8'};
 let skbSig='';
 function skbarTick(){const all=skwRows(),rows=all.filter(x=>!x.nb),sig=all.map(x=>x.k+x.n).join('|'),bar=el('skbar');
-  if(sig!==skbSig){skbSig=sig;bar.innerHTML=rows.map(x=>`<button class="skc" data-a="skwCast" data-k="${x.k}" style="--c:${SKCOL[x.k]}"><i class="f"></i><b>${x.n.replace(/\s/g,'').slice(0,4)}</b><small></small></button>`).join('');el('skpas').innerHTML=all.filter(x=>x.nb).map(x=>`<span style="--c:${SKCOL[x.k]}">${x.n.replace(/\s/g,'').slice(0,4)}</span>`).join('')}
+  if(sig!==skbSig){skbSig=sig;bar.innerHTML=rows.map(x=>`<button class="skc" data-a="skwCast" data-k="${x.k}" style="--c:${SKCOL[x.k]}"><i class="f"></i><b>${x.n.replace(/\s/g,'').slice(0,5)}</b><small></small></button>`).join('');el('skpas').innerHTML=all.filter(x=>x.nb).map(x=>`<span style="--c:${SKCOL[x.k]}">${x.n.replace(/\s/g,'').slice(0,5)}</span>`).join('')}
   const els=bar.children;rows.forEach((x,i)=>{const e=els[i];if(!e)return;const rem=Math.max(0,x.rem),ps=!x.cd;
     e.classList.toggle('ps',ps||x.auto);e.classList.toggle('rd',!ps&&rem<=0);
     e.querySelector('.f').style.height=ps?'0':(Math.min(1,rem/x.cd)*100)+'%';
@@ -1781,7 +1802,7 @@ function refreshPop(id){const it=G.inv.find(x=>x.id===id);if(!it){closePop();ret
 let EW={open:0,slot:null,id:0,t:0,bound:0,tm:0};
 const ewItem=()=>EW.id?G.inv.find(x=>x.id===EW.id):G.eq[EW.slot];
 const ewLv=n=>n<=6?1:n<=9?2:3;
-function toast(t,ms){let e=el('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:12px;right:12px;bottom:80px;max-width:456px;margin:auto;z-index:50;pointer-events:none;background:#2a1a1a;border:2px solid #e04a4a;border-radius:10px;color:#fff;padding:10px;text-align:center;font-size:13px';document.body.appendChild(e)}e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},ms||2500)}
+function toast(t,ms){let e=el('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:12px;right:12px;top:6px;max-width:456px;margin:auto;z-index:50;pointer-events:none;background:#1d2a20;border:2px solid #2f9e5b;border-radius:10px;color:#fff;padding:10px;text-align:center;font-size:13px';document.body.appendChild(e)}e.style.borderColor=String(t).startsWith('오류')?'#e04a4a':'#2f9e5b';e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},ms||2500)}
 function ewOpen(k){
   if(dop.on||dop.warn>0){say('침입자전 중에는 강화창을 열 수 없습니다');centerPop('<div style="font-size:34px">⚠</div><div style="font-weight:700;font-size:16px;margin:6px 0">침입자전 중</div><div class="m">전투가 끝나기 전에는 강화창을 열 수 없습니다</div>','#e04a4a');return}
   EW.slot=null;EW.id=0;if(k[0]==='i')EW.id=+k.slice(1);else EW.slot=k;
