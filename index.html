@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v5.2</title>
+<title>스몰 알비온 v5.3</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -121,6 +121,10 @@ details.sub>summary{font-size:13px}
 #goal{position:absolute;left:4px;top:52px;max-width:calc(100% - 100px);min-height:28px;padding:3px 10px;font-size:11.5px;text-align:left;background:#181b22e0;border:1px solid var(--acc)}
 #goal.done{background:var(--acc);color:#171307}#goal:empty{display:none}
 #claim{position:absolute;right:4px;top:90px;min-height:30px;padding:3px 12px;font-size:12px;font-weight:700;background:var(--acc);color:#171307;border:0}#claim:empty{display:none}
+#chat{position:absolute;left:4px;top:86px;display:block;max-width:calc(100% - 100px);min-height:28px;padding:3px 10px;font-size:11.5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#181b22cc;border:1px solid var(--line)}#chat b,#chl b{color:#7fb6ff}#chat b.me,#chl b.me{color:var(--acc)}
+#chp{position:fixed;left:0;right:0;max-width:480px;margin:auto;bottom:calc(51px + env(safe-area-inset-bottom));height:370px;max-height:70vh;box-sizing:border-box;display:none;flex-direction:column;padding:8px 12px;background:#14171d;border-top:2px solid var(--acc);border-radius:14px 14px 0 0;z-index:15}#chp.on{display:flex}
+.chh{display:flex;justify-content:space-between;align-items:center}.chh small{color:#6d7584}#chl{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;font-size:13px}#chl div{padding:7px 0;border-bottom:1px solid #232833;word-break:break-word}
+#chf{display:flex;gap:6px;padding-top:8px}#chf input{flex:1;min-width:0;font-size:16px;background:#101216;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px}#chf button{background:var(--acc);color:#171307;font-weight:700}
 .nv{position:absolute;top:2px;right:2px;background:#e04a4a;color:#fff;font:700 8px/1 sans-serif;font-style:normal;padding:2px 3px;border-radius:6px}#pQ .qsub button{position:relative}
 /* v4.6 UI 정리 */
 :root{--bg:#0f1116;--card:#181b22;--line:#252a34;--tx:#edeff3;--mut:#8b93a1;--acc:#e9b44c}
@@ -171,7 +175,7 @@ body:not(.man) #zbar{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:4px
 <div id="hud">
  <div id="ctl"><div class="bar" id="zbar"></div>
   <div class="bar"><select id="ftier"></select><span id="cpv" class="m" style="flex:1;text-align:center"></span><button data-a="spd" data-k="1" class="on">×1</button><button data-a="spd" data-k="2">×2</button><button class="dev" data-a="spd" data-k="4">×4</button><button class="dev" data-a="spd" data-k="10">×10</button><button data-a="retreat">후퇴</button><button data-a="man" id="bMan" style="position:relative">자동</button></div></div>
- <div id="hw"><div id="cvw"><canvas id="cv" width="360" height="420"></canvas><div id="skpas"></div><button id="claim" data-a="claimAll"></button><button id="goal" data-a="goal"></button><div id="skbar"></div></div>
+ <div id="hw"><div id="cvw"><canvas id="cv" width="360" height="420"></canvas><div id="skpas"></div><button id="claim" data-a="claimAll"></button><button id="chat" data-a="chatOpen"></button><button id="goal" data-a="goal"></button><div id="skbar"></div></div>
   <div id="side"><div id="hpb"><i></i><span id="hpt"></span></div><div id="warn"></div>
    <div id="qbar"><button id="qHp" data-a="potion"></button><button id="qClean" data-a="clean"></button><button id="qBuff0" data-a="buff" data-k="0"></button><button id="qBuff1" data-a="buff" data-k="1"></button><button id="qAsk" data-a="ask"></button></div>
    <div id="mpad"><div id="joy"><i id="jk"></i></div><div id="mbt"><button data-a="dash" id="bDash">대시</button></div></div></div></div>
@@ -187,6 +191,7 @@ body:not(.man) #zbar{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:4px
  <section class="panel" id="p_q"><div id="pQ"></div></section>
  <section class="panel" id="p_set"><div class="card"><details open><summary>상세 기록</summary><div id="stFull" class="m" style="white-space:pre-line"></div><div class="btns"><button class="dev" data-a="boss">보스 소환</button><button data-a="resetStat">기록 초기화</button></div></details></div><div class="card"><details><summary>자동 판매<span id="asNw"></span></summary><div id="asBox"></div></details></div><div class="card"><details><summary>저장 백업</summary><div class="m">백업·기기 이동용</div><textarea id="bkTa" rows="3" style="width:100%;margin-top:4px;background:#101216;color:var(--tx);border:1px solid var(--line);border-radius:8px;font:11px monospace" placeholder="저장 코드"></textarea><div class="btns"><button data-a="bkOut">내보내기</button><button data-a="bkIn">불러오기</button></div></details></div><div class="card dev"><details><summary>테스트 도구</summary><div id="pTool"></div></details></div><div class="card dev"><details><summary>조절값</summary><div id="pCtrl"></div></details></div></section>
 </div>
+<div id="chp"><div class="chh"><b>모험가 채팅 <small>AI</small></b><button data-a="chatClose">닫기 ▼</button></div><div id="chl"></div><form id="chf"><input id="chi" maxlength="60" placeholder="메시지 입력" autocomplete="off" enterkeyhint="send"><button id="chs" type="submit">보내기</button></form></div>
 <nav id="nav"></nav>
 <style>.dev{display:none!important}body.devmode .dev{display:revert!important}#pQ .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}#pQ .r button{min-width:54px;margin-left:8px}#pQ h4{margin:2px 0 6px}#pQ.v-q .card:not(.s-q),#pQ.v-c .card:not(.s-c),#pQ.v-m .card:not(.s-m),#pQ.v-g .card:not(.s-g),#pQ.v-a .card:not(.s-a){display:none}#pQ .qsub{margin-bottom:6px}#pQ .qsub button{flex:1}</style>
 <div id="pop" data-a="popClose"><div class="pc" data-a="noop" id="popc"></div></div>
@@ -1921,7 +1926,7 @@ const ACT={
   selSlot(k){selSlot=selSlot===k?null:k;renderEq()},tab(k){setTab(k);if(k==='q'){qHtml='';qTick()}},
   goal(){goalTap()},
   fold(k){qOpen[k]=!qOpen[k];renderQ(1)},skOpen(k){skOpen[k]=!skOpen[k];renderEq()},
-  qGet(k){qClaim(k)},qSub(k){if(G.lv<QLOCK[k]&&!G.rb){say(`Lv ${QLOCK[k]}에 열립니다`);return}qSub=k;G.seenUI['n_'+k]=1;renderQ(1)},smelt(k){smelt(+k)},wardMake(){wardCraft()},wardTog(){G.useWard=G.useWard?0:1;metaDone()},tal(k){talUp(k)},talReset(){talReset()},accOn(k){accEquip(+k)},accMerge(){accMerge()},hatch(){hatch()},petFeed(k){feedPet(k)},petEvo(k){petEvo(k)},claimAll(){claimAll()},todo(k){if(k==='st'){setTab('battle');const c=el('pChar');if(c.scrollIntoView)c.scrollIntoView()}else ACT.qSub(k)},gacha(k){gacha(+k)},estUp(k){estUp(k)},estGet(){estClaim()},rivalGo(k){rivalGo(+k)},capt(k){captSet(k)},starUp(k){starUp(k)},inherit(k){inherit(k)},sock(k){sockTog(k)},arenaGo(){arenaGo()},arenaGet(){arenaClaim()},hbuy(k){honorBuy(+k)},codeOut(){codeOut()},codeIn(){codeFight()},petOn(k){if(onTrip(k)){say('원정 중입니다');return}G.pet.on=k;metaDone()},trip(k){const a=k.split(':');tripStart(a[0],+a[1])},tripGet(k){tripClaim(k)},rebirth(){rebirth()},twGo(){chStart('tw')},dgGo(k){chStart('dg',k)},wkGo(){chStart('week')},awkGo(k){chStart('awk',+k)},sCraft(k){const a=k.split(':');shardCraft(a[0],+a[1])},intro(k){introPop(+k)},
+  qGet(k){qClaim(k)},qSub(k){if(G.lv<QLOCK[k]&&!G.rb){say(`Lv ${QLOCK[k]}에 열립니다`);return}qSub=k;G.seenUI['n_'+k]=1;renderQ(1)},smelt(k){smelt(+k)},wardMake(){wardCraft()},wardTog(){G.useWard=G.useWard?0:1;metaDone()},tal(k){talUp(k)},talReset(){talReset()},accOn(k){accEquip(+k)},accMerge(){accMerge()},hatch(){hatch()},petFeed(k){feedPet(k)},petEvo(k){petEvo(k)},claimAll(){claimAll()},chatOpen(){chatShow(true)},chatClose(){chatShow(false)},todo(k){if(k==='st'){setTab('battle');const c=el('pChar');if(c.scrollIntoView)c.scrollIntoView()}else ACT.qSub(k)},gacha(k){gacha(+k)},estUp(k){estUp(k)},estGet(){estClaim()},rivalGo(k){rivalGo(+k)},capt(k){captSet(k)},starUp(k){starUp(k)},inherit(k){inherit(k)},sock(k){sockTog(k)},arenaGo(){arenaGo()},arenaGet(){arenaClaim()},hbuy(k){honorBuy(+k)},codeOut(){codeOut()},codeIn(){codeFight()},petOn(k){if(onTrip(k)){say('원정 중입니다');return}G.pet.on=k;metaDone()},trip(k){const a=k.split(':');tripStart(a[0],+a[1])},tripGet(k){tripClaim(k)},rebirth(){rebirth()},twGo(){chStart('tw')},dgGo(k){chStart('dg',k)},wkGo(){chStart('week')},awkGo(k){chStart('awk',+k)},sCraft(k){const a=k.split(':');shardCraft(a[0],+a[1])},intro(k){introPop(+k)},
   spd(k){if(dop.on||dop.warn>0)return;S.speed=+k;document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.speed))},
   retreat(){if(tw){twEnd('나감');return}if(dop.on||dop.warn>0){say('침입자전 중에는 후퇴할 수 없습니다');return}G.rg=2;mobs=[];hz=[];bossRef=null;camps.forEach(c=>{c.m=null;c.t=rnd(0,3)});raid.warn=0;raid.t=0;player.x=WW/2;player.y=WH-START;player.rg=2;player.dare=false;player.tgt=null;player.pin=null;player.moveTo=null;player.stun=0;say('후퇴: 진영 초기화')},
   boss(){spawnBoss()},potion(){usePotion(false)},clean(){useClean()},buff(k){useBuff(G.qs.buff[+k])},useBuff(k){useBuff(k);renderPot()},ask(){skwOpen()},skwCast(k){skwCast(k)},pickE(k){const a=k.split(':');G.eq[a[0]].pick=+a[1];renderEq()},craft(k){craft(k)},qsHp(k){G.qs.hp=k;renderPot()},potAt(k){S.potAt=+k;renderPot()},potKind(k){G.qs.kind=k;renderPot()},qsBuff(k){const a=k.split(':');G.qs.buff[+a[1]]=a[0];renderPot()},
@@ -2384,6 +2389,67 @@ function todoCard(){
   return R.length?`<div class="card s-q s-c s-m s-g s-a"><h4>오늘 할 일 ${R.length}</h4>${R.join('')}</div>`:'';
 }
 const nvTag=k=>G.seenUI['n_'+k]?'':'<i class="nv">NEW</i>';
+// ---- v5.3 AI 모험가 채팅: 서버 없음, 기록은 저장하지 않음
+const CH={log:[],q:[],next:0,react:0,seen:null,open:false,unread:0,shown:0};
+const chatName=()=>rivalName(1+Math.floor(Math.random()*100));
+const CHAT_PAIR=[['강화 몇부터 터져요?','+7부터요. 보호 주문서 쓰면 +9까지 막아줘요'],['영지 뭐부터 올려요?','저는 대장간. 공격력 올라요'],['영지 얼마나 쌓여요?','12시간까지요'],['전설 잘 안 나오네','뽑기 300회 안에 하나는 확정이에요'],['다음 티어 어떻게 열어요?','극위험 보스 잡고 레벨 채우면 돼요'],['보스 장판 맨날 맞네','반자동으로 직접 피하면 편해요'],['대전 하루 몇 번이지','5번이요. 윗순위 이기면 명예 더 줘요'],['오늘 뭐 남았지','콘텐츠 탭 맨 위에 다 모여 있어요'],['골드 남는데 뭐 하죠','영지 올려두면 계속 남아요'],['증발 떴다...','아 저도 어제 +8 날렸어요']];
+const CHAT_ONE=['레벨업 코앞이다','오늘 드랍 잘 뜨네','위험존 아직 빡세다','물약 챙기고 가세요','사냥 켜놓고 밥 먹고 옴','주간 보스 돌고 옵니다','동료 알 또 같은 거네','장비 맞추니까 확 다르네','다들 화이팅','대전 한 판만 더'];
+const CHAT_KW=[
+  [/증발|터[지졌짐]|강화/,['+1~3은 무조건 성공, +4~6은 반반이에요','+7부터 증발 있어요. 보호 주문서면 +9까지 막아줘요']],
+  [/보스|장판/,['바닥에 원 뜨면 바로 옆으로 빠지세요','극위험 보스 잡아야 다음 티어 열려요']],
+  [/티어|해금/,['극위험 보스랑 레벨 둘 다 채워야 열려요']],
+  [/뽑기|전설|영웅/,['50회 안에 영웅, 300회 안에 전설 확정이에요','뽑기는 상점 탭 맨 위에 있어요']],
+  [/영지|대장간|농장|광산|상단/,['대장간 공격, 농장 HP, 광산 방어, 상단 드랍이에요','저는 대장간부터 올렸어요']],
+  [/대전|투기장|pvp/i,['콘텐츠 > 투기장에서 해요. 하루 5번','윗순위 이기면 명예 더 줘요']],
+  [/골드|돈/,['남으면 영지에 넣어두세요','강화비가 제일 많이 들어요']],
+  [/렙|레벨|경험치|사냥/,['위험존이 경험치 더 줘요. 대신 죽으면 손해','안전하게 가려면 안전존이 마음 편해요']],
+  [/동료|펫|알/,['알은 콘텐츠 > 수집에서 까요','남는 동료는 원정 보내세요']],
+  [/안녕|하이|ㅎㅇ|반가/,['ㅎㅇ','안녕하세요~','어서 오세요']]];
+const CHAT_ETC=['ㅋㅋ','오 그래요?','저도 궁금하네요','화이팅입니다'];
+const chatSnap=()=>({lv:G.lv,tier:G.unlocked,boss:G.bossKills,rank:G.arena.rank,N:Math.max(...SLOTS.map(k=>G.eq[k].N)),leg:G.ga.l,die:T.deaths,burn:T.burned||0});
+function chatEvent(p,c){
+  if(c.tier>p.tier)return`${c.tier}티어 열었네요. 축하!`;
+  if(c.leg<p.leg)return'방금 전설 뽑은 거 실화?';
+  if(c.burn>p.burn)return'증발 ㅠㅠ 보호 주문서 챙기세요';
+  if(c.N>p.N&&c.N>=7)return`오 +${c.N} 장비! 부럽다`;
+  if(c.rank<p.rank)return`${c.rank}위까지 올라오셨네. 긴장해야겠다`;
+  if(c.lv>p.lv&&Math.floor(c.lv/5)>Math.floor(p.lv/5))return`Lv ${c.lv} 축하해요`;
+  if(c.die>p.die)return'아이고. 물약 넉넉히 챙겨요';
+  if(c.boss>p.boss&&Math.random()<.3)return'보스 금방 잡으시네요';
+  return'';
+}
+const chatEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chatLine=m=>`<b${m.n==='나'?' class="me"':''}>${m.n}</b> ${chatEsc(m.t)}`;
+function chatDraw(){
+  const b=el('chat'),m=CH.log[CH.log.length-1];if(!b)return;
+  const h=m&&!CH.open&&Date.now()-CH.shown<6000?chatLine(m):'💬 채팅'+(CH.unread?' '+Math.min(CH.unread,99):'');
+  if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
+}
+function chatList(){const l=el('chl');if(!CH.open||!l)return;l.innerHTML=CH.log.map(m=>`<div>${chatLine(m)}</div>`).join('');l.scrollTop=l.scrollHeight}
+function chatSay(t,n=chatName()){CH.log.push({n,t});if(CH.log.length>30)CH.log.shift();if(!CH.open&&n!=='나')CH.unread++;CH.shown=Date.now();chatList();chatDraw()}
+function chatLater(at,t){CH.q.push([at,t]);CH.q.sort((a,b)=>a[0]-b[0])}
+function chatSend(t,now=Date.now()){
+  t=String(t||'').trim().slice(0,60);if(!t)return;chatSay(t,'나');
+  const k=CHAT_KW.find(x=>x[0].test(t));chatLater(now+rnd(1200,3000),pick(k?k[1]:CHAT_ETC));
+  if(Math.random()<.3)chatLater(now+rnd(4000,7000),pick(['ㅇㅈ','맞아요','ㅋㅋ']));
+}
+function chatTick(now=Date.now()){
+  const c=chatSnap(),p=CH.seen;CH.seen=c;
+  if(!p){for(let i=0;i<3;i++)chatSay(pick(CHAT_ONE));CH.unread=0;CH.next=now+15000;return}
+  if(now>=CH.react){const m=chatEvent(p,c);if(m){chatLater(now+1500,m);CH.react=now+8000}}
+  if(now>=CH.next){
+    if(Math.random()<.5){const[a,b]=pick(CHAT_PAIR);chatSay(a);chatLater(now+rnd(3000,7000),b)}else chatSay(pick(CHAT_ONE));
+    CH.next=now+rnd(25000,60000);
+  }
+  while(CH.q.length&&CH.q[0][0]<=now)chatSay(CH.q.shift()[1]);
+  chatDraw();
+}
+function chatShow(on){CH.open=on;const p=el('chp');if(!p)return;p.classList.toggle('on',on);if(on){CH.unread=0;chatList()}else if(el('chi').blur)el('chi').blur();chatDraw()}
+// 아이폰 자판이 올라오면 창을 자판 위로
+function chatFit(){const p=el('chp'),v=window.visualViewport;if(!p||!v)return;const k=Math.max(0,window.innerHeight-v.height-v.offsetTop);p.style.bottom=k>80?k+'px':'';p.style.height=k>80?Math.min(370,v.height-12)+'px':''}
+if(window.visualViewport&&window.visualViewport.addEventListener){window.visualViewport.addEventListener('resize',chatFit);window.visualViewport.addEventListener('scroll',chatFit)}
+el('chf').onsubmit=e=>{e.preventDefault();chatSend(el('chi').value);el('chi').value=''};
+el('chs').onmousedown=e=>e.preventDefault();   // 보내기 눌러도 자판 유지
 function qTick(){dailyTick();arenaTick();weekTick();achTick();renderQ()}
 
 // ================= 저장 =================
@@ -2452,7 +2518,7 @@ const NEWT={q:'v40q',eq:'v39eq',ms:'v316ms',pot:'v39pot',mk:'v318mk'};
 const NAVI={battle:'M4 4l9 9M20 4l-9 9M13 13l5 5M11 13l-5 5M17 20l3-3M7 20l-3-3',eq:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',ms:'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z',pot:'M9 3h6M10 3v5l-5 9a3 3 0 003 4h8a3 3 0 003-4l-5-9V3M7.5 15h9',shop:'M4 8h16l-1 12H5zM8 8a4 4 0 018 0',q:'M4 5h16v14H4zM4 10h16M10 10v9',set:'M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M5.6 18.4l2-2M16.4 7.6l2-2'};
 function renderNav(){el('nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-k="${t[0]}" class="${tab===t[0]?'on':''}${t[0]==='battle'&&stFree()>0?' dot':''}"><svg viewBox="0 0 24 24"><path d="${NAVI[t[0]]}"/></svg>${t[1]}${(NEWT[t[0]]&&!G.seenUI[NEWT[t[0]]])||(t[0]==='shop'&&!G.seenUI.v318mk)||(t[0]==='battle'&&stFree()>0)?'<i class="nw">N</i>':''}${t[0]==='shop'?nvTag('shop'):''}</button>`).join('')}
 let trSub='shop';
-function setTab(k){tab=k;const mk=k==='shop'&&trSub==='mk';document.body.className='t-'+k+(mk?' sub-mk':'')+(S.man?' man':'')+(DEV?' devmode':'');if(NEWT[k])G.seenUI[NEWT[k]]=1;if(mk)G.seenUI.v318mk=1;if(k==='shop')G.seenUI.n_shop=1;renderNav();trBar();manLbl();window.scrollTo(0,0);if(k==='ms')renderMs();if(mk)renderMk()}
+function setTab(k){tab=k;const mk=k==='shop'&&trSub==='mk';document.body.className='t-'+k+(mk?' sub-mk':'')+(S.man?' man':'')+(DEV?' devmode':'');if(NEWT[k])G.seenUI[NEWT[k]]=1;if(mk)G.seenUI.v318mk=1;if(k==='shop')G.seenUI.n_shop=1;if(k!=='battle')chatShow(false);renderNav();trBar();manLbl();window.scrollTo(0,0);if(k==='ms')renderMs();if(mk)renderMk()}
 function trBar(){document.querySelectorAll('#trbar button').forEach(b=>{b.classList.toggle('on',b.dataset.k===trSub);const n=b.querySelector('.nw');if(b.dataset.k==='mk'&&!G.seenUI.v318mk&&!n)b.insertAdjacentHTML('beforeend','<i class="nw">N</i>');else if(b.dataset.k==='mk'&&G.seenUI.v318mk&&n)n.remove()})}
 // ---- 다음 목표: [문구, 달성 조건, 누르면 이동할 탭, 골드, 장비 등급, 알]
 const eqAny=f=>SLOTS.some(s=>f(G.eq[s]));
@@ -2579,7 +2645,7 @@ function loop(now){
   if(pressing&&now-pressT>3000)pressing=false;   // 안전장치: 3초 넘게 눌림 유지 = 신호 유실
   if(!offRun&&!document.hidden&&!(EW.open&&performance.now()-EW.t<60000))for(let i=0;i<S.speed;i++)update(dt);
   draw();updHud();acc+=dt;sacc+=dt;eacc+=dt;
-  if(acc>.3){acc=0;if(!offRun&&!pressing)qTick();el('st').textContent=statusText();updTop();updGoal();if(tab==='set')el('stFull').textContent=statusFull();updQ();skwTick();if(G.mk&&mkTick())dirty.mk=1;if(tab==='shop'&&trSub==='mk'){const t=el('mkTimer');if(t)t.textContent=fmtT(MK_INT-(Date.now()-G.mk.t));if(dirty.mk&&!pressing){dirty.mk=0;renderMk()}}
+  if(acc>.3){acc=0;if(!offRun&&!pressing)qTick();el('st').textContent=statusText();updTop();updGoal();chatTick();if(tab==='set')el('stFull').textContent=statusFull();updQ();skwTick();if(G.mk&&mkTick())dirty.mk=1;if(tab==='shop'&&trSub==='mk'){const t=el('mkTimer');if(t)t.textContent=fmtT(MK_INT-(Date.now()-G.mk.t));if(dirty.mk&&!pressing){dirty.mk=0;renderMk()}}
     if(!pressing){if(dirty.shop){dirty.shop=0;renderShop()}if(dirty.inv){dirty.inv=0;renderInv()}if(dirty.eq){dirty.eq=0;renderEq()}if(dirty.char){dirty.char=0;renderChar()}if(dirty.pot){dirty.pot=0;renderPot()}}}
   if(asAcc.n&&performance.now()-asAcc.t>5000){say(`자동 판매 ${asAcc.n}개 +${fmt(asAcc.g)}G`);asAcc={n:0,g:0,t:0}}
   if(eacc>4){eacc=0;dirty.eq=1;dirty.char=1}
