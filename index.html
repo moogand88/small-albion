@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v5.3</title>
+<title>스몰 알비온 v5.4</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -505,7 +505,7 @@ const enhCost=it=>Math.round(40*ts(it.tier)*(1+.4*it.N)*S.costMul*SLOT[it.slot].
 const rerollCost=it=>Math.round(buyPrice(it)*1.5*(1+it.rar));
 
 // ================= 상태 =================
-const G={gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buff:['bAtk','bXp']},buffs:{},charms:0,st:{a:0,h:0,d:0,i:0,l:0},stRs:0,books:{},msBk:{},ms:Object.fromEntries(MKEYS.map(k=>[k,[0,0,0,0,0]])),inv:[],eq:{},unlocked:1,bossAt:{},pt:0,bclr:{},cnt:{kill:0,boss:0,enh:0,maxN:0,tw:0},col:{},tw:{best:0},daily:{d:'',days:0,got:{},base:{},dg:{}},shard:0,awk:{},week:{k:0,try:0,best:0,got:0},pet:{own:{},on:'',egg:1,pc:{},ev:{}},exp:[],gobT:600,gem:{},sock:[],scrap:0,ward:0,useWard:1,tal:{},acc:[],aset:{ring:0,neck:0},arena:{rank:101,honor:0,day:'',used:0,claim:''},nick:'',relic:{},relicPity:0,rb:0,achN:0,permP:0,rg:2,bossKills:0,lv:1,xp:0,invade:false,mdex:{},evT:240,capt:'',ga:{e:0,l:0},est:{lv:{},t:0,fr:{}}};
+const G={gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buff:['bAtk','bXp']},buffs:{},charms:0,st:{a:0,h:0,d:0,i:0,l:0},stRs:0,books:{},msBk:{},ms:Object.fromEntries(MKEYS.map(k=>[k,[0,0,0,0,0]])),inv:[],eq:{},unlocked:1,bossAt:{},pt:0,bclr:{},cnt:{kill:0,boss:0,enh:0,maxN:0,tw:0},col:{},tw:{best:0},daily:{d:'',days:0,got:{},base:{},dg:{}},shard:0,awk:{},week:{k:0,try:0,best:0,got:0},pet:{own:{},on:'',egg:1,pc:{},ev:{}},exp:[],gobT:600,gem:{},sock:[],scrap:0,ward:0,useWard:1,tal:{},acc:[],aset:{ring:0,neck:0},arena:{rank:101,honor:0,day:'',used:0,claim:''},nick:'',relic:{},relicPity:0,rb:0,achN:0,permP:0,rg:2,bossKills:0,lv:1,xp:0,invade:false,mdex:{},evT:240,capt:'',gd:{w:0,k:0,b:0,got:0},se:{m:0,k:0,b:0,dg:0,pv:0,got:0},rog:{best:0},ga:{e:0,l:0},est:{lv:{},t:0,fr:{}}};
 SLOTS.forEach(s=>G.eq[s]=starter(s));
 let T,player,mobs,fx,camps,bossRef,hz=[],raid={t:0,next:0,warn:0};const logs=[];
 // ---- 침입자(도플갱어): 극위험 + 침입 허용 ON일 때 킬마다 확률로 출현. OFF면 보스로 대체
@@ -1157,7 +1157,7 @@ function update(dt){
   for(const g in G.buffs){const b=G.buffs[g];b.t-=dt;if(b.t<=0){say('버프 종료: '+POT[b.id].n);delete G.buffs[g];dirty.pot=1}}
   T.lifeT+=dt;
   hazardStep(dt);raidStep(dt);dopStep(dt);
-  G.pt+=dt;if(tw){tw.t-=dt;if(tw.next>0){tw.next-=dt;if(tw.next<=0){player.hp=player.max;twSpawn()}}else if(tw.t<=0)twEnd('시간 초과')}
+  G.pt+=dt;if(tw&&tw.kind==='rog'&&tw.k.offer){tw.k.wait-=dt;if(tw.k.wait<=0)rogPick(tw.k.offer[0])}else if(tw){tw.t-=dt;if(tw.next>0){tw.next-=dt;if(tw.next<=0){if(tw.kind!=='rog')player.hp=player.max;twSpawn()}}else if(tw.t<=0)twEnd('시간 초과')}
   if(!tw&&!bossRef&&!dop.on&&!(dop.warn>0)&&(G.bossAt[S.zone+S.ftier]||0)<=G.pt)spawnBoss();   // 침입 경고·전투 중 보스 금지
   if(player.hp<player.max*S.potAt&&player.pcd<=0&&hpPotKey())usePotion(true);
   eskStep(dt);petAtk(dt);
@@ -1926,7 +1926,7 @@ const ACT={
   selSlot(k){selSlot=selSlot===k?null:k;renderEq()},tab(k){setTab(k);if(k==='q'){qHtml='';qTick()}},
   goal(){goalTap()},
   fold(k){qOpen[k]=!qOpen[k];renderQ(1)},skOpen(k){skOpen[k]=!skOpen[k];renderEq()},
-  qGet(k){qClaim(k)},qSub(k){if(G.lv<QLOCK[k]&&!G.rb){say(`Lv ${QLOCK[k]}에 열립니다`);return}qSub=k;G.seenUI['n_'+k]=1;renderQ(1)},smelt(k){smelt(+k)},wardMake(){wardCraft()},wardTog(){G.useWard=G.useWard?0:1;metaDone()},tal(k){talUp(k)},talReset(){talReset()},accOn(k){accEquip(+k)},accMerge(){accMerge()},hatch(){hatch()},petFeed(k){feedPet(k)},petEvo(k){petEvo(k)},claimAll(){claimAll()},chatOpen(){chatShow(true)},chatClose(){chatShow(false)},todo(k){if(k==='st'){setTab('battle');const c=el('pChar');if(c.scrollIntoView)c.scrollIntoView()}else ACT.qSub(k)},gacha(k){gacha(+k)},estUp(k){estUp(k)},estGet(){estClaim()},rivalGo(k){rivalGo(+k)},capt(k){captSet(k)},starUp(k){starUp(k)},inherit(k){inherit(k)},sock(k){sockTog(k)},arenaGo(){arenaGo()},arenaGet(){arenaClaim()},hbuy(k){honorBuy(+k)},codeOut(){codeOut()},codeIn(){codeFight()},petOn(k){if(onTrip(k)){say('원정 중입니다');return}G.pet.on=k;metaDone()},trip(k){const a=k.split(':');tripStart(a[0],+a[1])},tripGet(k){tripClaim(k)},rebirth(){rebirth()},twGo(){chStart('tw')},dgGo(k){chStart('dg',k)},wkGo(){chStart('week')},awkGo(k){chStart('awk',+k)},sCraft(k){const a=k.split(':');shardCraft(a[0],+a[1])},intro(k){introPop(+k)},
+  qGet(k){qClaim(k)},qSub(k){if(G.lv<QLOCK[k]&&!G.rb){say(`Lv ${QLOCK[k]}에 열립니다`);return}qSub=k;G.seenUI['n_'+k]=1;renderQ(1)},smelt(k){smelt(+k)},wardMake(){wardCraft()},wardTog(){G.useWard=G.useWard?0:1;metaDone()},tal(k){talUp(k)},talReset(){talReset()},accOn(k){accEquip(+k)},accMerge(){accMerge()},hatch(){hatch()},petFeed(k){feedPet(k)},petEvo(k){petEvo(k)},claimAll(){claimAll()},rogGo(){chStart('rog')},rogPick(k){rogPick(k)},gdGet(){gdClaim();metaDone()},seGet(){seClaim();metaDone()},chatOpen(){chatShow(true)},chatClose(){chatShow(false)},todo(k){if(k==='st'){setTab('battle');const c=el('pChar');if(c.scrollIntoView)c.scrollIntoView()}else ACT.qSub(k)},gacha(k){gacha(+k)},estUp(k){estUp(k)},estGet(){estClaim()},rivalGo(k){rivalGo(+k)},capt(k){captSet(k)},starUp(k){starUp(k)},inherit(k){inherit(k)},sock(k){sockTog(k)},arenaGo(){arenaGo()},arenaGet(){arenaClaim()},hbuy(k){honorBuy(+k)},codeOut(){codeOut()},codeIn(){codeFight()},petOn(k){if(onTrip(k)){say('원정 중입니다');return}G.pet.on=k;metaDone()},trip(k){const a=k.split(':');tripStart(a[0],+a[1])},tripGet(k){tripClaim(k)},rebirth(){rebirth()},twGo(){chStart('tw')},dgGo(k){chStart('dg',k)},wkGo(){chStart('week')},awkGo(k){chStart('awk',+k)},sCraft(k){const a=k.split(':');shardCraft(a[0],+a[1])},intro(k){introPop(+k)},
   spd(k){if(dop.on||dop.warn>0)return;S.speed=+k;document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.speed))},
   retreat(){if(tw){twEnd('나감');return}if(dop.on||dop.warn>0){say('침입자전 중에는 후퇴할 수 없습니다');return}G.rg=2;mobs=[];hz=[];bossRef=null;camps.forEach(c=>{c.m=null;c.t=rnd(0,3)});raid.warn=0;raid.t=0;player.x=WW/2;player.y=WH-START;player.rg=2;player.dare=false;player.tgt=null;player.pin=null;player.moveTo=null;player.stun=0;say('후퇴: 진영 초기화')},
   boss(){spawnBoss()},potion(){usePotion(false)},clean(){useClean()},buff(k){useBuff(G.qs.buff[+k])},useBuff(k){useBuff(k);renderPot()},ask(){skwOpen()},skwCast(k){skwCast(k)},pickE(k){const a=k.split(':');G.eq[a[0]].pick=+a[1];renderEq()},craft(k){craft(k)},qsHp(k){G.qs.hp=k;renderPot()},potAt(k){S.potAt=+k;renderPot()},potKind(k){G.qs.kind=k;renderPot()},qsBuff(k){const a=k.split(':');G.qs.buff[+a[1]]=a[0];renderPot()},
@@ -2026,7 +2026,7 @@ function achTick(){colScan();const n=achN();if(n>G.achN){const d=n-G.achN,g=Math
 // ---- 일일 임무 (기기 날짜 기준 하루 1회 초기화)
 const QS=[['att','출석',()=>G.daily.days,1],['kill','몹 처치',()=>G.cnt.kill,3000],['boss','보스 처치',()=>G.cnt.boss,3],['enh','강화 성공',()=>G.cnt.enh,10],['tw','탑 층 돌파',()=>G.cnt.tw,3]];
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-function dailyTick(k){wdNow=new Date().getDay();k=k||dayKey();const D=G.daily;if(D.d===k)return;D.d=k;D.days++;D.got={};D.dg={};D.base={kill:G.cnt.kill,boss:G.cnt.boss,enh:G.cnt.enh,tw:G.cnt.tw,att:D.days-1}}
+function dailyTick(k){wdNow=new Date().getDay();k=k||dayKey();const D=G.daily;if(D.d===k)return;D.d=k;D.days++;D.got={};D.dg={};D.rog=0;D.base={kill:G.cnt.kill,boss:G.cnt.boss,enh:G.cnt.enh,tw:G.cnt.tw,att:D.days-1}}
 const qProg=q=>Math.max(0,Math.min(q[3],q[2]()-(G.daily.base[q[0]]||0)));
 function qGrant(item){const i=randItem(G.unlocked,item);giveItem(i,1);colAdd(i);return `${RAR[item]} 장비`}
 function qClaim(k){
@@ -2046,11 +2046,12 @@ const AWK_MAX=10,awkNext=t=>(G.awk[t]||0)+1,awkSum=()=>Object.values(G.awk).redu
 const WK_N=3,WK=[[200,10],[700,10],[2000,20],[5000,20],[12000,40]];   // [90초 피해량 ÷ 티어 기준값, 보스 조각]
 const weekKey=()=>Math.floor((Date.now()/864e5+3)/7);
 function weekTick(k){k=k||weekKey();if(G.week.k!==k)G.week={k,try:0,best:0,got:0}}
-const chName=()=>tw.kind==='tw'?`심연의 탑 ${G.tw.best+1}층`:tw.kind==='dg'?DG[tw.k][0]:tw.kind==='awk'?`${tw.k}티어 각성 ${awkNext(tw.k)}단계`:tw.kind==='pvp'?tw.k.n:'주간 보스';
+const chName=()=>tw.kind==='tw'?`심연의 탑 ${G.tw.best+1}층`:tw.kind==='dg'?DG[tw.k][0]:tw.kind==='awk'?`${tw.k}티어 각성 ${awkNext(tw.k)}단계`:tw.kind==='pvp'?tw.k.n:tw.kind==='rog'?`탐험 ${tw.k.f}층`:'주간 보스';
 function chStart(kind,k){
   if(dop.on||dop.warn>0){say('침입자전 중에는 도전할 수 없습니다');return}
   if(tw)twEnd('다른 도전');
-  if(kind==='dg'){if(dgLeft(k)<=0){say('오늘 입장 횟수를 다 썼습니다');return}G.daily.dg=G.daily.dg||{};G.daily.dg[k]=(G.daily.dg[k]||0)+1}
+  if(kind==='rog'){if(!rogLeft()){say('오늘 탐험을 다 했습니다');return}G.daily.rog=(G.daily.rog||0)+1;k={f:1,buff:{},base:null,offer:null,wait:0}}
+  if(kind==='dg'){if(dgLeft(k)<=0){say('오늘 입장 횟수를 다 썼습니다');return}G.se.dg++;G.daily.dg=G.daily.dg||{};G.daily.dg[k]=(G.daily.dg[k]||0)+1}
   if(kind==='week'){weekTick();if(G.week.try>=WK_N){say('이번 주 도전을 다 썼습니다');return}G.week.try++}
   if(kind==='awk'&&(!G.bclr[k]||awkNext(k)>AWK_MAX))return;
   tw={kind,k,t:kind==='tw'||kind==='week'?90:60,next:0};resetField();setTab('battle');say(chName()+' 도전');
@@ -2065,6 +2066,7 @@ function twSpawn(){
   const B=BASE(tier),x=WW/2,y=WH/2,
     m={x,y,hx:x,hy:y,r:22,hp:hp*B,max:hp*B,def:def*B,atk:atk*B,cd:1,spd:34,range:0,stun:0,imm:0,slow:0,vx:0,vy:0,first:null,flash:0,tpl:{n:chName()},boss:true,cc:.25,col:'#d04080',bt:2.5,state:'idle',tt:0,ct:0,p2:true,ai:'chase',aggroR:999,tw:1};
   if(K==='pvp'){const q=Math.max(.2,Math.min(5,tw.k.cp/Math.max(1,cpCalc().total)));m.hp=m.max=Math.max(1,weaponAtk()*atkSpeed())*25*q;m.def=0;m.atk=armorDef()+maxHp()*q/30;m.spd=(DOPF[tw.k.fam]||DOPF.sword).spd;lvl=0;m.rv=1;m.fam=RVSK[tw.k.fam]?tw.k.fam:'sword';m.sk=2;m.r=13;m.x=WW/2;m.y=WH/2;m.cc=.4;m.col={sword:'#4da3ff',axe:'#e0704a',dagger:'#b090e0',bow:'#70d0a0',staff:'#e0b050'}[m.fam];m.atk=armorDef()+maxHp()*q/18;m.hp=m.max*=1.3;m.tpl={n:chName(),sh:'circ'}}
+  if(K==='rog'){const f=tw.k.f,el_=f%5===0,b=tw.k.base||(tw.k.base={dps:weaponAtk()*atkSpeed(),hp:maxHp(),def:armorDef()});m.hp=m.max=b.dps*(ROG_HP+ROG_HPF*f)*(el_?1.5:1);m.def=0;m.atk=b.def+b.hp*(ROG_A+ROG_AF*f)*(el_?1.2:1);m.col=el_?'#e04a4a':'#8a6ad0'}
   mobJ(m,false,true);m.acc=m.eva=lvl;mobs.push(m);bossRef=m;tw.t=K==='tw'||K==='week'?90:60;tw.next=0;
 }
 function dgPay(k,f){   // f = 수호자 체력을 깎은 비율
@@ -2085,6 +2087,7 @@ function twWin(m){
   if(K==='dg'){tw=null;bossRef=null;dgPay(k,1);resetField();return}
   if(K==='awk'){const n=awkNext(k),p=5+n*2;G.awk[k]=n;G.shard+=p;tw=null;bossRef=null;say(`${k}티어 각성 ${n}단계 돌파 · 보스 조각 +${p}`);relicRoll(.2);if(n%5===0){G.pet.egg++;say('동료 알 +1')}permUpd();resetField();return}
   if(K==='pvp'){tw=null;bossRef=null;pvpWin(k);resetField();return}
+  if(K==='rog'){rogClear();return}
   if(K!=='tw')return;
   const f=G.tw.best+1;G.tw.best=f;G.cnt.tw++;bossRef=null;tw.next=.8;
   const g=Math.round(1500*ts(twTier(f)));G.gold+=g;let t=`${f}층 돌파 · 골드 +${fmt(g)}`;
@@ -2094,7 +2097,7 @@ function twWin(m){
 }
 function twEnd(msg){
   if(!tw)return;const K=tw.kind,k=tw.k,d=bossRef&&bossRef.tw?bossRef.max-Math.max(0,bossRef.hp):0,f=bossRef&&bossRef.tw?d/bossRef.max:0;
-  say(`${chName()} 종료: ${msg}`);tw=null;if(K==='dg')dgPay(k,f);if(K==='week')weekRec(d);resetField();
+  say(`${chName()} 종료: ${msg}`);tw=null;if(K==='dg')dgPay(k,f);if(K==='week')weekRec(d);if(K==='rog')rogPay(k.offer?k.f:k.f-1);resetField();
 }
 // ---- 보스 조각: 원하는 부위를 확정 제작
 const SC={3:60,4:250,5:2500};
@@ -2123,6 +2126,7 @@ function metaB(k){
   if(k==='goldPct'||k==='dropPct')v+=wd(k);
   for(const t of G.sock)if(GEM[t][1]===k)v+=GEM[t][2]*gemLv(t);
   for(const id in G.tal){const[b,i]=id.split(':'),x=TAL[b][1][i];if(x[0]===k)v+=x[2]*G.tal[id]}
+  if(tw&&tw.kind==='rog'&&tw.k.buff[k])v+=tw.k.buff[k];
   for(const e in EST)if(EST[e][1]===k)v+=EST[e][2]*estLv(e);
   for(const a of G.acc)if(accOn(a))for(const o of a.o)if(o[0]===k)v+=o[1];
   return v;
@@ -2218,7 +2222,7 @@ function arenaTick(){const k=dayKey(),a=G.arena;if(a.day!==k){a.day=k;a.used=0}}
 const arenaFoe=(j=1)=>{const r=Math.max(1,G.arena.rank-j);return{rank:r,cp:arenaCp(r),n:`${r}위 ${rivalName(r)}`,fam:Object.keys(FAM)[r%Object.keys(FAM).length]}};
 function arenaGo(j=1){
   arenaTick();if(G.arena.rank<=1){say('1위입니다');return}if(G.arena.used>=ARENA_N){say('오늘 도전을 다 썼습니다');return}
-  G.arena.used++;chStart('pvp',arenaFoe(j));
+  G.arena.used++;G.se.pv++;chStart('pvp',arenaFoe(j));
 }
 function pvpWin(o){
   if(o.rank&&o.rank<G.arena.rank){const h=10+Math.max(0,G.arena.rank-o.rank-1)*5;G.arena.rank=o.rank;G.arena.honor+=h;const t=`승리! ${o.rank}위 · 명예 +${h}`;say(t);toast(t,2000)}
@@ -2320,7 +2324,7 @@ function renderQ(force){
   const tals=Object.entries(TAL).map(([b,[bn0,list]])=>`<div class="k" style="margin-top:6px">${bn0} ${talUsed(b)}</div>`+list.map((x,i)=>{const k=b+':'+i,v=G.tal[k]||0,open=talUsed(b)>=i*TAL_STEP,ok=open&&v<TAL_MAX&&talFree()>0;return `<div class="r"><span class="k" style="opacity:${open?1:.45}">${x[1]} ${v}/${TAL_MAX} <span class="m">+${+(x[2]*v).toFixed(1)}%${open?'':` · ${i*TAL_STEP}점 필요`}</span></span><button data-a="tal" data-k="${k}" ${ok?'':'disabled style="opacity:.4"'}>+</button></div>`}).join('')).join('');
   const accs=G.acc.slice().sort((a,b)=>accOn(b)-accOn(a)||b.r-a.r).map(a=>`<div class="r"><span class="k" style="color:${RC[a.r]}">${RAR[a.r]} ${ACCN[a.t]}<br><span class="m">${accText(a)}</span></span><button data-a="accOn" data-k="${a.id}" ${accOn(a)?'class="on"':''}>${accOn(a)?'착용 중':'착용'}</button></div>`).join('')||'<div class="m">보스 처치, 황금 고블린에서 획득</div>';
   const rbOk=G.lv>=LVMAX&&G.unlocked>=MAXT&&G.rb<RB_MAX;
-  const sub=[['q','임무'],['c','도전'],['g','성장'],['a','투기장'],['m','수집']].map(([k,n])=>`<button data-a="qSub" data-k="${k}" ${qSub===k?'class="on"':''} ${G.lv<QLOCK[k]&&!G.rb?'style="opacity:.4"':''}>${n}${(k==='g'||k==='a')&&(G.lv>=QLOCK[k]||G.rb)?nvTag(k):''}${G.lv<QLOCK[k]&&!G.rb?`<small style="display:block;font-size:10px">Lv ${QLOCK[k]}</small>`:''}</button>`).join('');
+  const sub=[['q','임무'],['c','도전'],['g','성장'],['a','투기장'],['m','수집']].map(([k,n])=>`<button data-a="qSub" data-k="${k}" ${qSub===k?'class="on"':''} ${G.lv<QLOCK[k]&&!G.rb?'style="opacity:.4"':''}>${n}${(k==='c'||k==='g'||k==='a')&&(G.lv>=QLOCK[k]||G.rb)?nvTag(k):''}${G.lv<QLOCK[k]&&!G.rb?`<small style="display:block;font-size:10px">Lv ${QLOCK[k]}</small>`:''}</button>`).join('');
   const h=`<div class="btns qsub">${sub}</div>
   ${todoCard()}
   <div class="card s-m"><h4>동료 · 알 ${G.pet.egg}</h4><div class="btns"><button data-a="hatch" ${G.pet.egg?'':'style="opacity:.4"'}>알 부화</button></div>${pets}<div class="m">먹이: 약초·정수 · Lv 10·20 진화 (능력 +25%, 함께 공격)</div></div>
@@ -2337,11 +2341,14 @@ function renderQ(force){
   <div class="card s-m"><h4>유물 ${sumLv(G.relic)}/${Object.keys(RELIC).length*REL_MAX}</h4>${rel}<div class="m">보유만 해도 적용</div></div>
   <div class="card s-m"><h4>환생 ${G.rb}/${RB_MAX}</h4><div class="m">Lv ${LVMAX}·${MAXT}티어부터</div><div class="btns"><button data-a="rebirth" ${rbOk?'':'disabled style="opacity:.4"'}>환생</button></div></div>
   <div class="card s-q"><h4>오늘의 임무</h4><div class="k">오늘 보너스: ${WD[wdNow].n}</div>${q}<div class="m">전부 받으면 영웅 장비 · 출석 ${G.daily.days}일</div></div>
+  ${gdCard()}
+  ${rogCard()}
   <div class="card s-c"><h4>일일 던전</h4>${dg}<div class="m">60초 · 하루 ${DG_N}회</div></div>
   <div class="card s-c"><h4>주간 보스 · 남은 도전 ${WK_N-G.week.try}</h4><div class="m">최고 ${fmt(G.week.best)}${nx?` · 다음 보상 ${fmt(nx[0])} → 조각 ${nx[1]}`:' · 보상 모두 받음'}</div><div class="btns"><button data-a="wkGo">도전</button></div></div>
   <div class="card s-c"><h4>보스 조각 ${fmt(G.shard)}</h4><details><summary>확정 제작 (${G.unlocked}티어, 착용 중인 종류)</summary>${sc}</details><div class="m">보스 처치로 획득</div></div>
   <div class="card s-c"><h4>보스 각성 ${awkSum()}</h4><details><summary>단계 도전</summary>${aw}</details></div>
   <div class="card s-c"><h4>심연의 탑 · 최고 ${G.tw.best}층</h4><div class="m">90초 · 5층 숙련서, 10층 장비</div><div class="btns"><button data-a="twGo">${G.tw.best+1}층 도전</button></div></div>
+  ${seCard()}
   <div class="card s-q"><h4>업적 ${achN()}/${ACH_MAX}</h4>${a}<div class="m">업적 1단계당 능력치 +0.3%</div></div>
   <div class="card s-m"><details><summary>몹 도감 ★${mdexN()} (★당 능력치 +0.05%)</summary>${Object.entries(G.mdex).map(([n,v])=>`<div class="r"><span class="k">${n}</span><span>${fmt(v)}마리 ${'★'.repeat(MDEX.filter(x=>v>=x).length)}</span></div>`).join('')}<div class="m">100 · 1,000 · 10,000마리마다 ★</div></details></div>
   <div class="card s-m"><details><summary>장비 도감 ${colN()}/${COL_MAX} (1종당 능력치 +0.1%)</summary>${c}</details></div>
@@ -2369,6 +2376,7 @@ function claims(){
   for(const e of G.exp)if(Date.now()>=e.end){const k=e.pet;L.push(['원정',()=>tripClaim(k)])}
   if(G.arena.claim!==dayKey()&&G.arena.rank<=100)L.push(['투기장',()=>arenaClaim()]);
   if(estHours()>=4&&Object.keys(EST).some(estLv))L.push(['영지',()=>estClaim()]);
+  if(gdReady())L.push(['길드',gdClaim]);if(seReady())L.push(['시즌',seClaim]);
   return L;
 }
 function claimAll(){
@@ -2381,7 +2389,7 @@ function todoCard(){
   const R=[],un=k=>G.lv>=QLOCK[k]||G.rb,n=claims().length,add=(t,k)=>R.push(`<div class="r"><span class="k">${t}</span><button data-a="todo" data-k="${k}">이동</button></div>`);
   if(n)R.push(`<div class="r"><span class="k">받을 것 ${n}건</span><button class="on" data-a="claimAll">모두 받기</button></div>`);
   if(stFree()>0)add(`능력치 점수 ${stFree()}`,'st');
-  if(un('c')){const d=Object.keys(DG).reduce((a,k)=>a+Math.max(0,dgLeft(k)),0);if(d)add(`던전 ${d}회`,'c');if(WK_N>G.week.try)add(`주간 보스 ${WK_N-G.week.try}회`,'c')}
+  if(un('c')){const d=Object.keys(DG).reduce((a,k)=>a+Math.max(0,dgLeft(k)),0);if(d)add(`던전 ${d}회`,'c');if(WK_N>G.week.try)add(`주간 보스 ${WK_N-G.week.try}회`,'c');if(rogLeft())add(`탐험 ${rogLeft()}회`,'c')}
   if(un('a')&&ARENA_N>G.arena.used&&G.arena.rank>1)add(`AI 대전 ${ARENA_N-G.arena.used}회`,'a');
   if(un('g')&&talFree()>0)add(`특성 점수 ${talFree()}`,'g');
   if(un('m')&&G.pet.egg>0&&Object.keys(PET).some(k=>(G.pet.own[k]||0)<PET_MAX))add(`동료 알 ${G.pet.egg}개`,'m');
@@ -2404,6 +2412,9 @@ const CHAT_KW=[
   [/골드|돈/,['남으면 영지에 넣어두세요','강화비가 제일 많이 들어요']],
   [/렙|레벨|경험치|사냥/,['위험존이 경험치 더 줘요. 대신 죽으면 손해','안전하게 가려면 안전존이 마음 편해요']],
   [/동료|펫|알/,['알은 콘텐츠 > 수집에서 까요','남는 동료는 원정 보내세요']],
+  [/길드|진영/,['콘텐츠 > 도전에서 봐요. 사냥하면 기여 쌓여요','월요일에 순위 정산돼요']],
+  [/탐험/,['하루 2번, 층마다 강화 하나 골라요']],
+  [/시즌/,['평소 하는 대로 점수 쌓여요. 임무 탭에서 받아요']],
   [/안녕|하이|ㅎㅇ|반가/,['ㅎㅇ','안녕하세요~','어서 오세요']]];
 const CHAT_ETC=['ㅋㅋ','오 그래요?','저도 궁금하네요','화이팅입니다'];
 const chatSnap=()=>({lv:G.lv,tier:G.unlocked,boss:G.bossKills,rank:G.arena.rank,N:Math.max(...SLOTS.map(k=>G.eq[k].N)),leg:G.ga.l,die:T.deaths,burn:T.burned||0});
@@ -2450,7 +2461,85 @@ function chatFit(){const p=el('chp'),v=window.visualViewport;if(!p||!v)return;co
 if(window.visualViewport&&window.visualViewport.addEventListener){window.visualViewport.addEventListener('resize',chatFit);window.visualViewport.addEventListener('scroll',chatFit)}
 el('chf').onsubmit=e=>{e.preventDefault();chatSend(el('chi').value);el('chi').value=''};
 el('chs').onmousedown=e=>e.preventDefault();   // 보내기 눌러도 자판 유지
-function qTick(){dailyTick();arenaTick();weekTick();achTick();renderQ()}
+// ---- v5.4 AI 길드·진영전: 서버 없음, 길드원·상대 점수는 주 경과 시간으로 계산
+const GD_NAME='새벽 개척단',GD_RIV=['강철 서약','붉은 사슬','푸른 매'],GD_ST=30000,GD_MAX=5,GD_MIN=1000,GD_RANK=[[6,10,1],[4,6,0],[2,3,0],[1,0,0]];
+const weekFrac=()=>Math.max(0,Math.min(1,(Date.now()/864e5+3)/7-weekKey()));
+const seed=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)};
+const gdMem=(w,f)=>Array.from({length:9},(_,i)=>({n:rivalName(11+i*7),p:Math.round((3000+seed(w,i+1)*9000)*f)}));
+const gdRiv=(w,f)=>GD_RIV.map((n,i)=>({n,p:Math.round((55000+seed(w,50+i)*65000)*f)}));
+const gdMine=()=>Math.max(0,G.cnt.kill-G.gd.k+30*(G.cnt.boss-G.gd.b));
+const gdSum=(w,f)=>gdMem(w,f).reduce((a,m)=>a+m.p,gdMine());
+const gdStage=f=>Math.min(GD_MAX,Math.floor(gdSum(G.gd.w,f)/GD_ST));
+const gdReady=()=>G.gd.w===weekKey()&&gdMine()>=GD_MIN?Math.max(0,gdStage(weekFrac())-G.gd.got):0;
+function gdGive(to){
+  let sh=0,gm=0,egg=0;for(let i=G.gd.got+1;i<=to;i++){sh+=3;gm++;if(i===3||i===5)egg++}
+  if(!gm)return;G.gd.got=to;G.shard+=sh;gemAdd(gm);G.pet.egg+=egg;say(`길드 보스 ${to}단계 · 조각 +${sh} · 보석 +${gm}${egg?' · 알 +'+egg:''}`);
+}
+function gdClaim(){const n=gdReady();if(n)gdGive(G.gd.got+n)}
+function gdTick(){
+  const w=weekKey();if(G.gd.w===w)return;
+  if(G.gd.w&&gdMine()>=GD_MIN){
+    gdGive(gdStage(1));
+    const my=gdSum(G.gd.w,1),rank=1+gdRiv(G.gd.w,1).filter(r=>r.p>my).length,[gm,sh,egg]=GD_RANK[rank-1];
+    gemAdd(gm);G.shard+=sh;G.pet.egg+=egg;const t=`지난주 진영전 ${rank}위 · 보석 +${gm}${sh?' · 조각 +'+sh:''}${egg?' · 알 +'+egg:''}`;say(t);toast(t,5000);
+  }
+  Object.assign(G.gd,{w,k:G.cnt.kill,b:G.cnt.boss,got:0});
+}
+const rankRow=(n,p,me,i)=>`<div class="r"><span class="k"${me?' style="color:var(--acc)"':''}>${i+1}위 ${n}</span><span>${fmt(p)}</span></div>`;
+function gdCard(){
+  if(G.gd.w!==weekKey())return'';
+  const f=weekFrac(),tot=gdSum(G.gd.w,f),st=gdStage(f),mine=gdMine(),n=gdReady();
+  const war=[{n:GD_NAME,p:tot,me:1},...gdRiv(G.gd.w,f)].sort((a,b)=>b.p-a.p);
+  const mem=[...gdMem(G.gd.w,f),{n:'나',p:mine,me:1}].sort((a,b)=>b.p-a.p);
+  return `<div class="card s-c"><h4>길드 · ${GD_NAME}</h4><div class="r"><span class="k">공동 보스 ${st}/${GD_MAX}단계${st<GD_MAX?` · ${fmt(tot%GD_ST)}/${fmt(GD_ST)}`:''}<br><span class="m">내 기여 ${fmt(mine)}${mine<GD_MIN?` · ${fmt(GD_MIN)}부터 보상`:''}</span></span><button data-a="gdGet" ${n?'class="on"':'disabled style="opacity:.4"'}>받기${n?' '+n:''}</button></div>
+  <div class="k" style="margin-top:6px">진영전</div>${war.map((x,i)=>rankRow(x.n,x.p,x.me,i)).join('')}<details><summary>길드원 기여</summary>${mem.map((x,i)=>rankRow(x.n,x.p,x.me,i)).join('')}</details><div class="m">사냥 1점 · 보스 30점 · 월요일 정산</div></div>`;
+}
+// ---- v5.4 시즌 (한 달): 평소 플레이가 점수
+const SE_STEP=150,SE_N=20;
+const seKey=()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()};
+const sePts=()=>Math.max(0,Math.floor((G.cnt.kill-G.se.k)/100)+3*(G.cnt.boss-G.se.b)+5*G.se.dg+3*G.se.pv);
+const seTier=()=>Math.min(SE_N,Math.floor(sePts()/SE_STEP));
+const seReady=()=>G.se.m===seKey()?Math.max(0,seTier()-G.se.got):0;
+const seRw=i=>i%5===0?{egg:1,gem:3}:[{gem:2},{shard:3},{ward:1},{mat:20}][(i-1)%4];
+const seTxt=r=>[r.egg&&'동료 알',r.gem&&'보석 '+r.gem,r.shard&&'보스 조각 '+r.shard,r.ward&&'보호 주문서',r.mat&&'재료 '+r.mat].filter(Boolean).join(' · ');
+function seGive(to){
+  for(let i=G.se.got+1;i<=to;i++){const r=seRw(i);if(r.egg)G.pet.egg+=r.egg;if(r.gem)gemAdd(r.gem);if(r.shard)G.shard+=r.shard;if(r.ward)G.ward+=r.ward;if(r.mat){G.mats.herb+=r.mat;G.mats.ess+=r.mat;G.mats.dust+=r.mat/2}}
+  G.se.got=Math.max(G.se.got,to);
+}
+function seClaim(){const n=seReady();if(n){seGive(G.se.got+n);say(`시즌 보상 ${n}단계 받음`)}}
+function seTick(){const m=seKey();if(G.se.m===m)return;if(G.se.m)seGive(seTier());Object.assign(G.se,{m,k:G.cnt.kill,b:G.cnt.boss,dg:0,pv:0,got:0})}
+function seCard(){
+  if(G.se.m!==seKey())return'';
+  const p=sePts(),t=seTier(),n=seReady(),d=new Date(),left=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1;
+  return `<div class="card s-q"><h4>시즌 ${t}/${SE_N}단계 · ${left}일 남음</h4><div class="r"><span class="k">${t<SE_N?`다음 ${seTxt(seRw(t+1))}<br><span class="m">${fmt(p-t*SE_STEP)} / ${SE_STEP}점</span>`:'모두 달성'}</span><button data-a="seGet" ${n?'class="on"':'disabled style="opacity:.4"'}>받기${n?' '+n:''}</button></div><div class="m">몹 100마리 1 · 보스 3 · 던전 5 · AI 대전 3</div></div>`;
+}
+// ---- v5.4 탐험: 10층, 층마다 3개 중 1개 선택. 강화는 탐험 중에만
+const ROG_HP=8,ROG_HPF=3,ROG_A=.012,ROG_AF=.004;
+const ROG_N=2,ROG_F=10,ROG={atk:['공격력 +25%','atkPct',25],hp:['최대 HP +25%','hpPct',25],def:['방어 +30%','defPct',30],spd:['공격 속도 +20%','aspd',20],ls:['흡혈 +4%','lifesteal',4],heal:['HP 60% 회복']};
+const rogLeft=()=>Math.max(0,ROG_N-(G.daily.rog||0));
+function rogCard(){return `<div class="card s-c"><h4>탐험 · 남은 ${rogLeft()}회</h4><div class="r"><span class="k">${ROG_F}층 · 층마다 강화 선택<br><span class="m">최고 ${G.rog.best}층 · 하루 ${ROG_N}회</span></span><button data-a="rogGo" ${rogLeft()?'class="on"':'disabled style="opacity:.4"'}>출발</button></div></div>`}
+function rogClear(){
+  bossRef=null;hz=[];
+  if(tw.k.f>=ROG_F){tw=null;rogPay(ROG_F);resetField();return}
+  const pool=Object.keys(ROG),o=[];while(o.length<3)o.push(pool.splice(Math.random()*pool.length|0,1)[0]);
+  tw.k.offer=o;tw.k.wait=15;
+  el('popc').style.borderColor='#e8b24a';
+  el('popc').innerHTML=`<div style="padding:16px;text-align:center"><b>${tw.k.f}층 돌파 · 강화 선택</b><div class="pbtn" style="grid-template-columns:1fr;margin-top:12px">${o.map(k=>`<button data-a="rogPick" data-k="${k}">${ROG[k][0]}</button>`).join('')}</div></div>`;
+  el('pop').classList.add('on');
+}
+function rogPick(k){
+  if(!tw||tw.kind!=='rog'||!tw.k.offer||!tw.k.offer.includes(k))return;
+  tw.k.offer=null;const[,a,v]=ROG[k];
+  if(a){tw.k.buff[a]=(tw.k.buff[a]||0)+v;syncHp()}else player.hp=Math.min(player.max,player.hp+player.max*.6);
+  closePop();tw.k.f++;tw.next=.5;
+}
+function rogPay(n){
+  closePop();if(!n)return;
+  const g=Math.round(3000*ts(G.unlocked)*n);G.gold+=g;G.shard+=n;let t=`탐험 ${n}층 · 골드 +${fmt(g)} · 조각 +${n}`;
+  if(n>=5){gemAdd(n>=ROG_F?6:3);t+=` · 보석 +${n>=ROG_F?6:3}`}if(n>=ROG_F){G.pet.egg++;t+=' · 동료 알'}
+  G.rog.best=Math.max(G.rog.best,n);say(t);toast(t,4000);dirty.shop=dirty.pot=1;
+}
+function qTick(){dailyTick();arenaTick();weekTick();gdTick();seTick();achTick();renderQ()}
 
 // ================= 저장 =================
 function save(){if(offRun)return;G.offAt=Date.now();try{localStorage.setItem('smallAlbion5',JSON.stringify({G,S,uid,ver:49}))}catch(e){}}
