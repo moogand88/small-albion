@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v5.5</title>
+<title>스몰 알비온 v5.6</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#14161a;--card:#1d2026;--line:#2c313a;--tx:#e8eaed;--mut:#9aa3af}
@@ -189,6 +189,11 @@ button:disabled{opacity:.3!important}
 #pQ .qsub .nv{top:-3px;right:-1px}
 .card.s-q.s-c.s-m{box-shadow:none}.card.s-q.s-c.s-m>h4:before{background:#e9b44c}#pQ:not(.v-q) .card.s-q.s-c.s-m{display:none}
 #chat:empty{display:none}
+.ttl{background:#4a90e2;color:#fff;border-radius:5px;padding:1px 5px;font-weight:700}.ttl.king{background:#e9b44c;color:#171307}
+.rkold{display:none!important}#netNick{width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:4px 0}
+[data-a=netFight]{background:#c0483c!important;border-color:#c0483c!important;color:#fff!important}[data-a=netJoin],[data-a=netOpen]{background:#2f9e5b!important;border-color:#2f9e5b!important;color:#fff!important}
+[data-a=netDeck]{background:transparent!important;border:1px solid #4d5a73!important;color:#a9c2ee!important}[data-a=netQuit]{background:#2c1a1c!important;border:1px solid #8a3a40!important;color:#ff9a9a!important}
+[data-a=rkSeg].on{background:#4a90e2!important;border-color:#4a90e2!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -526,7 +531,7 @@ const enhCost=it=>Math.round(40*ts(it.tier)*(1+.4*it.N)*S.costMul*SLOT[it.slot].
 const rerollCost=it=>Math.round(buyPrice(it)*1.5*(1+it.rar));
 
 // ================= 상태 =================
-const G={gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buff:['bAtk','bXp']},buffs:{},charms:0,st:{a:0,h:0,d:0,i:0,l:0},stRs:0,books:{},msBk:{},ms:Object.fromEntries(MKEYS.map(k=>[k,[0,0,0,0,0]])),inv:[],eq:{},unlocked:1,bossAt:{},pt:0,bclr:{},cnt:{kill:0,boss:0,enh:0,maxN:0,tw:0},col:{},tw:{best:0},daily:{d:'',days:0,got:{},base:{},dg:{}},shard:0,awk:{},week:{k:0,try:0,best:0,got:0},pet:{own:{},on:'',egg:1,pc:{},ev:{}},exp:[],gobT:600,gem:{},sock:[],scrap:0,ward:0,useWard:1,tal:{},acc:[],aset:{ring:0,neck:0},arena:{rank:101,honor:0,day:'',used:0,claim:''},nick:'',relic:{},relicPity:0,rb:0,achN:0,permP:0,rg:2,bossKills:0,lv:1,xp:0,invade:false,mdex:{},evT:240,capt:'',gd:{w:0,k:0,b:0,got:0},se:{m:0,k:0,b:0,dg:0,pv:0,got:0},rog:{best:0},ga:{e:0,l:0},est:{lv:{},t:0,fr:{}}};
+const G={gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buff:['bAtk','bXp']},buffs:{},charms:0,st:{a:0,h:0,d:0,i:0,l:0},stRs:0,books:{},msBk:{},ms:Object.fromEntries(MKEYS.map(k=>[k,[0,0,0,0,0]])),inv:[],eq:{},unlocked:1,bossAt:{},pt:0,bclr:{},cnt:{kill:0,boss:0,enh:0,maxN:0,tw:0},col:{},tw:{best:0},daily:{d:'',days:0,got:{},base:{},dg:{}},shard:0,awk:{},week:{k:0,try:0,best:0,got:0},pet:{own:{},on:'',egg:1,pc:{},ev:{}},exp:[],gobT:600,gem:{},sock:[],scrap:0,ward:0,useWard:1,tal:{},acc:[],aset:{ring:0,neck:0},arena:{rank:101,honor:0,day:'',used:0,claim:''},nick:'',relic:{},relicPity:0,rb:0,achN:0,permP:0,rg:2,bossKills:0,lv:1,xp:0,invade:false,mdex:{},evT:240,capt:'',gd:{w:0,k:0,b:0,got:0},se:{m:0,k:0,b:0,dg:0,pv:0,got:0},rog:{best:0},net:{id:'',nick:'',arank:0,trank:0,old:101},ga:{e:0,l:0},est:{lv:{},t:0,fr:{}}};
 SLOTS.forEach(s=>G.eq[s]=starter(s));
 let T,player,mobs,fx,camps,bossRef,hz=[],raid={t:0,next:0,warn:0};const logs=[];
 // ---- 침입자(도플갱어): 극위험 + 침입 허용 ON일 때 킬마다 확률로 출현. OFF면 보스로 대체
@@ -745,6 +750,7 @@ const RVSK={sword:['돌진','방패'],axe:['도약 강타','광분'],dagger:['�
 const rivalName=r=>RVN[(r*7)%10]+' '+RVM[(r*3+(r/10|0))%10];
 function rivalAI(m,dt,d,dx,dy){
   const f=m.fam,ranged=f==='bow'||f==='staff',nx=dx/d,ny=dy/d;
+  if(m.amp>0){m.amp-=dt;if(m.amp<=0)m.atk/=m.ampV}if(m.drain>0){m.drain-=dt;m.hp=Math.min(m.max,m.hp+m.max*.008*dt)}
   m.sk-=dt;if(m.rage>0){m.rage-=dt;m.cd-=dt*.5}
   if(!m.pot&&m.hp<m.max*.35){m.pot=1;m.hp=Math.min(m.max,m.hp+m.max*.25);fx.push({x:m.x,y:m.y-30,txt:'물약!',t:0,col:'#7bd88f'})}
   const B=(x,y,r,w,k,o)=>hz.push(Object.assign({kind:'blast',x,y,r,warn:w,t:0,dmg:m.atk*k,bs:1},o));
@@ -755,7 +761,9 @@ function rivalAI(m,dt,d,dx,dy){
   else if(d>player.r+m.r+2)move(nx,ny,m.spd);
   const reach=ranged?150:player.r+m.r+6;
   if(d<=reach&&m.cd<=0){m.cd=1.2;if(ranged)fx.push({line:[m.x,m.y,player.x,player.y],t:0,life:.12,w:2,col:m.col});hurtPlayer(m.atk*.8,m);if(f==='dagger')m.hp=Math.min(m.max,m.hp+m.max*.01)}
-  if(m.sk>0)return;m.sk=rnd(3.5,5);m.alt=!m.alt;const n=RVSK[f][m.alt?0:1];
+  if(m.sk>0)return;m.sk=rnd(3.5,5);m.alt=!m.alt;
+  if(m.sks&&m.sks.length){const id=m.sks[(m.alt?0:1)%m.sks.length];if(PVSK[id]){fx.push({x:m.x,y:m.y-30,txt:skName(id)+'!',t:0,col:'#ffd24a'});PVSK[id](m,{B,near:()=>jump(player.x+nx*28,player.y+ny*28),away:()=>jump(m.x-nx*80,m.y-ny*80),H:k=>hurtPlayer(m.atk*k,m),amp:(t,v)=>{if(!(m.amp>0)){m.ampV=v;m.atk*=v}m.amp=t}});return}}
+  const n=RVSK[f][m.alt?0:1];
   fx.push({x:m.x,y:m.y-30,txt:n+'!',t:0,col:'#ffd24a'});
   if(n==='돌진')m.dash=.35;
   else if(n==='방패')m.bar=m.barM=m.max*.1;
@@ -1947,7 +1955,7 @@ const ACT={
   selSlot(k){selSlot=selSlot===k?null:k;renderEq()},tab(k){setTab(k);if(k==='q'){qHtml='';qTick()}},
   goal(){goalTap()},
   fold(k){qOpen[k]=!qOpen[k];renderQ(1)},skOpen(k){skOpen[k]=!skOpen[k];renderEq()},
-  qGet(k){qClaim(k)},qSub(k){if(G.lv<QLOCK[k]&&!G.rb){say(`Lv ${QLOCK[k]}에 열립니다`);return}qSub=k;G.seenUI['n_'+k]=1;renderQ(1)},smelt(k){smelt(+k)},wardMake(){wardCraft()},wardTog(){G.useWard=G.useWard?0:1;metaDone()},tal(k){talUp(k)},talReset(){talReset()},accOn(k){accEquip(+k)},accMerge(){accMerge()},hatch(){hatch()},petFeed(k){feedPet(k)},petEvo(k){petEvo(k)},claimAll(){claimAll()},rogGo(){chStart('rog')},rogPick(k){rogPick(k)},gdGet(){gdClaim();metaDone()},seGet(){seClaim();metaDone()},chatOpen(){chatShow(true)},chatClose(){chatShow(false)},todo(k){if(k==='st'){setTab('battle');const c=el('pChar');if(c.scrollIntoView)c.scrollIntoView()}else ACT.qSub(k)},gacha(k){gacha(+k)},estUp(k){estUp(k)},estGet(){estClaim()},rivalGo(k){rivalGo(+k)},capt(k){captSet(k)},starUp(k){starUp(k)},inherit(k){inherit(k)},sock(k){sockTog(k)},arenaGo(){arenaGo()},arenaGet(){arenaClaim()},hbuy(k){honorBuy(+k)},codeOut(){codeOut()},codeIn(){codeFight()},petOn(k){if(onTrip(k)){say('원정 중입니다');return}G.pet.on=k;metaDone()},trip(k){const a=k.split(':');tripStart(a[0],+a[1])},tripGet(k){tripClaim(k)},rebirth(){rebirth()},twGo(){chStart('tw')},dgGo(k){chStart('dg',k)},wkGo(){chStart('week')},awkGo(k){chStart('awk',+k)},sCraft(k){const a=k.split(':');shardCraft(a[0],+a[1])},intro(k){introPop(+k)},
+  qGet(k){qClaim(k)},qSub(k){if(G.lv<QLOCK[k]&&!G.rb){say(`Lv ${QLOCK[k]}에 열립니다`);return}qSub=k;G.seenUI['n_'+k]=1;renderQ(1);if(k==='a')netTab()},netOpen(){netJoinOpen()},netJoin(){netJoin()},netQuit(){netQuit()},netReload(){netTab()},rkSeg(k){rkSeg=k;renderQ(1)},netDeck(k){netDeck(+k)},netFight(k){netFight(+k)},smelt(k){smelt(+k)},wardMake(){wardCraft()},wardTog(){G.useWard=G.useWard?0:1;metaDone()},tal(k){talUp(k)},talReset(){talReset()},accOn(k){accEquip(+k)},accMerge(){accMerge()},hatch(){hatch()},petFeed(k){feedPet(k)},petEvo(k){petEvo(k)},claimAll(){claimAll()},rogGo(){chStart('rog')},rogPick(k){rogPick(k)},gdGet(){gdClaim();metaDone()},seGet(){seClaim();metaDone()},chatOpen(){chatShow(true)},chatClose(){chatShow(false)},todo(k){if(k==='st'){setTab('battle');const c=el('pChar');if(c.scrollIntoView)c.scrollIntoView()}else ACT.qSub(k)},gacha(k){gacha(+k)},estUp(k){estUp(k)},estGet(){estClaim()},rivalGo(k){rivalGo(+k)},capt(k){captSet(k)},starUp(k){starUp(k)},inherit(k){inherit(k)},sock(k){sockTog(k)},arenaGo(){arenaGo()},arenaGet(){arenaClaim()},hbuy(k){honorBuy(+k)},codeOut(){codeOut()},codeIn(){codeFight()},petOn(k){if(onTrip(k)){say('원정 중입니다');return}G.pet.on=k;metaDone()},trip(k){const a=k.split(':');tripStart(a[0],+a[1])},tripGet(k){tripClaim(k)},rebirth(){rebirth()},twGo(){chStart('tw')},dgGo(k){chStart('dg',k)},wkGo(){chStart('week')},awkGo(k){chStart('awk',+k)},sCraft(k){const a=k.split(':');shardCraft(a[0],+a[1])},intro(k){introPop(+k)},
   spd(k){if(dop.on||dop.warn>0)return;S.speed=+k;document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.speed))},
   retreat(){if(tw){twEnd('나감');return}if(dop.on||dop.warn>0){say('침입자전 중에는 후퇴할 수 없습니다');return}G.rg=2;mobs=[];hz=[];bossRef=null;camps.forEach(c=>{c.m=null;c.t=rnd(0,3)});raid.warn=0;raid.t=0;player.x=WW/2;player.y=WH-START;player.rg=2;player.dare=false;player.tgt=null;player.pin=null;player.moveTo=null;player.stun=0;say('후퇴: 진영 초기화')},
   boss(){spawnBoss()},potion(){usePotion(false)},clean(){useClean()},buff(k){useBuff(G.qs.buff[+k])},useBuff(k){useBuff(k);renderPot()},ask(){skwOpen()},skwCast(k){skwCast(k)},pickE(k){const a=k.split(':');G.eq[a[0]].pick=+a[1];renderEq()},craft(k){craft(k)},qsHp(k){G.qs.hp=k;renderPot()},potAt(k){S.potAt=+k;renderPot()},potKind(k){G.qs.kind=k;renderPot()},qsBuff(k){const a=k.split(':');G.qs.buff[+a[1]]=a[0];renderPot()},
@@ -2088,6 +2096,7 @@ function twSpawn(){
     m={x,y,hx:x,hy:y,r:22,hp:hp*B,max:hp*B,def:def*B,atk:atk*B,cd:1,spd:34,range:0,stun:0,imm:0,slow:0,vx:0,vy:0,first:null,flash:0,tpl:{n:chName()},boss:true,cc:.25,col:'#d04080',bt:2.5,state:'idle',tt:0,ct:0,p2:true,ai:'chase',aggroR:999,tw:1};
   if(K==='pvp'){const q=Math.max(.2,Math.min(5,tw.k.cp/Math.max(1,cpCalc().total)));m.hp=m.max=Math.max(1,weaponAtk()*atkSpeed())*25*q;m.def=0;m.atk=armorDef()+maxHp()*q/30;m.spd=(DOPF[tw.k.fam]||DOPF.sword).spd;lvl=0;m.rv=1;m.fam=RVSK[tw.k.fam]?tw.k.fam:'sword';m.sk=2;m.r=13;m.x=WW/2;m.y=WH/2;m.cc=.4;m.col={sword:'#4da3ff',axe:'#e0704a',dagger:'#b090e0',bow:'#70d0a0',staff:'#e0b050'}[m.fam];m.atk=armorDef()+maxHp()*q/18;m.hp=m.max*=1.3;m.tpl={n:chName(),sh:'circ'}}
   if(K==='rog'){const f=tw.k.f,el_=f%5===0,b=tw.k.base||(tw.k.base={dps:weaponAtk()*atkSpeed(),hp:maxHp(),def:armorDef()});m.hp=m.max=b.dps*(ROG_HP+ROG_HPF*f)*(el_?1.5:1);m.def=0;m.atk=b.def+b.hp*(ROG_A+ROG_AF*f)*(el_?1.2:1);m.col=el_?'#e04a4a':'#8a6ad0'}
+  if(K==='pvp'&&tw.k.s){const o=tw.k.s,me=netSnap(),c=v=>Math.max(.2,Math.min(5,v));m.hp=m.max=Math.max(1,me.dps)*32.5*c(Math.sqrt(o.hp/me.hp*o.def/me.def));m.atk=me.def+me.hp*c(o.dps/me.dps)/18;m.sks=o.sk}
   mobJ(m,false,true);m.acc=m.eva=lvl;mobs.push(m);bossRef=m;tw.t=K==='tw'||K==='week'?90:60;tw.next=0;
 }
 function dgPay(k,f){   // f = 수호자 체력을 깎은 비율
@@ -2118,7 +2127,7 @@ function twWin(m){
 }
 function twEnd(msg){
   if(!tw)return;const K=tw.kind,k=tw.k,d=bossRef&&bossRef.tw?bossRef.max-Math.max(0,bossRef.hp):0,f=bossRef&&bossRef.tw?d/bossRef.max:0;
-  say(`${chName()} 종료: ${msg}`);tw=null;if(K==='dg')dgPay(k,f);if(K==='week')weekRec(d);if(K==='rog')rogPay(k.offer?k.f:k.f-1);resetField();
+  say(`${chName()} 종료: ${msg}`);tw=null;if(K==='dg')dgPay(k,f);if(K==='week')weekRec(d);if(K==='rog')rogPay(k.offer?k.f:k.f-1);if(K==='pvp'&&k.net)netResult(k,false);resetField();
 }
 // ---- 보스 조각: 원하는 부위를 확정 제작
 const SC={3:60,4:250,5:2500};
@@ -2246,6 +2255,7 @@ function arenaGo(j=1){
   G.arena.used++;G.se.pv++;chStart('pvp',arenaFoe(j));
 }
 function pvpWin(o){
+  if(o.net){netResult(o,true);return}
   if(o.rank&&o.rank<G.arena.rank){const h=10+Math.max(0,G.arena.rank-o.rank-1)*5;G.arena.rank=o.rank;G.arena.honor+=h;const t=`승리! ${o.rank}위 · 명예 +${h}`;say(t);toast(t,2000)}
   else{const t=`${o.n} 에게 승리`;say(t);toast(t,2000)}
 }
@@ -2345,7 +2355,7 @@ function renderQ(force){
   const tals=Object.entries(TAL).map(([b,[bn0,list]])=>`<div class="k" style="margin-top:6px">${bn0} ${talUsed(b)}</div>`+list.map((x,i)=>{const k=b+':'+i,v=G.tal[k]||0,open=talUsed(b)>=i*TAL_STEP,ok=open&&v<TAL_MAX&&talFree()>0;return `<div class="r"><span class="k" style="opacity:${open?1:.45}">${x[1]} ${v}/${TAL_MAX} <span class="m">+${+(x[2]*v).toFixed(1)}%${open?'':` · ${i*TAL_STEP}점 필요`}</span></span><button data-a="tal" data-k="${k}" ${ok?'':'disabled style="opacity:.4"'}>+</button></div>`}).join('')).join('');
   const accs=G.acc.slice().sort((a,b)=>accOn(b)-accOn(a)||b.r-a.r).map(a=>`<div class="r"><span class="k" style="color:${RC[a.r]}">${RAR[a.r]} ${ACCN[a.t]}<br><span class="m">${accText(a)}</span></span><button data-a="accOn" data-k="${a.id}" ${accOn(a)?'class="on"':''}>${accOn(a)?'착용 중':'착용'}</button></div>`).join('')||'<div class="m">보스 처치, 황금 고블린에서 획득</div>';
   const rbOk=G.lv>=LVMAX&&G.unlocked>=MAXT&&G.rb<RB_MAX;
-  const sub=[['q','임무'],['c','도전'],['g','성장'],['a','투기장'],['m','수집']].map(([k,n])=>`<button data-a="qSub" data-k="${k}" ${qSub===k?'class="on"':''} ${G.lv<QLOCK[k]&&!G.rb?'style="opacity:.4"':''}>${n}${(k==='c'||k==='g'||k==='a')&&(G.lv>=QLOCK[k]||G.rb)?nvTag(k):''}${G.lv<QLOCK[k]&&!G.rb?`<small style="display:block;font-size:10px">Lv ${QLOCK[k]}</small>`:''}</button>`).join('');
+  const sub=[['q','임무'],['c','도전'],['g','성장'],['a','랭킹'],['m','수집']].map(([k,n])=>`<button data-a="qSub" data-k="${k}" ${qSub===k?'class="on"':''} ${G.lv<QLOCK[k]&&!G.rb?'style="opacity:.4"':''}>${n}${(k==='c'||k==='g'||k==='a')&&(G.lv>=QLOCK[k]||G.rb)?nvTag(k):''}${G.lv<QLOCK[k]&&!G.rb?`<small style="display:block;font-size:10px">Lv ${QLOCK[k]}</small>`:''}</button>`).join('');
   const h=`<div class="btns qsub">${sub}</div>
   ${todoCard()}
   <div class="card s-m"><h4>동료 · 알 ${G.pet.egg}</h4><div class="btns"><button data-a="hatch" ${G.pet.egg?'':'style="opacity:.4"'}>알 부화</button></div>${pets}<div class="m">먹이: 약초·정수 · Lv 10·20 진화 (능력 +25%, 함께 공격)</div></div>
@@ -2355,7 +2365,8 @@ function renderQ(force){
   <div class="card s-g"><h4>분해 · 보호 주문서</h4><div class="btns">${smb}</div><div class="m">파편 ${fmt(G.scrap)} · 주문서 ${G.ward}장</div><div class="btns"><button data-a="wardMake">주문서 제작 (파편 ${WARD_COST})</button><button data-a="wardTog" ${G.useWard?'class="on"':''}>자동 사용 ${G.useWard?'ON':'OFF'}</button></div><div class="m">+9까지 증발 1회 방지</div></div>
   <div class="card s-g"><h4>초월 · 계승</h4>${stars}<div class="m">초월: +9부터 · 계승: 상위 장비로 강화 이전(-1)</div></div>
   <div class="card s-g"><h4>보석 · 장착 ${G.sock.length}/${SOCK}</h4>${gems}<div class="m">모으면 자동 레벨업</div></div>
-  <div class="card s-a"><h4>순위전 · ${ar.rank>100?'순위 없음':ar.rank+'위'}</h4>${foe?`<div class="m">남은 도전 ${ARENA_N-ar.used}/${ARENA_N} · 내 전투력 ${fmt(cpCalc().total)} · 높은 순위를 이기면 명예 추가</div>`+[1,2,3].filter(j=>ar.rank-j>=1).map(j=>{const o=arenaFoe(j);return `<div class="r"><span class="k">${o.n}<br><span class="m">${FAM[o.fam].n} · ${RVSK[o.fam].join(', ')} · 전투력 ${fmt(o.cp)}</span></span><button data-a="rivalGo" data-k="${j}" ${ar.used<ARENA_N?'':'disabled style="opacity:.4"'}>도전</button></div>`}).join(''):''}<div class="btns"><button data-a="arenaGet" ${!got&&ar.rank<=100?'':'disabled style="opacity:.4"'}>일일 보상</button></div></div>
+  ${rankCard()}
+  <div class="card s-a${G.net.id?' rkold':''}"><h4>순위전 · ${ar.rank>100?'순위 없음':ar.rank+'위'}</h4>${foe?`<div class="m">남은 도전 ${ARENA_N-ar.used}/${ARENA_N} · 내 전투력 ${fmt(cpCalc().total)} · 높은 순위를 이기면 명예 추가</div>`+[1,2,3].filter(j=>ar.rank-j>=1).map(j=>{const o=arenaFoe(j);return `<div class="r"><span class="k">${o.n}<br><span class="m">${FAM[o.fam].n} · ${RVSK[o.fam].join(', ')} · 전투력 ${fmt(o.cp)}</span></span><button data-a="rivalGo" data-k="${j}" ${ar.used<ARENA_N?'':'disabled style="opacity:.4"'}>도전</button></div>`}).join(''):''}<div class="btns"><button data-a="arenaGet" ${!got&&ar.rank<=100?'':'disabled style="opacity:.4"'}>일일 보상</button></div></div>
   <div class="card s-a"><h4>친구 대결</h4><div class="m">보상 없는 연습 대결</div><div class="btns"><button data-a="codeOut">내 코드 만들기</button><button data-a="codeIn">친구 코드로 대결</button></div></div>
   <div class="card s-a"><h4>명예 상점 · ${fmt(ar.honor)}</h4>${shop}</div>
   <div class="card s-m"><h4>원정 ${G.exp.length}/${EXP_MAX}</h4>${trips}${free}<div class="m">${trips||free?'12시간 원정: 알 30%':'동료가 2마리부터 보낼 수 있습니다'}</div></div>
@@ -2451,7 +2462,7 @@ function chatEvent(p,c){
   return'';
 }
 const chatEsc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const chatLine=m=>`<b${m.n==='나'?' class="me"':''}>${m.n}</b> ${chatEsc(m.t)}`;
+const chatLine=m=>`${m.n==='나'?titleTag(netTitle())+' ':''}<b${m.n==='나'?' class="me"':''}>${m.n}</b> ${chatEsc(m.t)}`;
 function chatDraw(){
   const b=el('chat'),m=CH.log[CH.log.length-1];if(!b)return;
   const h=m&&!CH.open&&Date.now()-CH.shown<6000?chatLine(m):'💬 채팅'+(CH.unread?' '+Math.min(CH.unread,99):'');
@@ -2560,6 +2571,110 @@ function rogPay(n){
   if(n>=5){gemAdd(n>=ROG_F?6:3);t+=` · 보석 +${n>=ROG_F?6:3}`}if(n>=ROG_F){G.pet.egg++;t+=' · 동료 알'}
   G.rog.best=Math.max(G.rog.best,n);say(t);toast(t,4000);dirty.shop=dirty.pot=1;
 }
+// ---- v5.6 랭킹: 콜로세움(실제 참가자 장비를 AI가 조종)·등반. 참가한 사람만 서버와 통신
+const NET=typeof window!=='undefined'&&window.__NET||'https://albion-rank.td-server.workers.dev';
+const NET0=()=>({id:'',nick:'',arank:0,trank:0,old:101});
+let NB=null,rkSeg='a',netSent='',netMsg='';
+async function net(p,b){
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000),r=await fetch(NET+p,{method:'POST',body:JSON.stringify(b),signal:c.signal});clearTimeout(t);return await r.json()}
+  catch(e){return{err:'서버에 연결할 수 없습니다'}}
+}
+function netSnap(){   // 잠깐 걸린 버프는 빼고 잰다
+  const bu=G.buffs,am=player.ampT,ha=player.hasteT;G.buffs={};player.ampT=player.hasteT=0;
+  const w=G.eq.weapon,o={cp:cpCalc().total,lv:G.lv,rb:+G.rb||0,dps:weaponAtk()*atkSpeed(),hp:maxHp(),def:armorDef(),fam:w.fam,
+    sk:[skillOf(w),skill2Of(w)].filter(Boolean).map(x=>x.id),
+    eq:SLOTS.map(k=>{const it=G.eq[k];return it?[it.tier,it.rar,it.N,k==='weapon'?it.fam:k==='offhand'?it.off:it.mat]:null}),
+    pet:G.pet.on?[G.pet.on,G.pet.own[G.pet.on]]:null};
+  G.buffs=bu;player.ampT=am;player.hasteT=ha;return o;
+}
+const skName=id=>{for(const f in SK){const x=[...SK[f],...SK2[f]].find(v=>v.id===id);if(x)return x.n}return''};
+// 칭호: 콜로세움·등반 순위로 자동
+const netTitle=()=>{const{id,arank:a,trank:t}=G.net;return !id?'':a===1?'투사왕':t===1?'등반왕':(a&&a<4)||(t&&t<4)?'상위 3':a&&a<=100?'투사':''};
+const titleTag=x=>x?`<small class="ttl${x.endsWith('왕')?' king':''}">${x}</small>`:'';
+function netMe(m){
+  Object.assign(G.net,{arank:m.arank,trank:m.trank});G.arena.rank=m.arank;
+  if(m.left!=null){arenaTick();G.arena.used=ARENA_N-m.left}
+}
+async function netSync(){
+  if(!G.net.id||tw)return;const snap=netSnap(),floor=G.tw.best,k=JSON.stringify([snap,floor]);if(k===netSent)return;
+  const r=await net('/sync',{id:G.net.id,snap,floor});if(!r.err){netSent=k;netMe(r)}
+}
+async function netBoard(){
+  if(!G.net.id)return;const r=await net('/board',{id:G.net.id});
+  if(r.err){netMsg=r.err;NB=null;if(r.err==='no player')G.net=NET0()}else{NB=r;netMsg='';netMe(r.me)}
+  renderQ(1);
+}
+async function netTab(){netMsg='';await netSync();await netBoard()}
+function netPop(h){el('popc').style.borderColor='#4a90e2';el('popc').innerHTML=`<div style="padding:14px">${h}</div>`;el('pop').classList.add('on')}
+function netJoinOpen(){netPop(`<b style="font-size:16px">랭킹 참가</b><div class="m" style="margin:8px 0">다른 사람에게 공개되는 것:<br>닉네임, 전투력, 착용 장비, 스킬, 동료, 탑 최고 층</div><input id="netNick" maxlength="8" placeholder="닉네임 2~8자" autocomplete="off"><div class="pbtn" style="margin-top:10px"><button data-a="popClose">나중에</button><button data-a="netJoin">참가</button></div><div class="m" style="margin-top:10px">참가하지 않아도 게임은 그대로. 탈퇴하면 기록 삭제</div>`)}
+let netBusy=0;
+async function netJoin(){
+  const e=el('netNick'),nick=((e&&e.value)||'').trim();if(netBusy)return;netBusy=1;
+  const r=await net('/join',{nick,snap:netSnap(),floor:G.tw.best});netBusy=0;
+  if(r.err){toast(r.err,2500);return}
+  G.net={...NET0(),id:r.id,nick:r.nick,old:G.arena.rank};G.nick=r.nick;save();closePop();netBoard();
+}
+async function netQuit(){
+  if(!confirm('랭킹 기록을 삭제하고 탈퇴할까요?'))return;
+  const r=await net('/leave',{id:G.net.id});if(r.err&&r.err!=='no player'){toast(r.err,2500);return}
+  G.arena.rank=G.net.old;G.net=NET0();NB=null;netSent='';save();renderQ(1);
+}
+async function netFight(pid){
+  if(dop.on||dop.warn>0){toast('침입자전 중에는 도전할 수 없습니다',2000);return}
+  if(netBusy)return;netBusy=1;if(tw)twEnd('다른 도전');
+  const r=await net('/fight',{id:G.net.id,pid});netBusy=0;
+  if(r.err){toast(r.err,2500);netBoard();return}
+  G.arena.used=ARENA_N-r.left;G.se.pv++;closePop();
+  const f=r.foe;chStart('pvp',{n:`${f.arank}위 ${f.nick}`,cp:f.snap.cp,fam:f.snap.fam,s:f.snap,net:r.token});
+}
+async function netResult(o,win){
+  const r=await net('/result',{id:G.net.id,token:o.net,win});
+  if(r.err)toast(r.err,2500);
+  else if(win){const h=r.up>0?10+(r.up-1)*5:0;G.arena.honor+=h;const t=h?`승리! ${r.arank}위 · 명예 +${h}`:'승리';say(t);toast(t,2500)}
+  await netBoard();
+}
+async function netDeck(pid){
+  const r=await net('/deck',{pid});if(r.err){toast(r.err,2500);return}
+  const d=r.snap,cells=d.eq.map((e,i)=>{if(!e)return'';const k=SLOTS[i],[tier,rar,N,sub]=e,ic=k==='weapon'||k==='offhand'?ICON[sub]:(ICON[k]||{})[sub];
+    return `<button class="cell" style="border-color:${RC[rar]};background:${RC[rar]}26">${ic||'?'}<i>${tier}</i>${N?`<u>+${N}</u>`:''}</button>`}).join('');
+  const can=NB&&NB.me.left>0&&NB.foes.some(f=>f.pid===r.pid),line=(a,b)=>`<div class="r"><span class="k">${a}</span><span>${b}</span></div>`,pet=d.pet&&PET[d.pet[0]];
+  netPop(`<b style="font-size:16px">${r.nick}</b>${r.bot?' <small class="m">AI</small>':''}<div class="m" style="margin:4px 0 10px">콜로세움 ${r.arank}위 · 탑 ${r.floor}층 · 전투력 ${fmt(r.cp)} · Lv ${d.lv}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${cells}</div>`+
+    line('무기 스킬',d.sk.map(skName).filter(Boolean).join(' · ')||'없음')+line('동료',pet?`${pet[0]} Lv ${d.pet[1]}`:'없음')+line('환생',d.rb+'회')+
+    `<div class="pbtn" style="margin-top:12px"><button data-a="popClose">닫기</button>${can?`<button data-a="netFight" data-k="${r.pid}">도전</button>`:''}</div>`);
+}
+function rankCard(){
+  if(!G.net.id)return `<div class="card s-a"><h4>랭킹</h4><div class="r"><span class="k">콜로세움 · 등반 순위<br><span class="m">다른 사람 장비와 겨룸</span></span><button data-a="netOpen">참가</button></div></div>`;
+  const seg=`<div class="btns"><button data-a="rkSeg" data-k="a" class="${rkSeg==='a'?'on':''}" style="flex:1">콜로세움</button><button data-a="rkSeg" data-k="t" class="${rkSeg==='t'?'on':''}" style="flex:1">등반</button></div>`;
+  const quit=`<div class="r"><span class="k m">닉네임 ${G.net.nick}</span><button data-a="netQuit">탈퇴</button></div>`;
+  if(!NB)return `<div class="card s-a"><h4>랭킹</h4>${seg}<div class="m">${netMsg||'불러오는 중…'}</div><div class="btns"><button data-a="netReload">다시 시도</button></div>${quit}</div>`;
+  const me=NB.me,got=G.arena.claim===dayKey(),deck=r=>`<button data-a="netDeck" data-k="${r.pid}">장비</button>`;
+  const row=(r,i,sub,btn)=>`<div class="r"><span class="k">${titleTag(i===1?(rkSeg==='a'?'투사왕':'등반왕'):i<4?'상위 3':'')} <b${r.pid===me.pid?' style="color:var(--acc)"':''}>${i}위 ${r.nick}</b>${r.bot?' <small class="m">AI</small>':''}<br><span class="m">${sub}</span></span><span style="display:flex;gap:5px">${btn}</span></div>`;
+  let h;
+  if(rkSeg==='a'){
+    const sub=r=>`전투력 ${fmt(r.cp)}`;
+    h=`<div class="r"><span class="k">내 순위 <b>${me.arank}위</b><br><span class="m">남은 도전 ${me.left}/${ARENA_N} · 이기면 순위를 뺏음</span></span><button data-a="arenaGet" ${!got&&me.arank<=100?'class="on"':'disabled style="opacity:.4"'}>일일 보상</button></div>`+
+      (NB.foes.length?`<div class="k">도전 상대</div>`+NB.foes.map(r=>row(r,r.arank,sub(r),deck(r)+`<button data-a="netFight" data-k="${r.pid}" ${me.left>0?'':'disabled style="opacity:.4"'}>도전</button>`)).join(''):'')+
+      `<div class="k">상위 5</div>`+NB.atop.map(r=>row(r,r.arank,sub(r),deck(r))).join('')+
+      (NB.log.length?`<div class="k">방어 기록</div>`+NB.log.map(l=>`<div class="m">${l.who} 도전 · ${l.win?`패배 (${l.rank}위로)`:'방어 성공'}</div>`).join(''):'');
+  }else{
+    const sub=r=>`${r.floor}층 · 전투력 ${fmt(r.cp)}`,mine=NB.ttop.some(r=>r.pid===me.pid);
+    h=`<div class="r"><span class="k">내 순위 <b>${me.trank?me.trank+'위':'기록 없음'}</b><br><span class="m">${me.floor}층 · 동률은 먼저 도달한 순</span></span><button data-a="twGo">등반</button></div>`+
+      NB.ttop.map((r,i)=>row(r,i+1,sub(r),deck(r))).join('')+(!mine&&me.trank?row(me,me.trank,sub(me),deck(me)):'');
+  }
+  return `<div class="card s-a"><h4>랭킹</h4>${seg}${h}${quit}</div>`;
+}
+// 콜로세움 상대가 고른 스킬을 AI 동작으로. B=예고 장판, near/away=이동, H=즉시 타격, amp=공격력 증가
+const PVSK={
+  spin:(m,c)=>c.B(m.x,m.y,60,.7,1.4),smash:(m,c)=>c.B(player.x,player.y,26,.5,1.8,{stun:1}),leap:(m,c)=>{c.B(player.x,player.y,55,.9,1.2,{stun:1});c.near()},
+  pierce:(m,c)=>c.B(player.x,player.y,22,.7,2.2),rapid:m=>m.rage=4,back:(m,c)=>{c.away();c.B(player.x,player.y,30,.8,1.2)},
+  fire:(m,c)=>c.B(player.x,player.y,70,1.2,2.4),frost:(m,c)=>c.B(player.x,player.y,65,1.1,1,{stun:.8}),frostzone:(m,c)=>c.B(player.x,player.y,90,.8,.6,{stun:.4}),
+  cleave:(m,c)=>c.B(player.x,player.y,45,.7,1.5),rage:m=>m.rage=5,crush:(m,c)=>c.B(player.x,player.y,28,.7,2.4,{stun:.5}),
+  stab:(m,c)=>{c.near();c.H(1.8)},flurry:(m,c)=>{c.H(.7);c.H(.7);c.H(.7)},shadow:(m,c)=>{c.near();c.H(1.2);m.rage=3},
+  guard:m=>m.bar=m.barM=m.max*.12,kiai:(m,c)=>c.amp(6,1.25),aim:(m,c)=>c.amp(6,1.25),trap:(m,c)=>c.B(player.x,player.y,45,.9,.8,{stun:.6}),
+  focus:(m,c)=>c.amp(6,1.35),barrier:m=>m.bar=m.barM=m.max*.15,thirst:m=>m.drain=6,roar:(m,c)=>c.B(m.x,m.y,80,.6,.6,{stun:1}),
+  expose:(m,c)=>c.amp(5,1.35),smoke:(m,c)=>c.B(m.x,m.y,70,.5,.4,{stun:.6})
+};
+setInterval(netSync,60000);setTimeout(netSync,5000);
 function qTick(){dailyTick();arenaTick();weekTick();gdTick();seTick();achTick();renderQ()}
 
 // ================= 저장 =================
