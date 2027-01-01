@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v6.8</title>
+<title>스몰 알비온 v6.9</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -1127,7 +1127,7 @@ function onKill(m){
   if(!m.dop&&(m.boss||Math.random()<bookP)){const n=1;for(let i=0;i<n;i++){const f=pick(BKEYS),r=rollW(m.boss?BKW.boss:(BKW[S.zone]||BKW['위험']));addBook(f,r,1);say(`숙련서 획득: ${MKN[f]} ${RAR[r]}`);lootAdd(`숙련서 ${MKN[f]} ${RAR[r]}`,RC[r],1)}}
   if(m.dop){T.dopW=(T.dopW||0)+1;say(`★ ${m.tpl.n} 격퇴! 골드 +${fmt(gold)}`);dropAt=m;dopLoot();dropAt=null;dopCd=DOP.cd;dopEnd()}
   else if(m.boss){hz=hz.filter(h=>!h.bs);T.bossK++;G.bossKills++;G.cnt.boss++;G.shard+=(zi+1)*(wd('shard')?2:1);if(zi)relicRoll(zi===2?.02:.008);if(Math.random()<[.05,.12,.2][zi])accDrop(rollW([60,28,10,2]));say(`★ ${m.tpl.n} 처치! 골드 +${fmt(gold)}`);
-    if(S.zone==='극위험'){G.bclr[S.ftier]=1;if(!unlockChk()&&S.ftier>=G.unlocked&&G.unlocked<MAXT)say(`${G.unlocked+1}티어는 Lv ${TREQ[G.unlocked+1]}에 열립니다`)}   // 극위험 보스 처치 + 레벨
+    if(S.zone==='극위험'){G.bclr[S.ftier]=1;unlockChk()}   // 극위험 보스 처치 = 다음 티어
     G.bossAt[S.zone+S.ftier]=G.pt+S.bossCd;bossRef=null;player.dare=false}
   else if(m.elite)say(`정예 ${m.tpl.n} 처치 +${fmt(gold)}G`);
   if(S.zone==='극위험'&&!m.minion&&!m.dop&&!m.boss&&!inBoss()&&!dop.on&&!(dop.warn>0)&&dopCd<=0){
@@ -2299,8 +2299,7 @@ let pressT=0,upT=0;document.addEventListener('pointerdown',()=>{clearTimeout(upT
 const unpress=()=>{clearTimeout(upT);upT=setTimeout(()=>{pressing=false},400)};/* v3.62 아이폰은 click이 손 뗀 뒤에 옴 */['pointerup','pointercancel','touchend','touchcancel','blur','pagehide','visibilitychange'].forEach(ev=>(ev==='blur'?window:document).addEventListener(ev,unpress));   // 아이폰이 손가락 뗌을 놓쳐도 해제
 
 // ================= v4.0 장기 콘텐츠: 티어 조건·업적·도감·일일 임무·심연의 탑 =================
-const TREQ=[0,1,10,20,32,45,55,62,68,75,83,91,97];   // 티어별 개방 레벨 (극위험 보스 처치 + 레벨)
-function unlockChk(){let up=0;while(G.unlocked<MAXT&&G.bclr[G.unlocked]&&G.lv>=TREQ[G.unlocked+1]){G.unlocked++;up=1;say(`★ ${G.unlocked}티어 개방`)}if(up){dirty.shop=1;renderZone()}return up}
+function unlockChk(){let up=0;while(G.unlocked<MAXT&&G.bclr[G.unlocked]){G.unlocked++;up=1;say(`★ ${G.unlocked}티어 개방`)}if(up){dirty.shop=1;renderZone()}return up}
 const colKey=it=>(it.slot==='weapon'?it.fam:it.slot==='offhand'?it.off:it.mat+'_'+it.slot)+':'+it.rar;
 const colAdd=it=>{G.col[colKey(it)]=1};
 const colScan=()=>{for(const sl of SLOTS)if(G.eq[sl])colAdd(G.eq[sl]);G.inv.forEach(colAdd)};
@@ -2671,7 +2670,7 @@ function renderQ(force){
 const INTRO=[
   ['자동 사냥','앱을 꺼도 사냥은 계속됩니다.<br><b>붉은 구역</b>일수록 강하고 보상이 큽니다.'],
   ['장비와 성장','<b>장비</b> 탭에서 강화합니다.<br>7강부터는 실패 시 사라질 수 있습니다.'],
-  ['목표','<b>극위험 보스</b> 처치 + 레벨 달성 = 다음 티어']
+  ['목표','<b>극위험 보스</b> 처치 = 다음 티어']
 ];
 function introPop(i){
   const p=INTRO[i];if(!p){G.seenUI.intro=1;closePop();save();return}
