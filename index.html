@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v7.4</title>
+<title>스몰 알비온 v7.5</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -2317,7 +2317,7 @@ const ACT={
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='SELECT')return;const f=ACT[t.dataset.a];if(f&&!/^(ewGo|crGo|mistGo|sndTog|noop|gEnh)$/.test(t.dataset.a))snd('button');if(f)try{f(t.dataset.k,t)}catch(err){console.error(err);toast('오류: '+err.message,8000)}});
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='ftier'){if(!window.__nogate&&S.zone!=='안전'&&cpCalc().total<zReq(S.zone,+t.value))say(`⚠ 전투력 ${fmt(cpCalc().total)} / 권장 ${fmt(zReq(S.zone,+t.value))} (${t.value}티어 ${S.zone}존)`);twEnd('티어 변경');S.ftier=Math.min(+t.value,DEV?MAXT:G.unlocked);if(S.ftier>G.unlocked)G.unlocked=S.ftier;G.rg=2;resetStat();resetField();renderAll()}
+  if(t.id==='ftier'){if(!window.__nogate&&S.zone!=='안전'&&cpCalc().total<zReq(S.zone,+t.value))say(`⚠ 전투력 ${fmt(cpCalc().total)} / 권장 ${fmt(zReq(S.zone,+t.value))} (${t.value}티어 ${S.zone}존)`);twEnd('티어 변경');S.ftier=Math.min(+t.value,DEV?MAXT:G.unlocked);S.zone='안전';if(S.ftier>G.unlocked)G.unlocked=S.ftier;G.rg=2;resetStat();resetField();renderAll()}
   else if(t.dataset&&t.dataset.a==='allN'&&t.value!==''){SLOTS.forEach(s=>setN(G.eq[s],+t.value));t.value='';syncHp();renderAll()}
   else if(t.dataset&&t.dataset.a==='allRar'&&t.value!==''){SLOTS.forEach(s=>{G.eq[s].rar=+t.value;rollOpts(G.eq[s]);rollSks(G.eq[s])});t.value='';syncHp();renderAll()}
   else if(t.dataset&&t.dataset.a==='shopMat'){shopMat=t.value;renderShop()}});
@@ -2382,8 +2382,8 @@ const WK_N=3,WK=[[200,10],[700,10],[2000,20],[5000,20],[12000,40]];   // [90초 
 const weekKey=()=>Math.floor((Date.now()/864e5+3)/7);
 function weekTick(k){k=k||weekKey();if(G.week.k!==k)G.week={k,try:0,best:0,got:0}}
 // ================= 검은 땅: 강한 몹·보물상자·제단·우두머리, 다른 모험가(AI)와 쟁탈. 탈출해야 획득 =================
-const BL_N=3,BL_T=180,BL_TIER=4,BL_RIV=3,BL_CHEST=8,BL_NAMES=['떠돌이','용병','사냥꾼','방랑기사','약탈자','추적자'];
-const blLeft=()=>BL_N-((G.daily&&G.daily.black)||0);
+const BL_SEC=600,BL_MIN=120,BL_TIER=4,BL_RIV=3,BL_CHEST=8,BL_NAMES=['떠돌이','용병','사냥꾼','방랑기사','약탈자','추적자'];
+const blLeft=()=>Math.max(0,BL_SEC-Math.ceil((G.daily&&G.daily.bsec)||0)),mmss=v=>`${v/60|0}:${String(v%60).padStart(2,'0')}`;
 const blHome=k=>{S.zone=k.home.zone;S.ftier=k.home.ftier;renderZone()};
 function blFoes(list){
   const L=list.filter(f=>f&&f.snap&&f.snap.dps>0).slice(0,BL_RIV),me=netSnap();
@@ -2398,7 +2398,7 @@ function blGear(f){
 async function blackGo(){
   if(tw||dop.on||dop.warn>0||netBusy){toast('지금은 입장할 수 없습니다',2000);return}
   if(G.unlocked<BL_TIER){toast(`${BL_TIER}티어 개방 후 입장`,2000);return}
-  if(blLeft()<=0){toast('오늘 입장 횟수를 다 썼습니다',2000);return}
+  if(blLeft()<30){toast('오늘 검은 땅 시간을 다 썼습니다',2000);return}
   netBusy=1;const r=await net('/ghosts',{id:G.net.id||''});netBusy=0;
   if(tw||dop.on||dop.warn>0)return;
   chStart('black',{seed:Math.random(),foes:blFoes(r.list||[]),bag:{gold:0,items:[]},home:{zone:S.zone,ftier:S.ftier},out:0,leaving:0});
@@ -2440,6 +2440,8 @@ function blackKill(m){
 function blackStep(dt){
   if(!tw||tw.kind!=='black')return;
   const k=tw.k,near=(p,r)=>Math.hypot(player.x-p.x,player.y-p.y)<r;
+  k.el+=dt;if(k.el>BL_MIN)G.daily.bsec=(G.daily.bsec||0)+dt;
+  if(!k.warned&&tw.t<=30){k.warned=1;say('검은 땅 30초 남음 · 탈출하지 않으면 모두 잃습니다');toast('30초 남음 · 탈출구로 이동하세요',4000)}
   for(const a of k.altars)if(!a.used&&near(a,34)){a.used=1;player.hp=player.max;player.ampV=.3;player.ampT=30;snd('level');say('제단: 체력 회복 · 30초간 공격 +30%')}
   if(joy.on)k.leaving=0;
   if(k.leaving&&near(k.exit,30)){player.moveTo=null;player.hold=1}
@@ -2465,10 +2467,10 @@ function chStart(kind,k){
   if(kind==='rog'){if(!rogLeft()){say('오늘 탐험을 다 했습니다');return}G.daily.rog=(G.daily.rog||0)+1;k={f:1,buff:{},base:null,offer:null,wait:0}}
   if(kind==='mist')k={f:1,bag:{n:0,scrap:0,gold:0,items:[]},base:null,offer:0,wait:0};
   if(kind==='dg'){if(dgLeft(k)<=0){say('오늘 입장 횟수를 다 썼습니다');return}G.se.dg++;G.daily.dg=G.daily.dg||{};G.daily.dg[k]=(G.daily.dg[k]||0)+1}
-  if(kind==='black')G.daily.black=(G.daily.black||0)+1;
+  if(kind==='black'){k.left=blLeft();k.el=0;G.daily.bsec=(G.daily.bsec||0)+Math.min(BL_MIN,k.left)}
   if(kind==='week'){weekTick();if(G.week.try>=WK_N){say('이번 주 도전을 다 썼습니다');return}G.week.try++}
   if(kind==='awk'&&(!G.bclr[k]||awkNext(k)>AWK_MAX))return;
-  tw={kind,k,t:kind==='black'?BL_T:kind==='tw'||kind==='week'?90:60,next:0};if(kind==='black'){S.zone='극위험';S.ftier=G.unlocked;renderZone()}resetField();setTab('battle');say(chName()+' 도전');
+  tw={kind,k,t:kind==='black'?k.left:kind==='tw'||kind==='week'?90:60,next:0};if(kind==='black'){S.zone='극위험';S.ftier=G.unlocked;renderZone()}resetField();setTab('battle');say(chName()+' 도전');
 }
 const twStart=()=>chStart('tw');
 function twSpawn(){
@@ -2764,7 +2766,7 @@ function renderQ(force){
   <div class="card s-q"><h4>오늘의 임무</h4><div class="k">오늘 보너스: ${WD[wdNow].n}</div>${q}<div class="m">전부 받으면 영웅 장비 · 출석 ${G.daily.days}일</div></div>
   ${gdCard()}
   ${rogCard()}
-  <div class="card s-c"><h4>검은 땅 · ${blLeft()}/${BL_N}</h4><div class="r"><span class="k">강한 몹·보물상자·우두머리<br><span class="m">다른 모험가(AI)와 쟁탈 · 탈출해야 획득</span></span><button data-a="blackGo" ${blLeft()>0&&G.unlocked>=BL_TIER?'':'disabled style="opacity:.4"'}>${G.unlocked<BL_TIER?BL_TIER+'티어부터':'입장'}</button></div></div>
+  <div class="card s-c"><h4>검은 땅 · 남은 ${mmss(blLeft())}</h4><div class="r"><span class="k">강한 몹·보물상자·우두머리<br><span class="m">다른 모험가(AI)와 쟁탈 · 탈출해야 획득 · 하루 ${BL_SEC/60}분 (한 번에 최소 ${BL_MIN/60}분 차감)</span></span><button data-a="blackGo" ${blLeft()>=30&&G.unlocked>=BL_TIER?'':'disabled style="opacity:.4"'}>${G.unlocked<BL_TIER?BL_TIER+'티어부터':'입장'}</button></div></div>
   <div class="card s-c"><h4>일일 던전</h4>${dg}<div class="m">60초 · 하루 ${DG_N}회</div></div>
   <div class="card s-c"><h4>주간 보스 · 남은 도전 ${WK_N-G.week.try}</h4><div class="m">최고 ${fmt(G.week.best)}${nx?` · 다음 보상 ${fmt(nx[0])} → 조각 ${nx[1]}`:' · 보상 모두 받음'}</div><div class="btns"><button data-a="wkGo">도전</button></div></div>
   <div class="card s-c"><h4>보스 조각 ${fmt(G.shard)}</h4><details><summary>확정 제작 (${G.unlocked}티어, 착용 중인 종류)</summary>${sc}</details><div class="m">보스 처치로 획득</div></div>
