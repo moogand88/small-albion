@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v7.5</title>
+<title>스몰 알비온 v7.6</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -2246,7 +2246,7 @@ function buildCtrl(){
 // ================= 동작 =================
 const afterChange=()=>{syncHp();renderChar();renderEq();renderShop()};
 const ACT={
-  zone(k){if(dop.on||dop.warn>0){say('침입자전 중에는 이동할 수 없습니다');return}if(!window.__nogate){const need=zReq(k),cp=cpCalc().total;if(cp<need){if(!(zWarn&&zWarn.k===k&&Date.now()-zWarn.t<6000)){zWarn={k,t:Date.now()};say(`⚠ 전투력 ${fmt(cp)} / 권장 ${fmt(need)} — 한 번 더 누르면 입장합니다`);renderZone();return}}}zWarn=null;twEnd('구역 이동');G.rg=2;S.zone=k;resetField();renderZone();renderShop()},
+  zone(k){if(dop.on||dop.warn>0){say('침입자전 중에는 이동할 수 없습니다');return}if(!window.__nogate){const need=zReq(k),cp=cpCalc().total;if(cp<need){if(!(zWarn&&zWarn.k===k&&Date.now()-zWarn.t<6000)){zWarn={k,t:Date.now()};say(`⚠ 전투력 ${fmt(cp)} / 권장 ${fmt(need)} — 한 번 더 누르면 입장합니다`);renderZone();return}}}zWarn=null;if(blWarn())return;twEnd('구역 이동');G.rg=2;S.zone=k;resetField();renderZone();renderShop()},
   man(){if(!S.man){S.man=true;S.semi=false}else if(!S.semi)S.semi=true;else{S.man=false;S.semi=false}player.blkArm=false;player.moveTo=null;player.pin=null;document.body.classList.toggle('man',S.man);G.seenUI.v365man=1;manLbl();joy.on=false},
   inv(){
     if(dop.on||dop.warn>0){say('침입자전 중에는 바꿀 수 없습니다');return}
@@ -2261,7 +2261,7 @@ const ACT={
   fold(k){qOpen[k]=!qOpen[k];renderQ(1)},skOpen(k){skOpen[k]=!skOpen[k];renderEq()},
   qGet(k){qClaim(k)},qSub(k){if(G.lv<QLOCK[k]&&!G.rb){say(`Lv ${QLOCK[k]}에 열립니다`);return}qSub=k;G.seenUI['n_'+k]=1;renderQ(1);if(k==='a')netTab()},netOpen(){netJoinOpen()},netJoin(){netJoin()},netQuit(){netQuit()},netReload(){netTab()},rkSeg(k){rkSeg=k;renderQ(1)},netDeck(k){netDeck(+k)},netFight(k){netFight(+k)},smelt(k){smelt(+k)},wardMake(){wardCraft()},wardTog(){G.useWard=G.useWard?0:1;metaDone()},tal(k){talUp(k)},talReset(){talReset()},accOn(k){accEquip(+k)},accMerge(){accMerge()},hatch(){hatch()},petFeed(k){feedPet(k)},petEvo(k){petEvo(k)},claimAll(){claimAll()},rogGo(){chStart('rog')},rogPick(k){rogPick(k)},gdGet(){gdClaim();metaDone()},seGet(){seClaim();metaDone()},chatOpen(){chatShow(true)},chatClose(){chatShow(false)},todo(k){if(k==='st'){setTab('battle');const c=el('pChar');if(c.scrollIntoView)c.scrollIntoView()}else ACT.qSub(k)},gacha(k){gacha(+k)},estUp(k){estUp(k)},estGet(){estClaim()},rivalGo(k){rivalGo(+k)},capt(k){captSet(k)},starUp(k){starUp(k)},inherit(k){inherit(k)},sock(k){sockTog(k)},arenaGo(){arenaGo()},arenaGet(){arenaClaim()},hbuy(k){honorBuy(+k)},codeOut(){codeOut()},codeIn(){codeFight()},petOn(k){if(onTrip(k)){say('원정 중입니다');return}G.pet.on=k;metaDone()},trip(k){const a=k.split(':');tripStart(a[0],+a[1])},tripGet(k){tripClaim(k)},rebirth(){rebirth()},twGo(){chStart('tw')},dgGo(k){chStart('dg',k)},wkGo(){chStart('week')},awkGo(k){chStart('awk',+k)},sCraft(k){const a=k.split(':');shardCraft(a[0],+a[1])},intro(k){introPop(+k)},
   spd(k){if(dop.on||dop.warn>0)return;S.speed=+k;document.querySelectorAll('[data-a=spd]').forEach(b=>b.classList.toggle('on',+b.dataset.k===S.speed))},
-  retreat(){if(tw){const k=tw.k;if(tw.kind==='black'&&k.bag.items.length&&!(Date.now()-k.warn<6000)){k.warn=Date.now();toast(`후퇴하면 가방 ${k.bag.items.length}개를 잃습니다 · 한 번 더`,3000);return}twEnd('나감');return}if(dop.on||dop.warn>0){say('침입자전 중에는 후퇴할 수 없습니다');return}G.rg=2;mobs=[];hz=[];bossRef=null;camps.forEach(c=>{c.m=null;c.t=rnd(0,3)});raid.warn=0;raid.t=0;player.x=player.px=MAP.start.x;player.y=player.py=MAP.start.y;player.rg=2;player.dare=false;player.tgt=null;player.pin=null;player.moveTo=null;player.stun=0;say('후퇴: 진영 초기화')},
+  retreat(){if(tw){if(!blWarn())twEnd('나감');return}if(dop.on||dop.warn>0){say('침입자전 중에는 후퇴할 수 없습니다');return}G.rg=2;mobs=[];hz=[];bossRef=null;camps.forEach(c=>{c.m=null;c.t=rnd(0,3)});raid.warn=0;raid.t=0;player.x=player.px=MAP.start.x;player.y=player.py=MAP.start.y;player.rg=2;player.dare=false;player.tgt=null;player.pin=null;player.moveTo=null;player.stun=0;say('후퇴: 진영 초기화')},
   boss(){spawnBoss()},potion(){usePotion(false)},clean(){useClean()},buff(k){useBuff(G.qs.buff[+k])},useBuff(k){useBuff(k);renderPot()},ask(){skwOpen()},skwCast(k){skwCast(k)},pickE(k){const a=k.split(':');G.eq[a[0]].pick=+a[1];renderEq()},craft(k){craft(k)},qsHp(k){G.qs.hp=k;renderPot()},potAt(k){S.potAt=+k;renderPot()},potKind(k){G.qs.kind=k;renderPot()},qsBuff(k){const a=k.split(':');G.qs.buff[+a[1]]=a[0];renderPot()},
   matAdd(){for(const k in G.mats)G.mats[k]+=20;renderPot()},potAll(){for(const id of Object.keys(POT))addPot(POT[id].k==='hp'?id+'#'+S.ftier:id,5);renderPot();renderShop()},resetStat(){resetStat();resetField()},
   enh(k){say(SLOT[k].n+' '+enhance(G.eq[k]));afterChange()},
@@ -2317,7 +2317,7 @@ const ACT={
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.tagName==='SELECT')return;const f=ACT[t.dataset.a];if(f&&!/^(ewGo|crGo|mistGo|sndTog|noop|gEnh)$/.test(t.dataset.a))snd('button');if(f)try{f(t.dataset.k,t)}catch(err){console.error(err);toast('오류: '+err.message,8000)}});
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='ftier'){if(!window.__nogate&&S.zone!=='안전'&&cpCalc().total<zReq(S.zone,+t.value))say(`⚠ 전투력 ${fmt(cpCalc().total)} / 권장 ${fmt(zReq(S.zone,+t.value))} (${t.value}티어 ${S.zone}존)`);twEnd('티어 변경');S.ftier=Math.min(+t.value,DEV?MAXT:G.unlocked);S.zone='안전';if(S.ftier>G.unlocked)G.unlocked=S.ftier;G.rg=2;resetStat();resetField();renderAll()}
+  if(t.id==='ftier'){if(!window.__nogate&&S.zone!=='안전'&&cpCalc().total<zReq(S.zone,+t.value))say(`⚠ 전투력 ${fmt(cpCalc().total)} / 권장 ${fmt(zReq(S.zone,+t.value))} (${t.value}티어 ${S.zone}존)`);if(blWarn()){renderZone();return}twEnd('티어 변경');S.ftier=Math.min(+t.value,DEV?MAXT:G.unlocked);S.zone='안전';if(S.ftier>G.unlocked)G.unlocked=S.ftier;G.rg=2;resetStat();resetField();renderAll()}
   else if(t.dataset&&t.dataset.a==='allN'&&t.value!==''){SLOTS.forEach(s=>setN(G.eq[s],+t.value));t.value='';syncHp();renderAll()}
   else if(t.dataset&&t.dataset.a==='allRar'&&t.value!==''){SLOTS.forEach(s=>{G.eq[s].rar=+t.value;rollOpts(G.eq[s]);rollSks(G.eq[s])});t.value='';syncHp();renderAll()}
   else if(t.dataset&&t.dataset.a==='shopMat'){shopMat=t.value;renderShop()}});
@@ -2437,6 +2437,7 @@ function blackKill(m){
   else if(m.rv){const g=blGear(m.foe);if(g)b.items.push(g);for(let i=0;i<m.got;i++)item(u,CW);gold(3000);say(`⚔ ${m.tpl.n} 격파 · 장비 약탈`)}
   else{gold(60);if(Math.random()<(m.elite?.3:.04))item(u,m.elite?[0,0,70,24,6]:[0,60,32,8])}
 }
+function blWarn(){if(!tw||tw.kind!=='black'||!tw.k.bag.items.length||Date.now()-tw.k.warn<6000)return false;tw.k.warn=Date.now();toast(`검은 땅을 나가면 가방 ${tw.k.bag.items.length}개를 잃습니다 · 한 번 더`,3000);return true}
 function blackStep(dt){
   if(!tw||tw.kind!=='black')return;
   const k=tw.k,near=(p,r)=>Math.hypot(player.x-p.x,player.y-p.y)<r;
@@ -2463,7 +2464,7 @@ function blackDraw(){
 const chName=()=>tw.kind==='tw'?`심연의 탑 ${G.tw.best+1}층`:tw.kind==='dg'?DG[tw.k][0]:tw.kind==='awk'?`${tw.k}티어 각성 ${awkNext(tw.k)}단계`:tw.kind==='pvp'?tw.k.n:tw.kind==='rog'?`탐험 ${tw.k.f}층`:tw.kind==='mist'?`안개 ${tw.k.f}번째 방`:tw.kind==='black'?'검은 땅':'주간 보스';
 function chStart(kind,k){
   if(dop.on||dop.warn>0){say('침입자전 중에는 도전할 수 없습니다');return}
-  if(tw)twEnd('다른 도전');
+  if(blWarn())return;if(tw)twEnd('다른 도전');
   if(kind==='rog'){if(!rogLeft()){say('오늘 탐험을 다 했습니다');return}G.daily.rog=(G.daily.rog||0)+1;k={f:1,buff:{},base:null,offer:null,wait:0}}
   if(kind==='mist')k={f:1,bag:{n:0,scrap:0,gold:0,items:[]},base:null,offer:0,wait:0};
   if(kind==='dg'){if(dgLeft(k)<=0){say('오늘 입장 횟수를 다 썼습니다');return}G.se.dg++;G.daily.dg=G.daily.dg||{};G.daily.dg[k]=(G.daily.dg[k]||0)+1}
@@ -2643,7 +2644,7 @@ function arenaTick(){const k=dayKey(),a=G.arena;if(a.day!==k){a.day=k;a.used=0}}
 const arenaFoe=(j=1)=>{const r=Math.max(1,G.arena.rank-j);return{rank:r,cp:arenaCp(r),n:`${r}위 ${rivalName(r)}`,fam:Object.keys(FAM)[r%Object.keys(FAM).length]}};
 function arenaGo(j=1){
   arenaTick();if(G.arena.rank<=1){say('1위입니다');return}if(G.arena.used>=ARENA_N){say('오늘 도전을 다 썼습니다');return}
-  G.arena.used++;G.se.pv++;chStart('pvp',arenaFoe(j));
+  if(blWarn())return;G.arena.used++;G.se.pv++;chStart('pvp',arenaFoe(j));
 }
 function pvpWin(o){
   if(o.net){netResult(o,true);return}
@@ -3013,7 +3014,7 @@ async function netQuit(){
 }
 async function netFight(pid){
   if(dop.on||dop.warn>0){toast('침입자전 중에는 도전할 수 없습니다',2000);return}
-  if(netBusy)return;netBusy=1;if(tw)twEnd('다른 도전');
+  if(netBusy||blWarn())return;netBusy=1;if(tw)twEnd('다른 도전');
   const r=await net('/fight',{id:G.net.id,pid});netBusy=0;
   if(r.err){toast(r.err,2500);netBoard();return}
   G.arena.used=ARENA_N-r.left;G.se.pv++;closePop();
