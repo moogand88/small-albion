@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v7.8</title>
+<title>스몰 알비온 v7.9</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -2283,7 +2283,7 @@ const ACT={
   bkIn(){const c=el('bkTa').value.trim();if(!c){say('저장 코드를 칸에 붙여넣으세요');return}let raw,d;try{raw=decodeURIComponent(escape(atob(c)));d=JSON.parse(raw)}catch(e){say('저장 코드가 올바르지 않습니다');return}if(!d||!d.G||!d.G.eq||!d.G.eq.helm){say('저장 코드가 올바르지 않습니다');return}if(!confirm('현재 진행을 이 저장 코드로 덮어씁니다. 진행할까요?'))return;offRun=1;localStorage.setItem('smallAlbion5',raw);location.reload()},ewOpen(k){ewOpen(k)},ewClose(){ewClose()},ewGo(k){ewRun(k)},ewFix(){ewRun('fix')},sndTog(){G.snd=G.snd===0?1:0;sndLbl();if(G.snd){try{sndCtx().resume()}catch(e){}snd('drop')}},ewTog(){G.ewFx=G.ewFx===0?1:0;ewBody()},ewReroll(){if(EW.slot){ACT.reroll(EW.slot);ewBody()}},
   invOpen(k){openPop(+k)},bulkOn(){bulk={set:new Set(),to:6,warn:0,sure:0,last:''};renderInv()},bulkOff(){bulk=null;renderInv()},bulkTo(k){bulk.to=+k;bulk.warn=0;bulk.sure=0;bulk.last='';renderInv()},bulkTog(k){const id=+k;bulk.set.has(id)?bulk.set.delete(id):bulk.set.add(id);bulk.warn=0;bulk.sure=0;renderInv()},bulkAll(){const a=G.inv.every(x=>bulk.set.has(x.id));bulk.set=new Set(a?[]:G.inv.map(x=>x.id));bulk.warn=0;bulk.sure=0;renderInv()},bulkRun(){bulkRun()},popClose(){closePop()},noop(){},msSel(k){mpSel(k)},mz(k){const w=el('mapw');mpZoom(MP.s*+k,w.clientWidth/2,w.clientHeight/2)},
   popEquip(k){const i=G.inv.findIndex(x=>x.id===+k);closePop();if(i>=0)ACT.equip(i)},popSell(k){const i=G.inv.findIndex(x=>x.id===+k);if(i>=0)ACT.sell(i);closePop()},
-  equip(k){const it=G.inv[+k];if(it.tier>G.unlocked+1&&!DEV){toast(`${it.tier-1}티어 개방 후 착용 가능`,2500);return}G.eqd=1;const cur=G.eq[it.slot],a=cpCalc().total,sa=charSnap();G.inv.splice(+k,1,cur);G.eq[it.slot]=it;syncHp();renderAll();equipPop(a,sa)},
+  equip(k){const it=G.inv[+k];G.eqd=1;const cur=G.eq[it.slot],a=cpCalc().total,sa=charSnap();G.inv.splice(+k,1,cur);G.eq[it.slot]=it;syncHp();renderAll();equipPop(a,sa)},
   sell(k){const it=G.inv[+k];if(!it)return;G.gold+=sellPrice(it);G.inv.splice(+k,1);renderInv();renderShop()},
   sellR(k){const r=+k,L=sellList(r);if(!L.length){say(`판매할 ${RAR[r]} 장비 없음 (+5 이상·착용 중 제외)`);return}
     if(!(sellArm.r===r&&Date.now()-sellArm.t<6000)){sellArm={r,t:Date.now()};say(`⚠ ${RAR[r]} ${L.length}개 판매 ${fmt(L.reduce((a,it)=>a+sellPrice(it),0))}G — 6초 안에 한 번 더 누르면 판매`);renderInv();setTimeout(renderInv,6100);return}
@@ -2628,7 +2628,7 @@ const grade=it=>it.tier*10+it.rar;
 function heir(sl){const c=G.eq[sl];if(c.N<2)return null;return G.inv.filter(i=>i.slot===sl&&sameKind(i,c)&&grade(i)>grade(c)&&i.N<c.N-1).sort((a,b)=>grade(b)-grade(a))[0]||null}
 const heirCost=it=>({g:enhCost(it)*30,d:100});
 function inherit(sl){
-  const old=G.eq[sl],it=heir(sl);if(!it)return;if(it.tier>G.unlocked+1&&!DEV){toast(`${it.tier-1}티어 개방 후 착용 가능`,2500);return}const c=heirCost(it);
+  const old=G.eq[sl],it=heir(sl);if(!it)return;const c=heirCost(it);
   if(G.gold<c.g||G.mats.dust<c.d){say(`계승 비용 부족 (골드 ${fmt(c.g)} · 가루 ${c.d})`);return}
   if(!confirm(`${itemName(old)} → ${itemName(it)}\n강화 +${old.N-1} (1단계 감소), 기존 장비 소멸. 계승할까요?`))return;
   G.gold-=c.g;G.mats.dust-=c.d;it.N=old.N-1;it.rolls=old.rolls.slice(0,it.N+1);it.star=old.star||0;
