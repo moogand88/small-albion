@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v6.7</title>
+<title>스몰 알비온 v6.8</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -435,10 +435,10 @@ const OPT={
 };
 const POOL={weapon:['aspd','ignDef','goldPct','cdr','stunPlus','bossDmg','eliteDmg','lifesteal','dropPct'],
   armor:['hpPct','defPct','moveSpd','potEff','potCdr','dmgReduce','destroyRes','goldPct','dropPct','stunRes','sealRes','zoneRes','lifesteal'],   // 보조 장비용(옛 풀)
-  cloth:['skPwr','cdr','stunPlus','hpPct','lifesteal','goldPct','dropPct'],
-  leather:['critP','critDmg','aspd','moveSpd','lifesteal','goldPct','dropPct'],
+  cloth:['skPwr','bossDmg','cdr','stunPlus','hpPct','lifesteal','goldPct','dropPct'],
+  leather:['critP','ignDef','critDmg','aspd','moveSpd','lifesteal','goldPct','dropPct'],
   plate:['hpPct','defPct','dmgReduce','stunRes','sealRes','zoneRes','destroyRes','lifesteal']};
-const RAR=['일반','고급','희귀','영웅','전설','신화'];   // 신화(v3.55): 9티어 이상 극위험 보스만 드랍(MYTH_P), 옵션 5줄·스킬 3개·스킬 Lv+1
+const RAR=['일반','고급','희귀','영웅','전설','신화'];   // 신화(v3.55): 9티어 이상 극위험 보스만 드랍(MYTH_P), 옵션 7줄·스킬 3개·스킬 Lv+1
 const RARW=[[85,14,1,0,0],[62,29,8,.9,.1],[52,33,12,2.7,.3]];                       // 구역별 등급 확률
 const RARB=[0,0,45,40,15];                                                // 극위험 보스
 const ZONES={
@@ -648,9 +648,11 @@ const el=id=>document.getElementById(id);
 let uid=1;
 // ---- v5.8 서브옵션: 값 범위 확대, 품질 D~S, 가격 반영
 const SUB_LO=.5,SUB_HI=1.8,GRN=['D','C','B','A','S'];
-const subVal=(k,q)=>{const o=OPT[k],p=Math.pow(10,o[3]);return Math.round((o[1]*SUB_LO+(o[2]*SUB_HI-o[1]*SUB_LO)*q)*p)/p};
+const subVal=(k,q,m=1)=>{const o=OPT[k],p=Math.pow(10,o[3]);return Math.round((o[1]*SUB_LO+(o[2]*SUB_HI-o[1]*SUB_LO)*q)*m*p)/p};
+const OPTN=[0,1,2,3,5,7],RMUL=[1,.6,.8,1,1.35,1.9];   // 등급별 옵션 줄 수 · 수치 배율(영웅 = 1). 옵션의 m에 배율을 남겨 품질 등급 계산에 씀
+const mkOpt=(k,q,rar)=>({k,v:subVal(k,q,RMUL[rar]),m:RMUL[rar]});
 const subEx=rar=>Math.max(1.1,2.2-.25*rar);   // 난수^지수: 높은 값일수록 드묾
-const subQ=o=>{const d=OPT[o.k];return Math.max(0,Math.min(1,(o.v-d[1]*SUB_LO)/(d[2]*SUB_HI-d[1]*SUB_LO)))};
+const subQ=o=>{const d=OPT[o.k];return Math.max(0,Math.min(1,(o.v/(o.m||1)-d[1]*SUB_LO)/(d[2]*SUB_HI-d[1]*SUB_LO)))};
 const subG=o=>{const q=subQ(o);return q>=.9?4:q>=.7?3:q>=.45?2:q>=.2?1:0};
 const itemQ=it=>it.opts&&it.opts.length?it.opts.reduce((a,o)=>a+subQ(o),0)/it.opts.length:0;
 const itemG=it=>{const q=itemQ(it);return q>=.75?4:q>=.6?3:q>=.45?2:q>=.3?1:0};
@@ -660,19 +662,24 @@ const qTxt=it=>it.opts.length?`품질 ${Math.round(itemQ(it)*100)} ${grB(itemG(i
 function rollOpts(it,keep){
   const held=keep>=0?it.opts[keep]:null;
   it.opts=[];const pool=POOL[it.slot==='weapon'?'weapon':it.mat||'armor'].filter(k=>!held||k!==held.k);
-  for(let i=0;i<it.rar;i++){
+  for(let i=0;i<OPTN[it.rar];i++){
     if(held&&i===keep){it.opts.push(held);continue}
     if(!pool.length)break;
     const k=pool.splice(Math.random()*pool.length|0,1)[0];
-    it.opts.push({k,v:subVal(k,Math.pow(Math.random(),subEx(it.rar)))});
+    it.opts.push(mkOpt(k,Math.pow(Math.random(),subEx(it.rar)),it.rar));
   }
-  it.q2=1;
+  it.q2=1;it.q3=1;
 }
 function subMig(){   // 옛 옵션 값: 같은 백분위를 새 범위로 한 번만 옮김
   const L=[...Object.values(G.eq),...G.inv];if(G.mk)for(const e of G.mk.list.concat(G.mk.mine))L.push(e.it);
   for(const it of L){if(!it||it.q2||!it.opts)continue;
     for(const o of it.opts){const d=OPT[o.k];if(!d)continue;const u=Math.pow(Math.max(0,Math.min(1,(o.v-d[1])/(d[2]-d[1]))),1+.3*it.rar);o.v=subVal(o.k,Math.pow(u,subEx(it.rar)))}
     it.q2=1}
+  for(const it of L){if(!it||it.q3||!it.opts)continue;const R=it.rar;
+    for(const o of it.opts)if(!o.m){const p=Math.pow(10,OPT[o.k][3]);o.m=RMUL[R];o.v=Math.round(o.v*o.m*p)/p}
+    const pool=POOL[it.slot==='weapon'?'weapon':it.mat||'armor'].filter(k=>!it.opts.some(o=>o.k===k));
+    while(it.opts.length<OPTN[R]&&pool.length)it.opts.push(mkOpt(pool.splice(Math.random()*pool.length|0,1)[0],Math.pow(Math.random(),subEx(R)),R));
+    it.q3=1}
 }
 function mkItem(slot,tier,o){
   o=o||{};const it={id:uid++,slot,tier,N:0,rolls:[],tries:0,burn:0,pick:0,rar:o.rar||0,opts:[]};
@@ -2955,10 +2962,10 @@ const crRarW=lv=>[0,50-lv,35,13+lv*.6,2+lv*.15];
 function mkCraft(){
   const c=G.cr,t=G.unlocked,lv=crLv();
   const it=mkItem(c.slot,t,{rar:wpick(crRarW(lv)),fam:c.fam,mat:c.mat,off:c.off});
-  const fl=lv*.015,roll=k=>({k,v:subVal(k,fl+(1-fl)*Math.pow(Math.random(),subEx(it.rar)))});
+  const fl=lv*.015,roll=k=>mkOpt(k,fl+(1-fl)*Math.pow(Math.random(),subEx(it.rar)),it.rar);
   const pool=POOL[it.slot==='weapon'?'weapon':it.mat||'armor'].slice(),cat=pool.includes(c.cat)?c.cat:'';
   it.opts=[];
-  for(let i=0;i<it.rar&&pool.length;i++){const k=i===0&&cat?cat:pool[Math.random()*pool.length|0];pool.splice(pool.indexOf(k),1);it.opts.push(roll(k))}
+  for(let i=0;i<OPTN[it.rar]&&pool.length;i++){const k=i===0&&cat?cat:pool[Math.random()*pool.length|0];pool.splice(pool.indexOf(k),1);it.opts.push(roll(k))}
   return it;
 }
 function craftEq(){
