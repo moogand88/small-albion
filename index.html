@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v7.2</title>
+<title>스몰 알비온 v7.3</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -2003,20 +2003,23 @@ function eqPick(k){
 const invSorted=()=>G.inv.slice().sort((x,y)=>y.rar-x.rar||y.tier-x.tier||y.N-x.N||y.id-x.id);
 // ================= 일괄 강화: 인벤토리에서 고른 장비를 목표 단계까지 =================
 let bulk=null;
-const bulkList=()=>G.inv.filter(x=>bulk.set.has(x.id)&&x.N<bulk.to).sort((a,b)=>a.N-b.N);
+const bulkList=()=>G.inv.filter(x=>bulk.set.has(x.id)&&x.N<(bulk.to||MAXN)).sort((a,b)=>a.N-b.N);
+const bulkRisk=L=>bulk.to>6||(!bulk.to&&L.some(x=>x.N>=6));
 function bulkCost(it,to){let alive=1,g=0;for(let n=it.N+1;n<=to;n++){const[sc,ev]=enhP(n);g+=alive*enhCost(Object.assign({},it,{N:n-1}))/(sc+ev);alive*=sc/(sc+ev)}return g}
 function bulkBar(){
-  const L=bulkList(),g=L.reduce((a,it)=>a+bulkCost(it,bulk.to),0);
-  return `<div class="btns">${[3,6,9].map(t=>`<button data-a="bulkTo" data-k="${t}" class="${bulk.to===t?'on':''}">+${t}까지</button>`).join('')}<button data-a="bulkAll">전체 선택</button><button data-a="bulkOff">취소</button></div>`
-    +`<div class="m">강화할 장비를 누르세요 · 선택 ${L.length}개 · 예상 골드 ${fmt(Math.round(g))} / 보유 ${fmt(G.gold)}</div>`
-    +(bulk.to>6?`<div class="m dn">+7부터 증발 위험 · 보호 주문서 ${G.useWard?G.ward+'장 자동 사용':'사용 안 함'}</div>`:'')
-    +`<div class="btns" style="margin-bottom:10px"><button data-a="bulkRun" class="on" ${L.length?'':'disabled style="opacity:.4"'}>${L.length}개 강화</button></div>`;
+  const L=bulkList(),g=L.reduce((a,it)=>a+(bulk.to?bulkCost(it,bulk.to):enhCost(it)),0);
+  return `<div class="btns">${[0,3,6,9].map(t=>`<button data-a="bulkTo" data-k="${t}" class="${bulk.to===t?'on':''}">${t?'+'+t+'까지':'1강씩'}</button>`).join('')}<button data-a="bulkAll">전체 선택</button><button data-a="bulkOff">취소</button></div>`
+    +`<div class="m">강화할 장비를 누르세요 · 선택 ${L.length}개 · ${bulk.to?'예상':'1회'} 골드 ${fmt(Math.round(g))} / 보유 ${fmt(G.gold)}</div>`
+    +(bulkRisk(L)?`<div class="m dn">+7부터 증발 위험 · 보호 주문서 ${G.useWard?G.ward+'장 자동 사용':'사용 안 함'}</div>`:'')
+    +`<div class="btns" style="margin-bottom:10px"><button data-a="bulkRun" class="on" ${L.length?'':'disabled style="opacity:.4"'}>${L.length}개 ${bulk.to?'강화':'+1 강화'}</button></div>`+(bulk.last?`<div class="m" style="margin-bottom:8px">직전: ${bulk.last}</div>`:'');
 }
 function bulkRun(){
   if(dop.on||dop.warn>0){toast('침입자전 중에는 강화할 수 없습니다',2000);return}
   const L=bulkList();if(!L.length)return;
-  if(bulk.to>6&&!(Date.now()-bulk.warn<6000)){bulk.warn=Date.now();toast('+7부터 장비가 사라질 수 있습니다 · 한 번 더',3000);return}
+  if(bulkRisk(L)&&!bulk.sure){if(!(Date.now()-bulk.warn<6000)){bulk.warn=Date.now();toast('+7부터 장비가 사라질 수 있습니다 · 한 번 더',3000);return}bulk.sure=1}
   const g0=G.gold,w0=G.ward;let ok=0,burn=0,out=false;
+  if(!bulk.to){for(const it of L){const r=enhance(it);if(r.startsWith('골드')){out=true;break}if(r.startsWith('성공'))ok++;else if(r.startsWith('증발'))burn++}
+    bulk.last=`성공 ${ok} · 유지 ${L.length-ok-burn} · 증발 ${burn} · 골드 ${fmt(g0-G.gold)}`+(out?' · 골드 부족':'');afterChange();renderInv();return}
   for(const it of L){
     while(it.N<bulk.to){const r=enhance(it);if(r.startsWith('골드')){out=true;break}if(r.startsWith('증발')){burn++;break}}
     if(out)break;if(it.N>=bulk.to)ok++;
@@ -2060,7 +2063,7 @@ function popHtmlInv(it){
   let ch=`<div><span class="k">초당 공격</span><br>${fmt(x.dps)} → ${fmt(y.dps)}${pct(y.dps,x.dps)}</div><div><span class="k">방어</span><br>${fmt(x.def)} → ${fmt(y.def)}${pct(y.def,x.def)}</div><div><span class="k">최대 HP</span><br>${fmt(x.hp)} → ${fmt(y.hp)}${pct(y.hp,x.hp)}</div>`;
   let n=3;for(const k in OPT){if(Math.abs(y[k]-x[k])>=.05){ch+=`<div><span class="k">${OPT[k][0]} 합</span><br>${x[k].toFixed(1)}% → ${y[k].toFixed(1)}%${dlt(y[k],x[k])}</div>`;n++}}
   if(n%2)ch+='<div></div>';
-  return `<div class="cg hd">${hCell(it,'선택 아이템')}${hCell(cur,'착용 중')}</div><div class="sec">능력치</div><div class="cg">${rows}</div><div class="sec">옵션</div><div class="cg"><div>${optCol(it.opts,cur.opts,1)}</div><div>${optCol(cur.opts,it.opts,0)}</div></div><div class="sec">스킬 (3택1 · 탭하면 설명)</div><div class="cg"><div>${skCol(it)}</div><div>${skCol(cur)}</div></div><div class="sec">장착 시 캐릭터 변화</div><div class="cg">${ch}</div><div class="sec">강화 +${it.N}</div><div class="m">다음 ${nxtTxt(it)}</div><div class="btns"><button data-a="ewOpen" data-k="i${it.id}">강화창</button></div>${recTxt(it,'fixInv',it.id)}${mkListHtml(it)}<div class="pbtn"><button data-a="popEquip" data-k="${it.id}">장착</button><button data-a="popSell" data-k="${it.id}">판매 ${fmt(sellPrice(it))}G</button><button data-a="popClose">닫기</button></div>`;
+  return `<div class="cg hd">${hCell(it,'선택 아이템')}${hCell(cur,'착용 중')}</div><div class="sec">능력치</div><div class="cg">${rows}</div><div class="sec">옵션</div><div class="cg"><div>${optCol(it.opts,cur.opts,1)}</div><div>${optCol(cur.opts,it.opts,0)}</div></div><div class="sec">스킬 (3택1 · 탭하면 설명)</div><div class="cg"><div>${skCol(it)}</div><div>${skCol(cur)}</div></div><div class="sec">장착 시 캐릭터 변화</div><div class="cg">${ch}</div><div class="sec">강화 +${it.N}</div><div class="m">다음 ${nxtTxt(it)}</div><div class="btns"><button data-a="ewOpen" data-k="i${it.id}">강화창</button></div>${recTxt(it,'fixInv',it.id)}${mkListHtml(it)}<div class="pbtn" style="grid-template-columns:repeat(4,1fr)"><button data-a="popEquip" data-k="${it.id}">장착</button><button data-a="ewOpen" data-k="i${it.id}">강화</button><button data-a="popSell" data-k="${it.id}">판매 ${fmt(sellPrice(it))}G</button><button data-a="popClose">닫기</button></div>`;
 }
 function openPop(id){const it=G.inv.find(x=>x.id===id);if(!it)return;el('popc').style.borderColor=RC[it.rar];el('popc').innerHTML=popHtml(it);el('popc').scrollTop=0;el('pop').classList.add('on')}
 let skwOn=false;
@@ -2277,7 +2280,7 @@ const ACT={
   owClose(){el('ow').classList.remove('on')},
   bkOut(){save();const ta=el('bkTa');try{ta.value=btoa(unescape(encodeURIComponent(localStorage.getItem('smallAlbion5'))))}catch(e){say('내보내기 실패');return}ta.focus();ta.select();let ok=0;try{navigator.clipboard.writeText(ta.value).then(()=>say('저장 코드를 복사했습니다 ('+ta.value.length+'자)'),()=>say('복사 실패: 칸의 글자를 직접 복사하세요'));ok=1}catch(e){}if(!ok)say('칸의 글자를 직접 복사하세요')},
   bkIn(){const c=el('bkTa').value.trim();if(!c){say('저장 코드를 칸에 붙여넣으세요');return}let raw,d;try{raw=decodeURIComponent(escape(atob(c)));d=JSON.parse(raw)}catch(e){say('저장 코드가 올바르지 않습니다');return}if(!d||!d.G||!d.G.eq||!d.G.eq.helm){say('저장 코드가 올바르지 않습니다');return}if(!confirm('현재 진행을 이 저장 코드로 덮어씁니다. 진행할까요?'))return;offRun=1;localStorage.setItem('smallAlbion5',raw);location.reload()},ewOpen(k){ewOpen(k)},ewClose(){ewClose()},ewGo(k){ewRun(k)},ewFix(){ewRun('fix')},sndTog(){G.snd=G.snd===0?1:0;sndLbl();if(G.snd){try{sndCtx().resume()}catch(e){}snd('drop')}},ewTog(){G.ewFx=G.ewFx===0?1:0;ewBody()},ewReroll(){if(EW.slot){ACT.reroll(EW.slot);ewBody()}},
-  invOpen(k){openPop(+k)},bulkOn(){bulk={set:new Set(),to:6,warn:0};renderInv()},bulkOff(){bulk=null;renderInv()},bulkTo(k){bulk.to=+k;bulk.warn=0;renderInv()},bulkTog(k){const id=+k;bulk.set.has(id)?bulk.set.delete(id):bulk.set.add(id);bulk.warn=0;renderInv()},bulkAll(){const a=G.inv.every(x=>bulk.set.has(x.id));bulk.set=new Set(a?[]:G.inv.map(x=>x.id));bulk.warn=0;renderInv()},bulkRun(){bulkRun()},popClose(){closePop()},noop(){},msSel(k){mpSel(k)},mz(k){const w=el('mapw');mpZoom(MP.s*+k,w.clientWidth/2,w.clientHeight/2)},
+  invOpen(k){openPop(+k)},bulkOn(){bulk={set:new Set(),to:6,warn:0,sure:0,last:''};renderInv()},bulkOff(){bulk=null;renderInv()},bulkTo(k){bulk.to=+k;bulk.warn=0;bulk.sure=0;bulk.last='';renderInv()},bulkTog(k){const id=+k;bulk.set.has(id)?bulk.set.delete(id):bulk.set.add(id);bulk.warn=0;bulk.sure=0;renderInv()},bulkAll(){const a=G.inv.every(x=>bulk.set.has(x.id));bulk.set=new Set(a?[]:G.inv.map(x=>x.id));bulk.warn=0;bulk.sure=0;renderInv()},bulkRun(){bulkRun()},popClose(){closePop()},noop(){},msSel(k){mpSel(k)},mz(k){const w=el('mapw');mpZoom(MP.s*+k,w.clientWidth/2,w.clientHeight/2)},
   popEquip(k){const i=G.inv.findIndex(x=>x.id===+k);closePop();if(i>=0)ACT.equip(i)},popSell(k){const i=G.inv.findIndex(x=>x.id===+k);if(i>=0)ACT.sell(i);closePop()},
   equip(k){const it=G.inv[+k];if(it.tier>G.unlocked+1&&!DEV){toast(`${it.tier-1}티어 개방 후 착용 가능`,2500);return}G.eqd=1;const cur=G.eq[it.slot],a=cpCalc().total,sa=charSnap();G.inv.splice(+k,1,cur);G.eq[it.slot]=it;syncHp();renderAll();equipPop(a,sa)},
   sell(k){const it=G.inv[+k];if(!it)return;G.gold+=sellPrice(it);G.inv.splice(+k,1);renderInv();renderShop()},
