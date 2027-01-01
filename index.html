@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v7.3</title>
+<title>스몰 알비온 v7.4</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -3272,7 +3272,7 @@ function goalTap(){
 let topH='';
 function updTop(){
   const p=Math.min(100,G.xp/xpNeed()*100);
-  const h=`<span class="lv">Lv ${G.lv}</span><span class="xpw"><i><b style="width:${p.toFixed(1)}%"></b></i>경험치 ${Math.floor(p)}%</span><span class="tv">${fmt(cpCalc().total)}<small>전투력</small></span><span class="tv">${fmt(G.gold)}<small>골드</small></span>`;
+  const h=`<span class="lv">Lv ${G.lv}</span><span class="xpw"><i><b style="width:${p.toFixed(1)}%"></b></i>경험치 ${(Math.floor(p*100)/100).toFixed(2)}%</span><span class="tv">${fmt(cpCalc().total)}<small>전투력</small></span><span class="tv">${fmt(G.gold)}<small>골드</small></span>`;
   if(h!==topH){topH=h;el('top').innerHTML=h}
   const b=el('nav').querySelector&&el('nav').querySelector('[data-k=q]');
   const n=claims().length;if(b)b.classList.toggle('dot',n>0);const c=el('claim');if(c){const t=n?'받기 '+n:'';if(c.textContent!==t)c.textContent=t}
