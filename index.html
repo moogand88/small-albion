@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v6.6</title>
+<title>스몰 알비온 v6.7</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -270,9 +270,11 @@ const FAM={sword:{n:'검',atk:1,as:1,range:30,melee:1},bow:{n:'활',atk:.8,as:1.
 const KIND={helm:{cloth:'두건',leather:'가죽 모자',plate:'철 투구'},body:{cloth:'로브',leather:'가죽 갑옷',plate:'판금 갑옷'},pants:{cloth:'천 바지',leather:'가죽 바지',plate:'판금 각반'},boots:{cloth:'천 신발',leather:'가죽 장화',plate:'철 군화'},gloves:{cloth:'천 장갑',leather:'가죽 장갑',plate:'판금 건틀릿'}};
 const ICON={sword:'⚔️',bow:'🏹',staff:'🔮',axe:'🪓',dagger:'🗡️',shield:'🛡️',lamp:'🏮',book:'📖',helm:{cloth:'🧕',leather:'🤠',plate:'⛑️'},body:{cloth:'👘',leather:'🧥',plate:'🥋'},pants:{cloth:'🩳',leather:'👖',plate:'🦵'},boots:{cloth:'🩴',leather:'👢',plate:'🥾'},gloves:{cloth:'🧤',leather:'🥊',plate:'✊'}};
 const RC=['#9aa3af','#6fd36f','#6fb4ff','#d78bff','#ffa94d','#ff5c8a'];
-const MAT={cloth:{n:'천',def:.6,hp:.7,col:'#b8a0d8'},leather:{n:'가죽',def:1,hp:1,col:'#a87a4a'},plate:{n:'판금',def:1.3,hp:1.3,col:'#a0a8b8'}};   // v3.53: 천=스킬 딜러(방어·체력 최저)·가죽=치명·속도·판금=탱커
+const MAT={cloth:{n:'천',def:.6,hp:.7,col:'#b8a0d8'},leather:{n:'가죽',def:1.15,hp:1.15,col:'#a87a4a'},plate:{n:'판금',def:1.3,hp:1.3,col:'#a0a8b8'}};   // v3.53: 천=스킬 딜러(방어·체력 최저)·가죽=치명·속도·판금=탱커
 const OFF={shield:{n:'방패'},lamp:{n:'램프'},book:{n:'서적'}};
 const SLOT={weapon:{n:'무기',w:1},helm:{n:'투구',w:.3,sh:.2},body:{n:'몸통',w:.45,sh:.35},pants:{n:'바지',w:.3,sh:.2},boots:{n:'신발',w:.2,sh:.1},gloves:{n:'장갑',w:.2,sh:.15},offhand:{n:'보조',w:.35}};
+const INNATE={cloth:{skPwr:30,cdr:6},leather:{critP:8,critDmg:20,aspd:6}};   // 재질 기본옵션: 5부위 합(+0 기준), 부위 비중대로 나눔, 강화 단계당 +5%. 판금은 방어·체력이 특성
+const innate=(it,k)=>it&&it.mat&&INNATE[it.mat]&&INNATE[it.mat][k]?INNATE[it.mat][k]*SLOT[it.slot].sh*(1+.05*it.N):0;
 const SLOTS=Object.keys(SLOT),ARM=['helm','body','pants','boots','gloves'];
 const SK={
  sword:[{id:'spin',n:'회전 베기',cd:6,d:'주변 광역 피해 + 강한 밀림'},{id:'smash',n:'강타',cd:5,d:'단일 대상 큰 피해 + 기절 1초'},{id:'leap',n:'도약 강타',cd:10,d:'대상에게 도약, 주변 기절 1초'}],
@@ -751,7 +753,7 @@ function setHtml(){const si=setInfo();
   return '<div style="margin-top:6px">'+si.info.map(o=>{const S0=SETB[o.m];return `<div class="k">${S0.n} ${o.n}/5 · 숙련 합 ${o.M.toFixed(0)} · 평균 Lv ${o.avg.toFixed(0)} → 효과 ×${o.sc.toFixed(2)}</div>`+S0.e.map(([need,b])=>`<div class="m" style="${o.n>=need?'color:#2aa22c':'opacity:.6'}">${need}부위 · ${Object.keys(b).map(k=>OPT[k][0]+' +'+(b[k]*o.sc).toFixed(1)+'%').join(', ')}</div>`).join('')+SETMS.map((L,i)=>`<div class="m" style="${o.mi>i?'color:#2aa22c':'opacity:.6'}">숙련 평균 Lv ${L} · ${Object.keys(S0.ms[i]).map(k=>OPT[k][0]+' +'+S0.ms[i][k]+'%').join(', ')}</div>`).join('')}).join('')+'</div>'}
 function bn(k){
   let s=0;
-  for(const sl of SLOTS){const it=G.eq[sl];if(!it)continue;for(const o of it.opts)if(o.k===k)s+=o.v}
+  for(const sl of SLOTS){const it=G.eq[sl];if(!it)continue;s+=innate(it,k);for(const o of it.opts)if(o.k===k)s+=o.v}
   for(const it of gearList())for(const o of it.opts)if(o.k===k)s+=o.v;
   const of=G.eq.offhand;
   if(of){const om=msOff();if(of.off==='shield'&&k==='dmgReduce')s+=(3+.4*of.N)*om;if(of.off==='lamp'&&k==='aspd')s+=(3+.5*of.N)*om;if(of.off==='book'&&k==='cdr')s+=(5+of.N)*om}
@@ -1913,7 +1915,7 @@ function itemVal(it){
   if(it.slot==='weapon')return `공격 ${fmt(weaponAtk())} · 공속 ${atkSpeed().toFixed(2)} · 사거리 ${FAM[it.fam].range}`;
   if(it.slot==='offhand')return it.off==='shield'?`받는 피해 −${(3+.4*it.N).toFixed(1)}%`:it.off==='lamp'?`공속 +${(3+.5*it.N).toFixed(1)}%`:`스킬 쿨 −${5+it.N}%`;
   const D=SLOT[it.slot].sh*S.D0*BASE(effTier(it))*(1+(F[it.N]+rollSum(it)*ROLL)*S.armRate)*MAT[it.mat].def,Hh=SLOT[it.slot].sh*S.HP*BASE(effTier(it))*(1+(F[it.N]+rollSum(it)*ROLL)*S.hpRate)*MAT[it.mat].hp;
-  return `방어 기여 ${fmt(D)} · HP 기여 ${fmt(Hh)}`;
+  return `방어 기여 ${fmt(D)} · HP 기여 ${fmt(Hh)}`+Object.keys(INNATE[it.mat]||{}).map(k=>` · ${OPT[k][0]} +${innate(it,k).toFixed(1)}%`).join('');
 }
 const skOpen={};
 const skRow=(g,label,body,canPick)=>`<div class="skrow"><span><em>${label}</em>${body}</span>${canPick?`<button data-a="skOpen" data-k="${g}">${skOpen[g]?'닫기':'변경'}</button>`:''}</div>`;
@@ -2016,7 +2018,7 @@ function popHtmlInv(it){
   if(it.slot==='weapon'){const A=wAtk(it),B=wAtk(cur),fa=FAM[it.fam],fb=FAM[cur.fam];
     rows=rowS('공격',fmt(A)+pct(A,B),fmt(B))+rowS('공속',fa.as+pct(fa.as,fb.as),fb.as)+rowS('기본 초당',fmt(A*fa.as)+pct(A*fa.as,B*fb.as),fmt(B*fb.as))+rowS('사거리',fa.range+pct(fa.range,fb.range),fb.range)}
   else if(it.slot==='offhand'){const same=it.off===cur.off;rows=rowS('효과',itemVal(it)+(same?pct(offNum(it),offNum(cur)):''),itemVal(cur))}
-  else{const a=aVals(it),c=aVals(cur);rows=rowS('방어 기여',fmt(a.D)+pct(a.D,c.D),fmt(c.D))+rowS('HP 기여',fmt(a.H)+pct(a.H,c.H),fmt(c.H))}
+  else{const a=aVals(it),c=aVals(cur);rows=rowS('방어 기여',fmt(a.D)+pct(a.D,c.D),fmt(c.D))+rowS('HP 기여',fmt(a.H)+pct(a.H,c.H),fmt(c.H))+Object.keys(Object.assign({},INNATE[it.mat],INNATE[cur.mat])).map(k=>rowS(OPT[k][0],'+'+innate(it,k).toFixed(1)+'%'+dlt(innate(it,k),innate(cur,k),'%'),'+'+innate(cur,k).toFixed(1)+'%')).join('')}
   const[x,y]=simSwap(it);
   let ch=`<div><span class="k">초당 공격</span><br>${fmt(x.dps)} → ${fmt(y.dps)}${pct(y.dps,x.dps)}</div><div><span class="k">방어</span><br>${fmt(x.def)} → ${fmt(y.def)}${pct(y.def,x.def)}</div><div><span class="k">최대 HP</span><br>${fmt(x.hp)} → ${fmt(y.hp)}${pct(y.hp,x.hp)}</div>`;
   let n=3;for(const k in OPT){if(Math.abs(y[k]-x[k])>=.05){ch+=`<div><span class="k">${OPT[k][0]} 합</span><br>${x[k].toFixed(1)}% → ${y[k].toFixed(1)}%${dlt(y[k],x[k])}</div>`;n++}}
