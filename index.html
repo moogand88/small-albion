@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v7.6</title>
+<title>스몰 알비온 v7.7</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -418,7 +418,8 @@ const skMan=()=>S.man&&!S.semi;   /* v3.65 수동: 액티브 스킬도 직접 */
 function eskStep(dt,force){skCtx++;try{return eskStep0(dt,force)}finally{skCtx--}}
 function eskStep0(dt,force){
   const E=player.ecd;
-  for(const k of['wallT','regenT','inv','exposeT','drainT','hasteT','oathT','sprintT','ampT','critT','skpT'])player[k]-=dt;
+  for(const k of['wallT','regenT','inv','exposeT','drainT','hasteT','oathT','sprintT','ampT','critT','skpT','hitT'])player[k]-=dt;
+  if(player.hitT>0&&player.hp>0&&player.hp<player.max)player.hp=Math.min(player.max,player.hp+player.max*Math.min(S.lsCap,bn('lifesteal'))/100/S.lsDiv*dt);
   if(player.regenT>0)player.hp=Math.min(player.max,player.hp+player.max*player.regenRate*dt);
   for(const sl of ESLOTS)E[sl]-=dt;
   const c=eskCtx();
@@ -603,7 +604,7 @@ const TH=[{tint:'',edge:'#4a5366',amb:null,deco:'grass'},
  {tint:'rgba(220,70,30,.28)',edge:'#b04020',amb:['rgba(255,120,60,.9)',8,-34,2],deco:'lava'},
  {tint:'rgba(200,40,170,.28)',edge:'#a02890',amb:['rgba(255,140,230,.7)',6,-8,2.8],deco:'void'}];
 const S={zone:'안전',ftier:1,AS:1,HP:300,D0:.5,armRate:.8,hpRate:.5,cap:.9,msStep:1,msCostMul:1,msBase:3000000,msRatio:1.5,msBook:80000,msBkCap:1,react:1,speed:1,
-  potAt:.4,potHealMul:1,potCdMul:1,buffMul:1,matMul:1,craftMul:1,potPrice:80,regenC:.001,regenCH:.00002,lsCap:5,costMul:3,goldMul:1,dropMul:1,bossCd:600,charmAuto:1,stunImm:2,resCap:.6,wbRef:6,wbCap:3,tapTime:4,tapHold:2,
+  potAt:.4,potHealMul:1,potCdMul:1,buffMul:1,matMul:1,craftMul:1,potPrice:80,regenC:.001,regenCH:.00002,lsCap:30,lsDiv:40,costMul:3,goldMul:1,dropMul:1,bossCd:600,charmAuto:1,stunImm:2,resCap:.6,wbRef:6,wbCap:3,tapTime:4,tapHold:2,
   aggro:80,link:70,leash:600,respawn:15,dashCd:8,man:false,semi:false,regen:.02,lvAtk:.005,lvHp:.005,
   stCap:80,stBonus:5,stEff:.1,stPts:3,critMul:1.5,critCap:50,mAcc:[0,5,10],mEva:[0,5,10],mCrit:[0,5,10],mTier:1,mEl:5,mBo:10};   // 스탯: 종당 상한 60·점당 0.1·레벨당 3점 / 판정: 몹 명중·회피·크리(구역별 %p, 티어·정예·보스 가산)
 const ts=t=>Math.pow(TSR,t-1), BASE=t=>50*ts(t);
@@ -987,7 +988,7 @@ function layoutCamps(){
 }
 function resetField(){
   const mh=maxHp(),blk=!!tw&&tw.kind==='black',key=blk?'black'+tw.k.seed:tw?'tw':S.zone+S.ftier;if(MAP.key!==key)genMap(key,!!tw&&!blk);
-  player={x:MAP.start.x,y:MAP.start.y,rg:2,dare:false,r:10,hp:mh,max:mh,cd:0,flash:0,pcd:0,skcd:3,rapid:0,tgt:null,tt:0,skip:null,face:0,stun:0,stunImm:0,seal:0,moveTo:null,pin:null,pinT:0,hold:0,ccd:0,sealImm:0,silence:0,shield:0,shieldT:0,ecd:{helm:0,body:0,pants:0,boots:0,gloves:0,offhand:0},wallT:0,wallV:.4,regenT:0,regenRate:.03,inv:0,exposeT:0,drainT:0,drainV:.06,hasteT:0,oathT:0,sprintT:0,comboN:0,ampT:0,ampV:0,skcd2:5,critT:0,critV:0,skpT:0,skpV:0,hitN:0};
+  player={x:MAP.start.x,y:MAP.start.y,rg:2,dare:false,r:10,hp:mh,max:mh,cd:0,flash:0,pcd:0,skcd:3,rapid:0,tgt:null,tt:0,skip:null,face:0,stun:0,stunImm:0,seal:0,moveTo:null,pin:null,pinT:0,hold:0,ccd:0,sealImm:0,silence:0,shield:0,shieldT:0,ecd:{helm:0,body:0,pants:0,boots:0,gloves:0,offhand:0},wallT:0,wallV:.4,regenT:0,regenRate:.03,inv:0,exposeT:0,drainT:0,drainV:.06,hitT:0,hasteT:0,oathT:0,sprintT:0,comboN:0,ampT:0,ampV:0,skcd2:5,critT:0,critV:0,skpT:0,skpV:0,hitN:0};
   dop.on=0;dop.warn=0;if(dopSpd){ACT.spd(dopSpd);dopSpd=0}
   mobs=[];fx=[];hz=[];GD=[];bossRef=null;fev=null;layoutCamps();
   if(blk)blackSetup();else if(tw){camps=[];player.x=WW/2+90;player.y=WH/2;player.rg=0;player.dare=true;twSpawn()}
@@ -1042,7 +1043,7 @@ function hitMob(m,dmg,o){
   if(m.bar>0){const a=Math.min(m.bar,dmg);m.bar-=a;dmg-=a}
   m.hp-=dmg;m.flash=.1;T.dealt.push([T.t,dmg]);snd(crit?'crit':'hit');
   aggroMob(m);
-  const ls=Math.min(S.lsCap,bn('lifesteal'))/100+(player.drainT>0?player.drainV:0);if(ls>0&&player.hp<player.max)player.hp=Math.min(player.max,player.hp+dmg*ls);
+  player.hitT=1.5;const ls=player.drainT>0?player.drainV:0;if(ls>0&&player.hp<player.max)player.hp=Math.min(player.max,player.hp+dmg*ls);
   fx.push({x:m.x,y:m.y-12-(m.boss?10:0),txt:fmt(dmg)+(crit?'!':''),t:0,col:crit?'#ffd24a':(o.col||'#fff')});
   const r=Math.min(1,dmg/m.max);
   const kbm=(o.kb==null?1:o.kb)*((m.boss||m.dop)?.2:m.elite?.6:1);
@@ -1909,7 +1910,7 @@ function renderChar(){renderMs();
   <tr><td>받는 피해 감소</td><td>${((1-dmgTakenMul())*100).toFixed(1)}%</td><td>방어 무시</td><td>${Math.min(60,bn('ignDef')).toFixed(1)}%</td></tr>
   <tr><td>골드 획득</td><td>+${bn('goldPct').toFixed(1)}%</td><td>드랍률</td><td>+${bn('dropPct').toFixed(1)}%</td></tr>
   <tr><td>보스 추가 피해</td><td>+${bn('bossDmg').toFixed(1)}%</td><td>정예 추가 피해</td><td>+${bn('eliteDmg').toFixed(1)}%</td></tr>
-  <tr><td>생명 흡수</td><td>${Math.min(S.lsCap,bn('lifesteal')).toFixed(1)}% (상한 ${S.lsCap}%)</td><td>기절 시간</td><td>+${bn('stunPlus').toFixed(0)}%</td></tr>
+  <tr><td>생명 흡수</td><td>${Math.min(S.lsCap,bn('lifesteal')).toFixed(1)}% (상한 ${S.lsCap}%)<br>공격 중 초당 HP ${(Math.min(S.lsCap,bn('lifesteal'))/S.lsDiv).toFixed(2)}%</td><td>기절 시간</td><td>+${bn('stunPlus').toFixed(0)}%</td></tr>
   <tr><td>물약 효율</td><td>+${bn('potEff').toFixed(0)}%</td><td>하락 방지</td><td>${Math.min(90,bn('destroyRes')).toFixed(0)}%</td></tr>
   <tr><td>기절 저항</td><td>${(resist('stunRes')*100).toFixed(0)}%</td><td>봉인 저항</td><td>${(resist('sealRes')*100).toFixed(0)}%</td></tr>
   <tr><td>장판 피해 감소</td><td>${(resist('zoneRes')*100).toFixed(0)}%</td><td>저항 상한</td><td>${(S.resCap*100).toFixed(0)}%</td></tr></table>`+setHtml()+statHtml();
