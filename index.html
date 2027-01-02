@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v8.9</title>
+<title>스몰 알비온 v9.0</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -103,6 +103,8 @@ body.t-shop.sub-mk #p_shop{display:none}
 #ewbar{display:flex;height:22px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:700;margin:8px 0 4px}#ewbar div{display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .ewc2{display:flex;justify-content:space-between;font-size:13px;margin:6px 0}
 .ewbt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.ewbt button{min-height:42px;font-size:14px}
+.ewm0{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;margin-top:8px}.ewm0 b{font-size:15px}
+.ewm{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0}.ewm button{min-height:40px;padding:0;font-size:13px;font-weight:700}.ewm button.on{background:var(--acc);color:#fff}
 .ewft{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;font-size:11px}
 #mapw{position:relative;height:min(46vh,360px);overflow:hidden;background:#eef1f6;border:1px solid var(--line);border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#mapw:active{cursor:grabbing}
 #mini{position:absolute;right:6px;top:6px;width:76px;height:76px;background:rgba(244,246,249,.92);border:1px solid #acb3c1;border-radius:6px;pointer-events:none}
@@ -745,7 +747,7 @@ const lockOn=it=>it.rar>1&&it.lk>=0&&it.lk<it.opts.length;
 const rerollCost=it=>Math.round(Math.max(buyPrice(it)*1.5*(1+it.rar),.5*Eval(it,it.N))*(lockOn(it)?2:1));   // 가치보다 싸면 재굴림 장사가 됨
 
 // ================= 상태 =================
-const G={gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buff:['bAtk','bXp']},buffs:{},charms:0,st:{a:0,h:0,d:0,i:0,l:0},stRs:0,books:{},msBk:{},ms:Object.fromEntries(MKEYS.map(k=>[k,[0,0,0,0,0]])),inv:[],eq:{},unlocked:1,bossAt:{},pt:0,bclr:{},cnt:{kill:0,boss:0,enh:0,maxN:0,tw:0},col:{},tw:{best:0},daily:{d:'',days:0,got:{},base:{},dg:{}},shard:0,awk:{},week:{k:0,try:0,best:0,got:0},pet:{own:{},on:'',egg:1,pc:{},ev:{}},exp:[],gobT:600,gem:{},sock:[],scrap:0,ward:0,ward2:0,useWard:1,tal:{},acc:[],aset:{ring:0,neck:0},arena:{rank:101,honor:0,day:'',used:0,claim:''},nick:'',relic:{},snd:1,mist:{n:0,t:600,open:0,d:'',c:0,best:0},cr:{xp:0,slot:'weapon',fam:'sword',mat:'leather',off:'shield',cat:''},relicPity:0,rb:0,achN:0,permP:0,rg:2,bossKills:0,lv:1,xp:0,invade:false,mdex:{},evT:240,capt:'',gd:{w:0,k:0,b:0,got:0},se:{m:0,k:0,b:0,dg:0,pv:0,got:0},rog:{best:0},net:{id:'',nick:'',arank:0,trank:0,old:101},ga:{e:0,l:0},est:{lv:{},t:0,fr:{}}};
+const G={stone:0,core:0,gold:300,pots:{'hpS#1':5},mats:{herb:0,ess:0,dust:0},qs:{hp:'hpS#1',buff:['bAtk','bXp']},buffs:{},charms:0,st:{a:0,h:0,d:0,i:0,l:0},stRs:0,books:{},msBk:{},ms:Object.fromEntries(MKEYS.map(k=>[k,[0,0,0,0,0]])),inv:[],eq:{},unlocked:1,bossAt:{},pt:0,bclr:{},cnt:{kill:0,boss:0,enh:0,maxN:0,tw:0},col:{},tw:{best:0},daily:{d:'',days:0,got:{},base:{},dg:{}},shard:0,awk:{},week:{k:0,try:0,best:0,got:0},pet:{own:{},on:'',egg:1,pc:{},ev:{}},exp:[],gobT:600,gem:{},sock:[],scrap:0,ward:0,ward2:0,useWard:1,tal:{},acc:[],aset:{ring:0,neck:0},arena:{rank:101,honor:0,day:'',used:0,claim:''},nick:'',relic:{},snd:1,mist:{n:0,t:600,open:0,d:'',c:0,best:0},cr:{xp:0,slot:'weapon',fam:'sword',mat:'leather',off:'shield',cat:''},relicPity:0,rb:0,achN:0,permP:0,rg:2,bossKills:0,lv:1,xp:0,invade:false,mdex:{},evT:240,capt:'',gd:{w:0,k:0,b:0,got:0},se:{m:0,k:0,b:0,dg:0,pv:0,got:0},rog:{best:0},net:{id:'',nick:'',arank:0,trank:0,old:101},ga:{e:0,l:0},est:{lv:{},t:0,fr:{}}};
 SLOTS.forEach(s=>G.eq[s]=starter(s));
 let T,player,mobs,fx,camps,bossRef,hz=[],raid={t:0,next:0,warn:0};const logs=[];
 // ---- 침입자(도플갱어): 극위험 + 침입 허용 ON일 때 킬마다 확률로 출현. OFF면 보스로 대체
@@ -831,12 +833,16 @@ function removeItem(it){const i=G.inv.indexOf(it);if(i>=0){G.inv.splice(i,1);ret
 const msEn=it=>Math.floor(msLv(mkey(it))/10)/100;   // 숙련 10레벨당 +1%p (최대 +5%p)
 const enhSc=it=>{const n=it.N+1,[sc,ev]=enhP(n);return n<=3?sc:Math.min(1-ev,sc+(it.pity||0)/100+msEn(it)+gfx('smith')/100)};   // 실패 누적 +1%p, 성공 시 0
 const noEnh=it=>!!GT[it.slot]&&!it.fx;   // 효과 없는 망토·부적은 강화할 것이 없음
+// 목업: 강화석을 넣은 비율 f만큼 성공률이 100%에 가까워지고 증발률이 줄어든다
+const matNeed=n=>n<=3?0:n<=6?10:n<=9?40:n<=12?150:600;
+function matPlan(it){const n=it.N+1,need=matNeed(n),core=n>=10;let put=0;if(need&&EW.open&&!(core&&!G.core))put=Math.min(G.stone,Math.round((EW.f||0)*need));return{need,put,core:core&&put>0,f:need?put/need:0}}
+function odds(it){const m=matPlan(it),s0=enhSc(it);return[s0+(1-s0)*m.f,enhP(it.N+1)[1]*(1-m.f),m]}
 function enhance(it){
   if(noEnh(it))return'효과 없는 장비';
   const n=it.N+1;if(n>MAXN)return'최대 단계';
   const cost=enhCost(it);if(G.gold<cost)return'골드 부족 ('+fmt(cost)+')';
   G.gold-=cost;it.tries++;
-  const ev=enhP(n)[1],sc=enhSc(it),r=Math.random();
+  const [sc,ev,mp]=odds(it),r=Math.random();G.stone-=mp.put;if(mp.core)G.core--;
   if(r<sc){it.pity=0;it.N=n;G.cnt.enh++;G.cnt.maxN=Math.max(G.cnt.maxN,n);if(n>=5)it.rolls[n]=Math.random()<.5?1:0;if(it.rec)while(it.rec.length&&it.rec[it.rec.length-1]<=n)it.rec.pop();return`성공 +${n}`+(n>=5?` (롤 ${it.rolls[n]})`:'')}
   if(r<sc+ev){const w=n<=9?'ward':n<=12?'ward2':'';if(w&&G.useWard&&G[w]>0){G[w]--;it.pity=(it.pity||0)+1;return'보호 주문서로 증발 방지 (유지)'}T.burned=(T.burned||0)+1;removeItem(it);return'증발! 아이템이 사라졌습니다'}
   if(n>3)it.pity=(it.pity||0)+1;return'실패 (유지)';
@@ -1138,6 +1144,7 @@ function genRar(zi,up,boss){
   const w=(boss&&zi===2)?RARB:RARW[Math.min(2,zi+(up?1:0))];let s=Math.random()*100;
   for(let i=0;i<5;i++){s-=w[i];if(s<=0)return i}return 0;
 }
+const STN={'안전':.005,'위험':.015,'극위험':.025};
 function onKill(m){
   if(m.tw){if(tw)twWin(m);return}
   if(tw&&tw.kind==='black'){blackKill(m);return}
@@ -1164,6 +1171,8 @@ function onKill(m){
   }
   if(Math.random()<.02*dm){addPot('hpS#'+S.ftier,1);lootAdd('물약 +1','#b0b8c4')}
   {const md=MATD[S.zone];for(const k in md){if(Math.random()<md[k]*S.matMul*(1+wd('mat')/100)*(m.boss||m.dop?5:m.elite?3:1)*dm){G.mats[k]++;dirty.pot=1;lootAdd(MATN[k]+' +1','#b0b8c4')}}}
+  if(m.boss){G.stone+=3*(zi+1);G.core+=zi+1;lootAdd('강화석 +'+3*(zi+1)+' · 보스 핵 +'+(zi+1),'#ff9a3c',1)}
+  else if(Math.random()<STN[S.zone]*dm*(m.elite?3:1)){G.stone++;lootAdd('강화석 +1','#7fd4ff')}
   const bookP=(z.bookP||0)*zr(ZDR)*(m.boss?20:m.elite?2:1)*dm*(1+wd('book')/100);
   if(!m.dop&&(m.boss||Math.random()<bookP)){const n=1;for(let i=0;i<n;i++){const f=pick(BKEYS),r=rollW(m.boss?BKW.boss:(BKW[S.zone]||BKW['위험']));addBook(f,r,1);say(`숙련서 획득: ${MKN[f]} ${RAR[r]}`);lootAdd(`숙련서 ${MKN[f]} ${RAR[r]}`,RC[r],1)}}
   if(m.dop){T.dopW=(T.dopW||0)+1;say(`★ ${m.tpl.n} 격퇴! 골드 +${fmt(gold)}`);dropAt=m;dopLoot();dropAt=null;dopCd=DOP.cd;dopEnd()}
@@ -1682,7 +1691,7 @@ const openD={hp:1,buff:1,craft:0};
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.od)openD[d.dataset.od]=d.open},true);
 const sub=(k,title,body)=>`<details class="sub" data-od="${k}" ${openD[k]?'open':''}><summary>${title}</summary>${body}</details>`;
 function renderPot(){
-  const m=G.mats;let h=`<div class="m">재료: 약초 ${m.herb} · 정수 ${m.ess} · 심연의 가루 ${m.dust}</div>`;
+  const m=G.mats;let h=`<div class="m">재료: 약초 ${m.herb} · 정수 ${m.ess} · 심연의 가루 ${m.dust} · 강화석 ${fmt(G.stone)} · 보스 핵 ${G.core}</div>`;
   {const kd=G.qs.kind||'auto';h+=sub('pset','자동 사용 설정',`<div class="m">자동 사용 HP</div><div class="btns">${[.2,.3,.4,.5,.6,.7].map(v=>`<button data-a="potAt" data-k="${v}" class="${Math.abs(S.potAt-v)<.01?'on':''}">${Math.round(v*100)}%</button>`).join('')}</div><div class="m" style="margin-top:6px">사용 종류</div><div class="btns">${[['auto','자동'],['S','소'],['M','중'],['L','대']].map(a=>`<button data-a="potKind" data-k="${a[0]}" class="${kd===a[0]?'on':''}">${a[1]}</button>`).join('')}</div><div class="m">없는 종류는 자동 대체</div>`)}
   let hp='';
   for(const k of hpKeys().sort()){const n=cntPot(k);if(!n&&G.qs.hp!==k)continue;const id=bid(k),P=POT[id],t=btier(k);
@@ -2200,7 +2209,7 @@ const ewLv=n=>n<=6?1:n<=9?2:3;
 function toast(t,ms){let e=el('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:12px;right:12px;top:6px;max-width:456px;margin:auto;z-index:50;pointer-events:none;background:#e8f7ee;border:2px solid #2f9e5b;border-radius:10px;color:#14532d;padding:10px;text-align:center;font-size:13px';document.body.appendChild(e)}e.style.borderColor=String(t).startsWith('오류')?'#e04a4a':'#2f9e5b';e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},ms||2500)}
 function ewOpen(k){
   if(dop.on||dop.warn>0){say('침입자전 중에는 강화창을 열 수 없습니다');centerPop('<div style="font-size:34px">⚠</div><div style="font-weight:700;font-size:16px;margin:6px 0">침입자전 중</div><div class="m">전투가 끝나기 전에는 강화창을 열 수 없습니다</div>','#e04a4a');return}
-  EW.slot=null;EW.id=0;if(k[0]==='i')EW.id=+k.slice(1);else EW.slot=k;
+  EW.slot=null;EW.id=0;EW.f=0;if(k[0]==='i')EW.id=+k.slice(1);else EW.slot=k;
   const it=ewItem();if(!it)return;if(noEnh(it)){toast('효과 없는 장비는 강화할 수 없습니다',2000);return}closePop();G.seenUI.v342ew=1;
   el('ewc').innerHTML='<div id="ewhd"></div><div id="ewst"><div id="ewfl"></div><div id="ewic"></div><div id="ewlv"></div><div id="ewtx"></div></div><div id="ewbd"></div>';
   if(!EW.bound){EW.bound=1;el('ew').addEventListener('pointerdown',()=>{EW.t=performance.now()})}
@@ -2212,16 +2221,19 @@ function ewClose(){
 }
 function ewBody(){
   const it=ewItem();if(!it){ewClose();return}
-  const mx=it.N>=MAXN,n=it.N+1,pr=mx?[0,0]:[enhSc(it),enhP(n)[1]],sc=pr[0],ev=pr[1],kp=Math.max(0,1-sc-ev),cost=mx?0:enhCost(it),pc=v=>+(v*100).toFixed(1);
+  const mx=it.N>=MAXN,n=it.N+1,pr=mx?[0,0]:odds(it),sc=pr[0],ev=pr[1],kp=Math.max(0,1-sc-ev),cost=mx?0:enhCost(it),pc=v=>+(v*100).toFixed(1);
   el('ewhd').innerHTML=`<div class="ewh"><b>${SLOT[it.slot].n} · <span class="rar${it.rar}">[${RAR[it.rar]}]</span> ${itemName(it)}</b><button data-a="ewClose" aria-label="닫기">✕</button></div>`;
   const ic=el('ewic');ic.textContent=icon(it);ic.style.borderColor=RC[it.rar];
   el('ewlv').textContent=mx?`+${it.N} 최대`:`+${it.N} → +${n}`;
   const seg=(f,bg,fg,t)=>f>0?`<div style="flex:${f};background:${bg};color:${fg}">${f>=.12?t+' '+pc(f)+'%':''}</div>`:'';
-  el('ewbd').innerHTML=(mx?'<div class="m" style="margin:8px 0">최대 단계입니다</div>':`<div id="ewbar">${seg(sc,'#3f8f52','#fff','성공')}${seg(kp,'#2a2f3a','#aab3c2','유지')}${seg(ev,'#b04545','#fff','증발')}</div><div class="m">성공 ${pc(sc)}% · 유지 ${pc(kp)}%${ev?` · 증발 ${pc(ev)}%`:''}</div>${n>3?`<div class="m">실패 누적 +${it.pity||0}%p · 숙련 +${pc(msEn(it))}%p${gfx('smith')?' · 부적 +'+gfx('smith')+'%p':''}${ev?` · ${n<=9?'보호 주문서 '+G.ward+'장':n<=12?'상급 주문서 '+(G.ward2||0)+'장':'주문서 불가'}${G.useWard?'':' (사용 OFF)'}`:''}</div>`:''}<div class="ewc2"><span>비용 <b class="${G.gold<cost?'dn':''}">${fmt(cost)}G</b></span><span>보유 <b>${fmt(G.gold)}G</b></span></div>`)
+  el('ewbd').innerHTML=(mx?'<div class="m" style="margin:8px 0">최대 단계입니다</div>':`<div id="ewbar">${seg(sc,'#3f8f52','#fff','성공')}${seg(kp,'#2a2f3a','#aab3c2','유지')}${seg(ev,'#b04545','#fff','증발')}</div><div class="m">성공 ${pc(sc)}% · 유지 ${pc(kp)}%${ev?` · 증발 ${pc(ev)}%`:''}</div>${matHtml(it)}${n>3?`<div class="m">실패 누적 +${it.pity||0}%p · 숙련 +${pc(msEn(it))}%p${gfx('smith')?' · 부적 +'+gfx('smith')+'%p':''}${ev?` · ${n<=9?'보호 주문서 '+G.ward+'장':n<=12?'상급 주문서 '+(G.ward2||0)+'장':'주문서 불가'}${G.useWard?'':' (사용 OFF)'}`:''}</div>`:''}<div class="ewc2"><span>비용 <b class="${G.gold<cost?'dn':''}">${fmt(cost)}G</b></span><span>보유 <b>${fmt(G.gold)}G</b></span></div>`)
     +`<div class="m">${itemVal(it)} · 시도 ${it.tries}</div>`+recTxt(it,'ewFix','x')
     +`<div class="ewbt"><button data-a="ewGo" data-k="1" ${mx?'disabled':''}>강화</button><button data-a="ewGo" data-k="10" ${mx?'disabled':''}>×10</button><button data-a="ewGo" data-k="9" ${it.N>=9?'disabled':''}>+9까지</button>${EW.slot&&it.rar?`<button data-a="ewReroll">옵션 재굴림 ${fmt(rerollCost(it))}G</button>`:'<span></span>'}</div>`
     +`<div class="ewft"><button data-a="ewTog">연출 ${G.ewFx===0?'OFF':'ON'}</button><span class="m">전투 정지 중 · 60초 조작 없으면 재개</span></div>`;
 }
+function matHtml(it){const m=matPlan(it);if(!m.need)return'';const h=G.stone;
+  return `<div class="ewm0"><b>강화석 ${fmt(m.put)}</b><span>가득 ${fmt(m.need)} · 보유 ${fmt(h)}${it.N+1>=10?' · 보스 핵 '+G.core:''}</span></div><div class="ewm">${[[0,'없음'],[.25,'25%'],[.5,'50%'],[.75,'75%'],[1,'가득']].map(([v,t])=>`<button data-a="ewMat" data-k="${v}" class="${(EW.f||0)===v?'on':''}">${t}</button>`).join('')}</div>`
+    +(it.N+1>=10?`<div class="m">+10부터 한 번에 보스 핵 1개 필요</div>`:'')+`<div class="m">강화석은 사냥, 핵은 보스에서</div>`}
 function ewRun(mode){
   const it=ewItem();if(!it){ewClose();return}EW.t=performance.now();
   const nm=SLOT[it.slot].n,ev=[];let txt='';
@@ -2231,6 +2243,7 @@ function ewRun(mode){
     const lim=mode==='10'?10:mode==='9'?2000:1;let c=0;
     while(c<lim){
       if(mode==='9'&&it.N>=9)break;
+      const mp=matPlan(it);if(EW.f&&mp.put<Math.round(EW.f*mp.need)){ev.push('msg');txt=(c?c+'회 후 ':'')+(it.N+1>=10&&!G.core?'보스 핵 부족':'강화석 부족');break}
       const r=enhance(it);c++;
       if(r.startsWith('골드')){ev.push('gold');txt=r;break}
       if(r==='최대 단계'){ev.push('msg');txt=r;break}
@@ -2329,6 +2342,7 @@ function buildCtrl(){
 // ================= 동작 =================
 const afterChange=()=>{syncHp();renderChar();renderEq();renderShop()};
 const ACT={
+  ewMat(k){EW.f=+k;EW.t=performance.now();ewBody()},
   swapW(){swapW()},popAlt(k){const it=G.inv.find(x=>x.id===+k);if(!it)return;const off=G.altId===it.id;G.altId=off?null:it.id;G.altOn=false;if(!off)it.lock=1;closePop();renderInv();swBtns();toast(off?'보스용 무기 해제':'보스용 무기: '+FAM[it.fam].n,2000);save()},
   zone(k){if(dop.on||dop.warn>0){say('침입자전 중에는 이동할 수 없습니다');return}if(!window.__nogate){const need=zReq(k),cp=cpCalc().total;if(cp<need){if(!(zWarn&&zWarn.k===k&&Date.now()-zWarn.t<6000)){zWarn={k,t:Date.now()};say(`⚠ 전투력 ${fmt(cp)} / 권장 ${fmt(need)} — 한 번 더 누르면 입장합니다`);renderZone();return}}}zWarn=null;if(blWarn())return;twEnd('구역 이동');G.rg=2;S.zone=k;resetField();renderZone();renderShop()},
   man(){if(!S.man){S.man=true;S.semi=false}else if(!S.semi)S.semi=true;else{S.man=false;S.semi=false}player.blkArm=false;player.moveTo=null;player.pin=null;document.body.classList.toggle('man',S.man);G.seenUI.v365man=1;manLbl();joy.on=false},
@@ -3415,7 +3429,7 @@ function updHud(){
 // 정밀 시뮬 OFF.ex초까지, 초과분은 마지막 OFF.win초 구간의 증가량을 남은 시간만큼 곱해 외삽. 첫 사망에서 중단(안전존 후퇴).
 const OFFC={eff:1,min:60,ex:5400,win:3600,dt:.1};
 const fmtDur=s=>{s=Math.round(s);if(s<60)return s+'초';const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+'일 ':'')+(h||d?h+'시간 ':'')+m+'분'};
-function offSnap(){const st=offSt;st.snap={t:st.simT,gold:G.gold,xp:st.xp,kills:T.kills,it:st.it.slice(),bk:st.bk.slice(),mats:Object.assign({},G.mats),pots:Object.assign({},G.pots),ms:JSON.parse(JSON.stringify(G.ms))}}
+function offSnap(){const st=offSt;st.snap={t:st.simT,gold:G.gold,xp:st.xp,kills:T.kills,it:st.it.slice(),bk:st.bk.slice(),stone:G.stone,mats:Object.assign({},G.mats),pots:Object.assign({},G.pots),ms:JSON.parse(JSON.stringify(G.ms))}}
 function offStart(sec){
   if(offRun||!(sec>=OFFC.min))return;
   twEnd('앱 전환');
@@ -3451,6 +3465,7 @@ function offFinish(){
     for(let r=0;r<5;r++){const n=cap((st.it[r]-sn.it[r])*f);for(let i=0;i<n;i++)giveItem(randItem(tier,r))}
     offExt=0;
     for(let r=0;r<4;r++){const n=cap((st.bk[r]-sn.bk[r])*f);for(let i=0;i<n;i++)addBook(pick(BKEYS),r,1)}
+    G.stone+=Math.max(0,Math.round((G.stone-sn.stone)*f));
     for(const k in G.mats)G.mats[k]=Math.max(0,G.mats[k]+Math.round((G.mats[k]-(sn.mats[k]||0))*f));
     for(const id of Object.keys(G.pots)){const c=cntPot(id),d=Math.round((c-(sn.pots[id]||0))*f);addPot(id,d<0?-Math.min(c,-d):d)}
     for(const k in G.ms)for(let R=0;R<5;R++){const d=G.ms[k][R]-((sn.ms[k]||[])[R]||0);G.ms[k][R]+=Math.max(0,Math.round(d*f))}
