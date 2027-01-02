@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v9.3</title>
+<title>스몰 알비온 v9.4</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -637,7 +637,7 @@ const TH=[{tint:'',edge:'#4a5366',amb:null,deco:'grass'},
 const S={zone:'안전',ftier:1,AS:1,HP:300,D0:.5,armRate:.8,hpRate:.5,cap:.9,msStep:1,msCostMul:1,msBase:3000000,msRatio:1.5,msBook:80000,msBkCap:1,react:1,speed:1,
   potAt:.4,potHealMul:1,potCdMul:1,buffMul:1,matMul:1,craftMul:1,potPrice:80,regenC:.001,regenCH:.00002,lsCap:50,hpK:10,costMul:3,goldMul:1,dropMul:1,bossCd:600,charmAuto:1,stunImm:2,resCap:.6,wbRef:6,wbCap:3,tapTime:4,tapHold:2,
   aggro:80,link:70,leash:600,respawn:15,dashCd:8,man:false,semi:false,regen:.02,lvAtk:.005,lvHp:.005,
-  stCap:80,stBonus:5,stEff:.1,stPts:3,critMul:1.5,critCap:50,mAcc:[0,5,10],mEva:[0,5,10],mCrit:[0,5,10],mTier:1,mEl:5,mBo:10};   // 스탯: 종당 상한 60·점당 0.1·레벨당 3점 / 판정: 몹 명중·회피·크리(구역별 %p, 티어·정예·보스 가산)
+  stCap:80,stBonus:5,stEff:.1,stPts:3,critMul:1.5,critCap:100,mAcc:[0,5,10],mEva:[0,5,10],mCrit:[0,5,10],mTier:1,mEl:5,mBo:10};   // 스탯: 종당 상한 60·점당 0.1·레벨당 3점 / 판정: 몹 명중·회피·크리(구역별 %p, 티어·정예·보스 가산)
 const ts=t=>Math.pow(TSR,t-1), BASE=t=>50*ts(t);
 // ---- 숙련 트리 9개: 무기 3계열·방어구 재질 3·보조 3종 (점수는 트리에 저장, 장비 증발·교체와 무관)
 const BKEYS=['sword','bow','staff','axe','dagger','fist','spear','hammer','scythe','cloth','leather','plate','shield','lamp','book'];   // 숙련서 종류(재질 단위 유지)
@@ -804,6 +804,7 @@ function bn(k){
 const stp=k=>Math.min(S.stCap,(G.st&&G.st[k])||0);
 const stFree=()=>Math.max(0,S.stPts*(G.lv-1)+S.stBonus*Math.floor(G.lv/20)-Object.values(G.st).reduce((a,b)=>a+b,0));   // 레벨당 3점 + 20레벨마다 +5
 const stAcc=()=>stp('d')*S.stEff,stEva=()=>stp('d')*S.stEff,critP=()=>Math.min(S.critCap,stp('d')*S.stEff+stp('l')*S.stEff*.5);
+const critRaw=()=>critP()+bn('critP'),critPct=()=>Math.min(S.critCap,critRaw()),critMulT=()=>S.critMul+bn('critDmg')/100+Math.max(0,critRaw()-S.critCap)/100;   // 상한 넘는 치명 확률은 치명 피해로
 const hitP=(acc,eva)=>Math.max(30,Math.min(100,95+acc-eva))/100;   // 명중률 = 95% + (공격 명중 − 방어 회피), 30~100%
 let skCtx=0,lastCrit=false;
 const lvAtk=()=>(1+S.lvAtk*(G.lv-1))*(1+stp('a')*S.stEff/100), lvHp=()=>(1+S.lvHp*(G.lv-1))*(1+stp('h')*S.stEff/100);
@@ -1077,7 +1078,7 @@ function dmgToMob(m,atk,mul){
   const def=m.def*(1-Math.min(.6,bn('ignDef')/100))*(player.exposeT>0?.65:1);
   const bonus=1+(m.boss?bn('bossDmg'):m.elite?bn('eliteDmg'):0)/100;
   let d=Math.max(1,Math.round(atk*mul*bonus*rnd(.9,1.1)-def));
-  if(Math.random()*100<Math.min(S.critCap,critP()+bn('critP'))){d=Math.round(d*(S.critMul+bn('critDmg')/100));lastCrit=true;T.pCrit=(T.pCrit||0)+1}   // 크리는 감산 후 ×1.5
+  if(Math.random()*100<critPct()){d=Math.round(d*critMulT());lastCrit=true;T.pCrit=(T.pCrit||0)+1}   // 크리는 감산 후 ×1.5
   return d;
 }
 function hitMob(m,dmg,o){
@@ -1986,7 +1987,7 @@ function renderMs(){
   w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
   w.addEventListener('wheel',e=>{e.preventDefault();const r=rc();mpZoom(MP.s*Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 })();
-const critPct=()=>Math.min(S.critCap,critP()+bn('critP')),critDmgPct=()=>Math.round((S.critMul+bn('critDmg')/100)*100);
+const critDmgPct=()=>Math.round(critMulT()*100);
 function renderChar(){renderMs();
   const w=G.eq.weapon,exp=G.lv>=LVMAX?100:G.xp/xpNeed()*100;
   const dps=weaponAtk()*atkSpeed();
@@ -1996,7 +1997,7 @@ function renderChar(){renderMs();
   <table class="s"><tr><td>공격</td><td>${fmt(weaponAtk())}</td><td>공속</td><td>${atkSpeed().toFixed(2)}/초</td></tr>
   <tr><td>초당 공격</td><td>${fmt(dps)}</td><td>사거리</td><td>${FAM[w.fam].range}</td></tr>
   <tr><td>방어</td><td>${fmt(armorDef())}</td><td>최대 HP</td><td>${hpf(maxHp())}</td></tr>
-  <tr><td>치명타 확률</td><td>${critPct().toFixed(1)}% (상한 ${S.critCap}%)</td><td>치명타 피해</td><td>${critDmgPct()}%</td></tr>
+  <tr><td>치명타 확률</td><td>${critPct().toFixed(1)}% (상한 ${S.critCap}%, 넘으면 치피로)</td><td>치명타 피해</td><td>${critDmgPct()}%</td></tr>
   <tr><td>이동 속도</td><td>${fmt(moveSpeed())}</td><td>스킬 쿨 감소</td><td>${(100-cdrMul()*100).toFixed(1)}%</td></tr>
   <tr><td>받는 피해 감소</td><td>${((1-dmgTakenMul())*100).toFixed(1)}%</td><td>방어 무시</td><td>${Math.min(60,bn('ignDef')).toFixed(1)}%</td></tr>
   <tr><td>골드 획득</td><td>+${bn('goldPct').toFixed(1)}%</td><td>드랍률</td><td>+${bn('dropPct').toFixed(1)}%</td></tr>
@@ -2584,7 +2585,7 @@ function twSpawn(){
     m={x,y,hx:x,hy:y,r:BOSSR-4,hp:hp*B,max:hp*B,def:def*B,atk:atk*B,cd:1,spd:34,range:0,stun:0,imm:0,slow:0,vx:0,vy:0,first:null,flash:0,tpl:{n:chName()},boss:true,cc:.25,col:'#d04080',bt:2.5,state:'idle',tt:0,ct:0,p2:true,ai:'chase',aggroR:999,tw:1};
   if(K==='pvp'){const q=Math.max(.2,Math.min(5,tw.k.cp/Math.max(1,cpCalc().total)));m.hp=m.max=Math.max(1,weaponAtk()*atkSpeed())*25*q;m.def=0;m.atk=armorDef()+maxHp()*q/30;m.spd=(DOPF[tw.k.fam]||DOPF.sword).spd;lvl=0;m.rv=1;m.fam=RVSK[tw.k.fam]?tw.k.fam:'sword';m.sk=2;m.r=13;m.x=WW/2;m.y=WH/2;m.cc=.4;m.col={sword:'#4da3ff',axe:'#e0704a',dagger:'#b090e0',bow:'#70d0a0',staff:'#e0b050',fist:'#ff7a9a',spear:'#5fd0d0',hammer:'#b0a090',scythe:'#a070d0'}[m.fam];m.atk=armorDef()+maxHp()*q/18;m.hp=m.max*=1.3;m.tpl={n:chName(),sh:'circ'}}
   if(K==='rog'){const f=tw.k.f,el_=f%5===0,b=tw.k.base||(tw.k.base={dps:weaponAtk()*atkSpeed(),hp:maxHp(),def:armorDef()});m.hp=m.max=b.dps*(ROG_HP+ROG_HPF*f)*(el_?1.5:1);m.def=0;m.atk=b.def+b.hp*(ROG_A+ROG_AF*f)*(el_?1.2:1);m.col=el_?'#e04a4a':'#8a6ad0'}
-  if(K==='pvp'&&tw.k.s){const o=tw.k.s,me=netSnap(),c=v=>Math.max(.2,Math.min(5,v));m.hp=m.max=Math.max(1,me.dps)*32.5*c(Math.sqrt(o.hp/me.hp*o.def/me.def));m.atk=me.def+me.hp*c(o.dps/me.dps)/18;m.sks=o.sk;if(o.cr!=null){const n=(v,x)=>Math.max(0,Math.min(x,+v||0));m.atk=me.def+(m.atk-me.def)*(1+n(o.cr,S.critCap)/100*Math.max(0,n(o.cd,5)-1));m.hp=m.max=m.max/(1-n(o.dr,50)/100);m.ls=n(o.ls,S.lsCap)}}
+  if(K==='pvp'&&tw.k.s){const o=tw.k.s,me=netSnap(),c=v=>Math.max(.2,Math.min(5,v));m.hp=m.max=Math.max(1,me.dps)*32.5*c(Math.sqrt(o.hp/me.hp*o.def/me.def));m.atk=me.def+me.hp*c(o.dps/me.dps)/18;m.sks=o.sk;if(o.cr!=null){const n=(v,x)=>Math.max(0,Math.min(x,+v||0));m.atk=me.def+(m.atk-me.def)*(1+n(o.cr,S.critCap)/100*Math.max(0,n(o.cd,10)-1));m.hp=m.max=m.max/(1-n(o.dr,50)/100);m.ls=n(o.ls,S.lsCap)}}
   mobJ(m,false,true);m.acc=m.eva=lvl;if(m.ls!=null)m.crit=0;mobs.push(m);bossRef=m;tw.t=K==='tw'||K==='week'?90:60;tw.next=0;
 }
 function dgPay(k,f){   // f = 수호자 체력을 깎은 비율
@@ -3088,7 +3089,7 @@ async function net(p,b){
 }
 function netSnap(){   // 잠깐 걸린 버프는 빼고 잰다
   const bu=G.buffs,am=player.ampT,ha=player.hasteT;G.buffs={};player.ampT=player.hasteT=0;
-  const w=G.eq.weapon,o={cr:Math.min(S.critCap,critP()+bn('critP')),cd:S.critMul+bn('critDmg')/100,ls:Math.min(S.lsCap,bn('lifesteal')),dr:Math.min(50,bn('dmgReduce')),cp:cpCalc().total,lv:G.lv,rb:+G.rb||0,dps:weaponAtk()*atkSpeed(),hp:maxHp(),def:armorDef(),fam:w.fam,
+  const w=G.eq.weapon,o={cr:critPct(),cd:critMulT(),ls:Math.min(S.lsCap,bn('lifesteal')),dr:Math.min(50,bn('dmgReduce')),cp:cpCalc().total,lv:G.lv,rb:+G.rb||0,dps:weaponAtk()*atkSpeed(),hp:maxHp(),def:armorDef(),fam:w.fam,
     sk:[skillOf(w),skill2Of(w)].filter(Boolean).map(x=>x.id),
     eq:RSLOTS.map(k=>{const it=G.eq[k];return it?[it.tier,it.rar,it.N,k==='weapon'?it.fam:k==='offhand'?it.off:it.mat]:null}),
     pet:G.pet.on?[G.pet.on,G.pet.own[G.pet.on]]:null};
