@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v9.4</title>
+<title>스몰 알비온 v9.5</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -2474,7 +2474,7 @@ function qClaim(k){
 }
 // ---- 도전 전투(탑·던전·각성·주간 보스): 수호자 1마리. 실패해도 잃는 것 없음
 let tw=null;
-const twTier=f=>1+(f-1)*.12;
+const twTier=f=>1+(f-1)*.2;
 const DG={gold:['골드 금고','골드'],mat:['재료 광산','약초·정수·가루'],book:['숙련서 서고','숙련서'],gem:['보석 동굴','보석']},DG_N=2;
 const dgLeft=k=>DG_N-((G.daily.dg||{})[k]||0);
 const AWK_MAX=10,awkNext=t=>(G.awk[t]||0)+1,awkSum=()=>Object.values(G.awk).reduce((a,b)=>a+b,0);
@@ -2611,7 +2611,7 @@ function twWin(m){
   if(K==='mist'){mistClear(m);return}
   if(K!=='tw')return;
   const f=G.tw.best+1;G.tw.best=f;G.cnt.tw++;bossRef=null;tw.next=.8;
-  const g=Math.round(1500*ts(twTier(f)));G.gold+=g;let t=`${f}층 돌파 · 골드 +${fmt(g)}`;
+  const g=Math.round(300*ts(Math.min(twTier(f),G.unlocked)));G.gold+=g;let t=`${f}층 돌파 · 골드 +${fmt(g)}`;
   if(f%5===0){gemAdd(3);t+=' · 보석 3';for(let i=0;i<3;i++)addBook(pick(BKEYS),rollW(BKW.boss),1);G.mats.herb+=10;G.mats.ess+=10;G.mats.dust+=10;t+=' · 숙련서 3 · 재료'}
   if(f%10===0){G.pet.egg++;t+=` · 동료 알 · ${qGrant(Math.random()<.3?4:3)}`}
   say(t);dirty.shop=dirty.inv=dirty.pot=1;permUpd();
