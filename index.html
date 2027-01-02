@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v9.2</title>
+<title>스몰 알비온 v9.3</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -75,7 +75,7 @@ body.t-shop.sub-mk #p_shop{display:none}
 #trbar{display:none;gap:6px;margin:0 0 6px}body.t-shop #trbar{display:flex}#trbar button{flex:1;position:relative}
 #nav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:auto;display:flex;background:#f5f7fa;border-top:1px solid var(--line);z-index:9}
 #nav button{flex:1;border:0;border-radius:0;background:transparent;min-height:50px;font-size:12px;position:relative;padding:4px 0}
-#nav button{font-size:11.5px}.mkg{display:grid;grid-template-columns:1fr 1fr;gap:5px}.mkg .it{margin:0;padding:5px 6px}.mkg .btns button{padding:4px 7px;min-height:30px}#popc input{background:#eef1f6;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+#nav button{font-size:11.5px}#popc input{background:#eef1f6;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
 #nav button.on{color:#005ecc;box-shadow:inset 0 2px 0 #3a7bd5}
 .nw{position:absolute;top:4px;right:10px;background:#ae1e1e;color:white;font:700 8px/1 sans-serif;padding:2px 3px;border-radius:6px}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
@@ -230,6 +230,7 @@ button:disabled{opacity:.3!important}
 </div>
 <div id="chp"><div class="chh"><b>모험가 채팅 <small>AI</small></b><button data-a="chatClose">닫기 ▼</button></div><div id="chl"></div><form id="chf"><input id="chi" maxlength="60" placeholder="메시지 입력" autocomplete="off" enterkeyhint="send"><button id="chs" type="submit">보내기</button></form></div>
 <nav id="nav"></nav>
+<style>.mkc{display:grid;gap:4px;margin:5px 0}.mkc.c3{grid-template-columns:repeat(3,1fr)}.mkc.c5{grid-template-columns:repeat(5,1fr)}.mkc.c6{grid-template-columns:repeat(6,1fr)}.mkc button{min-height:34px;padding:0;font-size:12.5px;font-weight:700}.mkc button.on{background:var(--acc)!important;color:#fff!important}.mks{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:4px;margin:6px 0}.mks select{min-height:36px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--tx)}.mkr{display:grid;grid-template-columns:1fr 92px;gap:5px;border:2px solid;border-radius:10px;padding:5px;margin-top:5px;background:#fff}.mkr button{margin:0}.mki{display:flex;gap:8px;align-items:center;text-align:left;background:transparent!important;border:0!important;padding:0 2px!important;color:var(--tx)!important;min-width:0}.mki i{font-style:normal;font-size:26px}.mki>span{display:block;min-width:0}.mki b{display:block;font-size:13.5px}.mki small{display:block;color:var(--mut);font-size:11.5px}.mkb{min-height:44px;line-height:1.2}.mkb b{display:block;font-size:13.5px}.mkb small{font-size:10.5px}</style>
 <style>.eq-doll{display:grid;grid-template-columns:64px 1fr 64px;gap:6px;background:linear-gradient(#fff,#e6ecf6);border-radius:16px;padding:8px;margin-bottom:8px}
 .eq-col{display:flex;flex-direction:column;gap:6px}
 #pEq .eq-sl{position:relative;width:64px;height:64px;min-height:0;padding:0 0 10px;border:2px solid;border-radius:12px;font-size:25px;line-height:1;color:var(--tx)}
@@ -2402,8 +2403,7 @@ const ACT={
   stReset(){const c=G.stRs?G.lv*100:0;if(G.gold<c){say('골드 부족 ('+fmt(c)+')');return}G.gold-=c;G.stRs++;G.st={a:0,h:0,d:0,i:0,l:0};syncHp();renderChar();renderNav();renderShop()},
   mkOpen(k){const e=G.mk.list.find(x=>x.it.id===+k);if(!e)return;el('popc').style.borderColor=RC[e.it.rar];el('popc').innerHTML=popHtml(e.it,e);el('popc').scrollTop=0;el('pop').classList.add('on')},
   mkBuy(k){const e=G.mk.list.find(x=>x.it.id===+k);if(!e||e.sold)return;if(G.gold<e.price){say('골드 부족 ('+fmt(e.price)+')');return}if(G.inv.length>=40){say('인벤토리 가득');return}
-    G.gold-=e.price;G.inv.push(e.it);e.sold=1;G.mk.log.push(`구매: ${itemName(e.it)} ${fmt(e.price)}G`);say('암시장 구매: '+itemName(e.it));closePop();renderMk();renderInv();renderShop()},
-  mkRefresh(){const c=mkCost();if(G.gold<c){say('골드 부족 ('+fmt(c)+')');return}G.gold-=c;G.mk.rr++;mkGen();G.mk.log.push(`골드 갱신 -${fmt(c)}G`);renderMk();renderShop()},
+    e.it.id=uid++;G.gold-=e.price;G.inv.push(e.it);e.sold=1;(G.mk.sold=G.mk.sold||{})[e.key]=1;G.mk.log.push(`구매: ${itemName(e.it)} ${fmt(e.price)}G`);say('암시장 구매: '+itemName(e.it));closePop();renderMk();renderInv();renderShop()},
   mkFree(){mkGen();G.mk.rr=0;renderMk()},
   mkTime(k){G.mk.t-=+k*3600e3;G.mk.tk-=+k*3600e3;mkTick();renderMk();renderShop()},
   mkList(k){const it=G.inv.find(x=>x.id===+k);if(!it)return;const v=Math.round(+el('lstP').value);if(!(v>0)){say('가격 입력');return}
@@ -3325,20 +3325,15 @@ function statusText(){
 }
 let tab='battle';
 // ================= 암시장 (로컬 시뮬: 서버 없음) =================
-const MK_INT=6*3600e3,MK_N=12,MK_FEE=.08,MK_MULT=1.3,MK_NW=[30,15,12,10,8],MK_RAR=[0,0,0,70,28,2],MK_PRICE=3;   // 갱신 6시간·상품 12·수수료 8%·시세 1.3×기대비용·+N 가중
+const MK_INT=6*3600e3,MK_FEE=.08,MK_MULT=1.3,MK_PR=[3,3,3,3,10,50];   // 갱신 6시간·상품 12·수수료 8%·시세 1.3×기대비용·+N 가중
 const mkMarket=it=>Math.round(MK_MULT*itemWorth(it));
 const mkFloor=it=>Math.ceil(sellPrice(it)/(1-MK_FEE));   // 수수료 떼고도 NPC 매입 이상
 const mkCost=()=>Math.round(2*buyPrice({slot:'weapon',tier:Math.min(MAXT,G.unlocked),rar:0})*Math.pow(1.5,G.mk.rr));   // 골드 갱신: 연속할수록 ×1.5
 function wpick(w){let s=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<w.length;i++){s-=w[i];if(s<0)return i}return w.length-1}
-function mkGen(){
-  const hi=Math.min(MAXT,G.unlocked);G.mk.list=[];G.mk.v=2;
-  for(let i=0;i<MK_N;i++){const far=i>=MK_N/2,tier=far?1+(Math.random()*MAXT|0):Math.max(1,Math.min(MAXT,hi-1+(Math.random()*3|0)));
-    const it=randItem(tier,wpick(MK_RAR));setN(it,(far?5:3)+(Math.random()*5|0));G.mk.list.push({it,price:mkMarket(it)*MK_PRICE})}
-}
 function mkInit(){const now=Date.now();G.mk={t:now,tk:now,rr:0,list:[],mine:[],log:[]};mkGen()}
 function mkTick(){
   const now=Date.now(),m=G.mk;let ch=0;
-  if(now-m.t>=MK_INT){m.t=now-((now-m.t)%MK_INT);m.rr=0;mkGen();ch=1;m.log.push('중앙 암시장 갱신')}
+  const win=Math.floor(now/MK_INT);if(win!==m.win){m.win=win;m.sold={};ch=1}
   const dt=Math.min(172800,(now-m.tk)/1000);m.tk=now;
   if(dt>0&&m.mine.length)for(const e of m.mine.slice()){   // 가짜 구매자: 시세 대비 싸면 빨리 팔림 (시간당 (시세/가격)^4 건)
     const lam=Math.min(20,Math.pow(mkMarket(e.it)/e.price,4));
@@ -3349,12 +3344,37 @@ function mkTick(){
 }
 const mkListHtml=it=>`<div class="sec">암시장 등록</div><div class="m">시세 ${fmt(mkMarket(it))}G · 최저 ${fmt(mkFloor(it))}G · 수수료 ${MK_FEE*100}%</div><div class="btns"><input id="lstP" type="number" inputmode="numeric" value="${mkMarket(it)}" style="width:130px"><button data-a="mkList" data-k="${it.id}">등록</button></div>`;
 const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
+// ---- 검색형 암시장: 조건별 매물을 6시간 단위 고정 난수로 만든다
+const MKF={slot:'weapon',sub:'sword',tier:0,rar:4,n:0,sort:'p'};
+const MK_CNT=[8,8,8,7,6,3],mkSubs=s=>s==='weapon'?Object.keys(FAM).map(k=>[k,FAM[k].n]):s==='offhand'?Object.keys(OFF).map(k=>[k,OFF[k].n]):ARM.includes(s)?Object.keys(MAT).map(k=>[k,MAT[k].n]):[];
+const mkSeed=str=>{let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),h|1);h^=h+Math.imul(h^(h>>>7),h|61);return((h^(h>>>14))>>>0)/4294967296}};
+function mkGen(){
+  const f=MKF,tier=f.tier||Math.min(MAXT,G.unlocked),win=Math.floor(Date.now()/MK_INT),L=[];
+  G.mk.v=3;if(f.rar===5&&tier<9){G.mk.list=L;return}
+  const key=[win,f.slot,f.sub,tier,f.rar,f.n].join('|'),R0=Math.random,u0=uid;Math.random=mkSeed(key);
+  try{for(let i=0;i<MK_CNT[f.rar];i++){const it=mkItem(f.slot,tier,{rar:f.rar,fam:f.sub,off:f.sub,mat:f.sub});setN(it,Math.min(12,f.n+(Math.random()*Math.random()*5|0)));
+    const seller=RVN[Math.random()*10|0]+RVM[Math.random()*10|0];L.push({it,seller,price:Math.round(mkMarket(it)*MK_PR[it.rar]*(.9+Math.random()*.35)),key:key+'#'+i,sold:G.mk.sold&&G.mk.sold[key+'#'+i]?1:0})}}
+  finally{Math.random=R0;uid=u0}
+  for(const e of L)e.it.id=-1-Math.floor(mkSeed(e.key)()*1e12);   // 매물 번호는 매물마다 고정: 교체된 뒤 엉뚱한 물건이 사지지 않게
+  L.sort((a,b)=>f.sort==='q'?itemQ(b.it)-itemQ(a.it):f.sort==='pd'?b.price-a.price:a.price-b.price);G.mk.list=L;
+}
+function mkSet(k,v){if(k==='slot'){MKF.slot=v;MKF.sub=(mkSubs(v)[0]||[''])[0]}else MKF[k]=k==='sub'||k==='sort'?v:+v;renderMk()}
+function mkSearchHtml(){
+  mkGen();const f=MKF,tier=f.tier||Math.min(MAXT,G.unlocked),chip=(k,v,t,cls)=>`<button onclick="mkSet('${k}','${v}')" class="${String(f[k])===String(v)?'on':''} ${cls||''}">${t}</button>`;
+  const sel=(k,opts)=>`<select onchange="mkSet('${k}',this.value)">${opts.map(([v,t])=>`<option value="${v}" ${String(k==='tier'?tier:f[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+  const subs=mkSubs(f.slot);
+  let h=`<div class="mkc c5">${SLOTS.map(k=>chip('slot',k,GT[k]||SLOT[k].n)).join('')}</div>`;
+  if(subs.length)h+=`<div class="mkc ${f.slot==='weapon'?'c5':'c3'}">${subs.map(([k,n])=>chip('sub',k,(ICON[k]&&typeof ICON[k]==='string'?ICON[k]+' ':'')+n)).join('')}</div>`;
+  h+=`<div class="mkc c6">${RAR.map((n,i)=>chip('rar',i,n,'rar'+i)).join('')}</div>`;
+  h+=`<div class="mks">${sel('tier',Array.from({length:MAXT},(_,i)=>[i+1,'T'+(i+1)]))}${sel('n',[0,3,5,7,9].map(n=>[n,'+'+n+' 이상']))}${sel('sort',[['p','낮은 가격'],['pd','높은 가격'],['q','높은 품질']])}</div>`;
+  h+=`<div class="m">검색 결과 ${G.mk.list.length}건 · 매물 교체까지 <b id="mkTimer">${fmtT(MK_INT-(Date.now()%MK_INT))}</b></div>`;
+  h+=G.mk.list.map(e=>{const it=e.it;return `<div class="mkr" style="border-color:${RC[it.rar]}"><button class="mki" data-a="mkOpen" data-k="${it.id}"><i>${icon(it)}</i><span><b>${itemName(it)} ${matTag(it)}</b><small>${it.opts.length?'옵션 '+it.opts.length+' · '+qTxt(it):'옵션 없음'} · ${e.seller}</small></span></button><button class="mkb" data-a="mkBuy" data-k="${it.id}" ${e.sold?'disabled':''}><b>${e.sold?'매진':fmt(e.price)}</b>${e.sold?'':'<small>G 구매</small>'}</button></div>`}).join('')||'<div class="m" style="padding:16px;text-align:center">매물 없음 (신화는 9티어부터)</div>';
+  return h;
+}
 function renderMk(){
-  const m=G.mk;if(!m)return;if(m.v!==2)mkGen();
-  let h=`<div class="m">골드 <span class="g">${fmt(G.gold)}</span> · 중앙 암시장 갱신까지 <b id="mkTimer">${fmtT(MK_INT-(Date.now()-m.t))}</b></div>`;
-  h+=`<div class="btns"><button data-a="mkRefresh">골드 갱신 ${fmt(mkCost())}G</button></div><div class="m">연속 갱신 ${m.rr}회 (자동 갱신 시 초기화, 연속 ×1.5)</div>`;
-  h+=`<h4>중앙 암시장 · 영웅·전설, 드물게 신화 (시세 ${MK_PRICE}배, 구매 전용)</h4><div class="mkg">`+m.list.map(e=>{const it=e.it,c=RC[it.rar];
-    return `<div class="it" style="border-color:${c}"><b><span class="rar${it.rar}">[${RAR[it.rar]}]</span> ${icon(it)} ${itemName(it)} ${matTag(it)}</b><div class="m">${SLOT[it.slot].n}${it.opts.length?' · 옵션 '+it.opts.length+' · '+qTxt(it):''}</div><div class="v">${fmt(e.price)}G</div><div class="btns"><button data-a="mkOpen" data-k="${it.id}">상세</button><button data-a="mkBuy" data-k="${it.id}" ${e.sold?'disabled':''}>${e.sold?'매진':'구매'}</button></div></div>`}).join('')+'</div>';
+  const m=G.mk;if(!m)return;
+  let h=`<div class="m">골드 <span class="g">${fmt(G.gold)}</span></div>`;
+  h+=mkSearchHtml();
   h+=`<h4>내 등록품 (${m.mine.length}) · 유저 암시장(시뮬)</h4>`;
   h+=m.mine.length?m.mine.map(e=>`<div class="it"><b>${icon(e.it)} ${itemName(e.it)}</b><div class="m">등록가 ${fmt(e.price)}G · 시세 대비 ${Math.round(e.price/mkMarket(e.it)*100)}% · 정산 ${fmt(Math.floor(e.price*(1-MK_FEE)))}G</div><div class="btns"><button data-a="mkCancel" data-k="${e.it.id}">등록 취소</button></div></div>`).join(''):'<div class="m">장비 탭 인벤토리에서 아이템을 눌러 등록</div>';
   h+=`<h4>거래 기록</h4><div class="m" style="white-space:pre-line">${m.log.slice().reverse().join('\n')||'-'}</div>`;
@@ -3495,7 +3515,7 @@ function loop(now){
   if(pressing&&now-pressT>3000)pressing=false;   // 안전장치: 3초 넘게 눌림 유지 = 신호 유실
   if(!offRun&&!document.hidden&&!(EW.open&&performance.now()-EW.t<60000))for(let i=0;i<S.speed;i++)update(dt);
   draw();updHud();acc+=dt;sacc+=dt;eacc+=dt;
-  if(acc>.3){acc=0;if(!offRun&&!pressing)qTick();el('st').textContent=statusText();updTop();updGoal();chatTick();if(tab==='set')el('stFull').textContent=statusFull();updQ();skwTick();if(G.mk&&mkTick())dirty.mk=1;if(tab==='shop'&&trSub==='mk'){const t=el('mkTimer');if(t)t.textContent=fmtT(MK_INT-(Date.now()-G.mk.t));if(dirty.mk&&!pressing){dirty.mk=0;renderMk()}}
+  if(acc>.3){acc=0;if(!offRun&&!pressing)qTick();el('st').textContent=statusText();updTop();updGoal();chatTick();if(tab==='set')el('stFull').textContent=statusFull();updQ();skwTick();if(G.mk&&mkTick())dirty.mk=1;if(tab==='shop'&&trSub==='mk'){const t=el('mkTimer');if(t)t.textContent=fmtT(MK_INT-Date.now()%MK_INT);if(dirty.mk&&!pressing){dirty.mk=0;renderMk()}}
     if(!pressing){if(dirty.shop){dirty.shop=0;renderShop()}if(dirty.inv){dirty.inv=0;renderInv()}if(dirty.eq){dirty.eq=0;renderEq()}if(dirty.char){dirty.char=0;renderChar()}if(dirty.pot){dirty.pot=0;renderPot()}}}
   if((asAcc.n||asAcc.d)&&performance.now()-asAcc.t>5000){say([asAcc.n?`자동 판매 ${asAcc.n}개 +${fmt(asAcc.g)}G`:'',asAcc.d?`자동 분해 ${asAcc.d}개 +파편 ${fmt(asAcc.s)}`:''].filter(Boolean).join(' · '));asAcc={n:0,g:0,t:0,d:0,s:0}}
   if(eacc>4){eacc=0;dirty.eq=1;dirty.char=1}
