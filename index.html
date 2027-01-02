@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v9.0</title>
+<title>스몰 알비온 v9.1</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -1114,6 +1114,7 @@ function hurtPlayer(raw,bm){
   if(player.shieldT>0&&player.shield>0){const ab=Math.min(player.shield,dmg);player.shield-=ab;dmg-=ab;if(dmg<=0){fx.push({x:player.x,y:player.y-14,txt:'막음',t:0,col:'#7fd4ff'});return}}
   if(eskId('pants')==='endure'&&player.ecd.pants<=0&&player.hp-dmg<=0){player.ecd.pants=eskCd('pants');player.hp=1;player.inv=1+.25*skLv(G.eq.pants);player.shield=player.max*.1;player.shieldT=player.inv+3;T.esk=T.esk||{};T.esk.endure=(T.esk.endure||0)+1;fx.push({x:player.x,y:player.y-18,txt:'버티기!',t:0,col:'#fff'});return}
   player.hp-=dmg;player.flash=.12;T.taken.push([T.t,dmg]);snd('hurt');
+  if(bossRef&&bossRef.ls&&!bossRef.dead)bossRef.hp=Math.min(bossRef.max,bossRef.hp+bossRef.max*bossRef.ls/100*dmg/player.max);
   if(bm&&!bm.dead&&wpId()==='f_counter'&&Math.random()<.25)hitMob(bm,dmgToMob(bm,weaponAtk(),.8),{kb:.3,col:'#ff7a9a'});
   if(bm&&!bm.dead&&gfx('thorn')){bm.hp-=Math.round(dmg*gfx('thorn')/100);if(bm.hp<=0){bm.dead=true;onKill(bm)}}
   if(bm&&bm.af==='leech')bm.hp=Math.min(bm.max,bm.hp+bm.max*.05);
@@ -2581,8 +2582,8 @@ function twSpawn(){
     m={x,y,hx:x,hy:y,r:BOSSR-4,hp:hp*B,max:hp*B,def:def*B,atk:atk*B,cd:1,spd:34,range:0,stun:0,imm:0,slow:0,vx:0,vy:0,first:null,flash:0,tpl:{n:chName()},boss:true,cc:.25,col:'#d04080',bt:2.5,state:'idle',tt:0,ct:0,p2:true,ai:'chase',aggroR:999,tw:1};
   if(K==='pvp'){const q=Math.max(.2,Math.min(5,tw.k.cp/Math.max(1,cpCalc().total)));m.hp=m.max=Math.max(1,weaponAtk()*atkSpeed())*25*q;m.def=0;m.atk=armorDef()+maxHp()*q/30;m.spd=(DOPF[tw.k.fam]||DOPF.sword).spd;lvl=0;m.rv=1;m.fam=RVSK[tw.k.fam]?tw.k.fam:'sword';m.sk=2;m.r=13;m.x=WW/2;m.y=WH/2;m.cc=.4;m.col={sword:'#4da3ff',axe:'#e0704a',dagger:'#b090e0',bow:'#70d0a0',staff:'#e0b050',fist:'#ff7a9a',spear:'#5fd0d0',hammer:'#b0a090',scythe:'#a070d0'}[m.fam];m.atk=armorDef()+maxHp()*q/18;m.hp=m.max*=1.3;m.tpl={n:chName(),sh:'circ'}}
   if(K==='rog'){const f=tw.k.f,el_=f%5===0,b=tw.k.base||(tw.k.base={dps:weaponAtk()*atkSpeed(),hp:maxHp(),def:armorDef()});m.hp=m.max=b.dps*(ROG_HP+ROG_HPF*f)*(el_?1.5:1);m.def=0;m.atk=b.def+b.hp*(ROG_A+ROG_AF*f)*(el_?1.2:1);m.col=el_?'#e04a4a':'#8a6ad0'}
-  if(K==='pvp'&&tw.k.s){const o=tw.k.s,me=netSnap(),c=v=>Math.max(.2,Math.min(5,v));m.hp=m.max=Math.max(1,me.dps)*32.5*c(Math.sqrt(o.hp/me.hp*o.def/me.def));m.atk=me.def+me.hp*c(o.dps/me.dps)/18;m.sks=o.sk}
-  mobJ(m,false,true);m.acc=m.eva=lvl;mobs.push(m);bossRef=m;tw.t=K==='tw'||K==='week'?90:60;tw.next=0;
+  if(K==='pvp'&&tw.k.s){const o=tw.k.s,me=netSnap(),c=v=>Math.max(.2,Math.min(5,v));m.hp=m.max=Math.max(1,me.dps)*32.5*c(Math.sqrt(o.hp/me.hp*o.def/me.def));m.atk=me.def+me.hp*c(o.dps/me.dps)/18;m.sks=o.sk;if(o.cr!=null){const n=(v,x)=>Math.max(0,Math.min(x,+v||0));m.atk=me.def+(m.atk-me.def)*(1+n(o.cr,S.critCap)/100*Math.max(0,n(o.cd,5)-1));m.hp=m.max=m.max/(1-n(o.dr,50)/100);m.ls=n(o.ls,S.lsCap)}}
+  mobJ(m,false,true);m.acc=m.eva=lvl;if(m.ls!=null)m.crit=0;mobs.push(m);bossRef=m;tw.t=K==='tw'||K==='week'?90:60;tw.next=0;
 }
 function dgPay(k,f){   // f = 수호자 체력을 깎은 비율
   f=Math.max(.1,Math.min(1,f));let t;
@@ -3085,7 +3086,7 @@ async function net(p,b){
 }
 function netSnap(){   // 잠깐 걸린 버프는 빼고 잰다
   const bu=G.buffs,am=player.ampT,ha=player.hasteT;G.buffs={};player.ampT=player.hasteT=0;
-  const w=G.eq.weapon,o={cp:cpCalc().total,lv:G.lv,rb:+G.rb||0,dps:weaponAtk()*atkSpeed(),hp:maxHp(),def:armorDef(),fam:w.fam,
+  const w=G.eq.weapon,o={cr:Math.min(S.critCap,critP()+bn('critP')),cd:S.critMul+bn('critDmg')/100,ls:Math.min(S.lsCap,bn('lifesteal')),dr:Math.min(50,bn('dmgReduce')),cp:cpCalc().total,lv:G.lv,rb:+G.rb||0,dps:weaponAtk()*atkSpeed(),hp:maxHp(),def:armorDef(),fam:w.fam,
     sk:[skillOf(w),skill2Of(w)].filter(Boolean).map(x=>x.id),
     eq:RSLOTS.map(k=>{const it=G.eq[k];return it?[it.tier,it.rar,it.N,k==='weapon'?it.fam:k==='offhand'?it.off:it.mat]:null}),
     pet:G.pet.on?[G.pet.on,G.pet.own[G.pet.on]]:null};
