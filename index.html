@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="알비온">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>스몰 알비온 v9.1</title>
+<title>스몰 알비온 v9.2</title>
 <meta name="claude:search" content="세로형 모바일 자동 사냥 RPG 프로토타입. 한 화면에 몬스터 진영이 흩어져 있고 가까이 가야 반응한다. 캐릭터는 레벨과 7개 장비 슬롯을 가지며 장비에는 등급과 세부 옵션이 붙는다. 검·활·스태프의 고유 스킬 2개 중 하나를 고르고, +12까지 강화하며, 보스와 정예, 물약, 사망 페널티가 있다. 방치형 RPG.">
 <style>
 :root{--bg:#f5f7fa;--card:#f2f4f8;--line:#d3d9e3;--tx:#1c2333;--mut:#5c6579}
@@ -1985,6 +1985,7 @@ function renderMs(){
   w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
   w.addEventListener('wheel',e=>{e.preventDefault();const r=rc();mpZoom(MP.s*Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 })();
+const critPct=()=>Math.min(S.critCap,critP()+bn('critP')),critDmgPct=()=>Math.round((S.critMul+bn('critDmg')/100)*100);
 function renderChar(){renderMs();
   const w=G.eq.weapon,exp=G.lv>=LVMAX?100:G.xp/xpNeed()*100;
   const dps=weaponAtk()*atkSpeed();
@@ -1994,6 +1995,7 @@ function renderChar(){renderMs();
   <table class="s"><tr><td>공격</td><td>${fmt(weaponAtk())}</td><td>공속</td><td>${atkSpeed().toFixed(2)}/초</td></tr>
   <tr><td>초당 공격</td><td>${fmt(dps)}</td><td>사거리</td><td>${FAM[w.fam].range}</td></tr>
   <tr><td>방어</td><td>${fmt(armorDef())}</td><td>최대 HP</td><td>${hpf(maxHp())}</td></tr>
+  <tr><td>치명타 확률</td><td>${critPct().toFixed(1)}% (상한 ${S.critCap}%)</td><td>치명타 피해</td><td>${critDmgPct()}%</td></tr>
   <tr><td>이동 속도</td><td>${fmt(moveSpeed())}</td><td>스킬 쿨 감소</td><td>${(100-cdrMul()*100).toFixed(1)}%</td></tr>
   <tr><td>받는 피해 감소</td><td>${((1-dmgTakenMul())*100).toFixed(1)}%</td><td>방어 무시</td><td>${Math.min(60,bn('ignDef')).toFixed(1)}%</td></tr>
   <tr><td>골드 획득</td><td>+${bn('goldPct').toFixed(1)}%</td><td>드랍률</td><td>+${bn('dropPct').toFixed(1)}%</td></tr>
@@ -2061,7 +2063,7 @@ function eqSlotBtn(sl){
 }
 function renderEq(){
   const col=a=>a.map(eqSlotBtn).join('');
-  const doll=`<div class="eq-doll"><div class="eq-col">${col(['helm','body','gloves','weapon','cloak'])}</div><div class="eq-mid"><div class="eq-cp">전투력<b>${fmt(cpCalc().total)}</b></div>${eqHero()}<div class="eq-stat"><div>공격<b>${fmt(weaponAtk())}</b></div><div>방어<b>${fmt(armorDef())}</b></div><div>HP<b>${hpf(maxHp())}</b></div></div></div><div class="eq-col">${col(['pants','boots','offhand'])}<div style="flex:1"></div>${col(['charm'])}</div></div>`;
+  const doll=`<div class="eq-doll"><div class="eq-col">${col(['helm','body','gloves','weapon','cloak'])}</div><div class="eq-mid"><div class="eq-cp">전투력<b>${fmt(cpCalc().total)}</b></div>${eqHero()}<div class="eq-stat"><div>공격<b>${fmt(weaponAtk())}</b></div><div>방어<b>${fmt(armorDef())}</b></div><div>HP<b>${hpf(maxHp())}</b></div><div>치명 확률<b>${critPct().toFixed(1)}%</b></div><div>치명 피해<b>${critDmgPct()}%</b></div><div>공속<b>${atkSpeed().toFixed(2)}</b></div><div>흡혈<b>${Math.min(S.lsCap,bn('lifesteal')).toFixed(1)}%</b></div><div>피해 감소<b>${((1-dmgTakenMul())*100).toFixed(1)}%</b></div><div>방어 무시<b>${Math.min(60,bn('ignDef')).toFixed(1)}%</b></div></div></div><div class="eq-col">${col(['pants','boots','offhand'])}<div style="flex:1"></div>${col(['charm'])}</div></div>`;
   const tabs=`<div class="eq-tabs">${[['d','장비 상세'],['b','가방 '+G.inv.length+'/40']].map(([k,n])=>`<button data-a="eqTabSet" data-k="${k}" class="${eqTab===k?'on':''}">${n}</button>`).join('')}</div>`;
   const ic=el('pInv'),cd=ic&&ic.closest&&ic.closest('.card');if(cd){cd.style.display=eqTab==='b'?'':'none';const dt=cd.querySelector('details');dt.open=true;dt.querySelector('summary').className='nos'}
   const h=doll+tabs+(eqTab==='d'&&selSlot?eqCard(G.eq[selSlot],selSlot):'');
@@ -3144,6 +3146,7 @@ async function netDeck(pid){
     return `<button class="cell" style="border-color:${RC[rar]};background:${RC[rar]}26">${ic||'?'}<i>${tier}</i>${N?`<u>+${N}</u>`:''}</button>`}).join('');
   const can=NB&&NB.me.left>0&&NB.foes.some(f=>f.pid===r.pid),line=(a,b)=>`<div class="r"><span class="k">${a}</span><span>${b}</span></div>`,pet=d.pet&&PET[d.pet[0]];
   netPop(`<b style="font-size:16px">${r.nick}</b>${r.bot?' <small class="m">AI</small>':''}<div class="m" style="margin:4px 0 10px">콜로세움 ${r.arank}위 · 탑 ${r.floor}층 · 전투력 ${fmt(r.cp)} · Lv ${d.lv}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${cells}</div>`+
+    (d.cr!=null?line('치명타',`${(+d.cr).toFixed(1)}% · ${Math.round(d.cd*100)}%`)+line('흡혈 · 피해 감소',`${(+d.ls).toFixed(1)}% · ${(+d.dr).toFixed(1)}%`):'')+
     line('무기 스킬',d.sk.map(skName).filter(Boolean).join(' · ')||'없음')+line('동료',pet?`${pet[0]} Lv ${d.pet[1]}`:'없음')+line('환생',d.rb+'회')+
     `<div class="pbtn" style="margin-top:12px"><button data-a="popClose">닫기</button>${can?`<button data-a="netFight" data-k="${r.pid}">도전</button>`:''}</div>`);
 }
